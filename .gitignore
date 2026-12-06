@@ -1,0 +1,9 @@
+# أسرار ومتغيرات البيئة — لا تُرفع أبداً
+.env
+.env.*
+!.env.example
+# أدوات
+node_modules/
+dist/
+.DS_Store
+supabase/.temp/
