@@ -61,7 +61,8 @@ insert into public.quizzes (id, tenant_id, section, title, points, questions) va
    '[{"t":"mcq","q":"؟","o":["أ","ب","ج"],"a":1},
      {"t":"tf","q":"؟","a":true},
      {"t":"fill","q":"؟","a":"فتحة"},
-     {"t":"match","q":"؟","p":[["الفتحة","ـَ"],["الضمة","ـُ"]]}]');
+     {"t":"match","q":"؟","p":[["الفتحة","ـَ"],["الضمة","ـُ"]]},
+     {"t":"order","q":"رتّب","w":["يقرأُ","الطالبُ","الدرسَ"],"alts":[["الطالبُ","يقرأُ","الدرسَ"]]}]');
 
 insert into public.assignments (id, tenant_id, title) values
   ('33333333-0000-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-000000000000', 'واجب أ');
@@ -76,8 +77,8 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b2
 set local role authenticated;
 select t_ok((select count(*) from tenants) = 1, 'طالب ب يرى جهته فقط');
 select t_ok((select count(*) from lessons where tenant_id = 'aaaaaaaa-0000-0000-0000-000000000000') = 0, 'طالب ب لا يرى دروس الجهة أ');
-select t_ok((select count(*) from lessons where tenant_id is null) = 1, 'طالب ب يرى الدرس المركزي');
-select t_ok((select count(*) from quizzes) = 0, 'طالب ب لا يرى اختبار الجهة أ');
+select t_ok((select count(*) from lessons where tenant_id is null) >= 19, 'طالب ب يرى الدروس المركزية (18 مستوردة + 1)');
+select t_ok((select count(*) from quizzes where tenant_id is not null) = 0, 'طالب ب لا يرى اختبار الجهة أ');
 select t_ok((select count(*) from profiles where id = '00000000-0000-0000-0000-00000000000c') = 0, 'طالب ب لا يرى بيانات طالب أ');
 select t_ok((select count(*) from storage.objects) = 0, 'طالب ب لا يقرأ ملفات الجهة أ');
 select t_fails($$insert into messages (tenant_id, sender_id, recipient_id, body)
@@ -92,11 +93,17 @@ begin;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000c', true);
 set local role authenticated;
 select t_ok((select count(*) from announcements) = 0, 'طالب أ لا يرى إعلانات الجهة ب');
-select t_ok((select score from submit_attempt('aaaaaaaa-0000-0000-0000-000000000000', '22222222-0000-0000-0000-00000000000a',
-   '[1, true, " فَتْحَة ", ["ـَ","ـُ"]]')) = 4, 'التصحيح في الخادم: 4 من 4 مع تجاهل التشكيل والمسافات');
-select t_ok((select score from submit_attempt('aaaaaaaa-0000-0000-0000-000000000000', '22222222-0000-0000-0000-00000000000a',
-   '[0, false, "كسرة", ["ـُ","ـَ"]]')) = 0, 'إجابات خاطئة = صفر');
-select t_ok((select sum(amount) from points_ledger) = 10, 'النقاط مُنحت تلقائياً (10)');
+select t_ok((submit_attempt('aaaaaaaa-0000-0000-0000-000000000000', '22222222-0000-0000-0000-00000000000a',
+   '[1, true, " فَتْحَة! ", {"0":"ـَ","1":"ـُ"}, [1,0,2]]') ->> 'score')::numeric = 5, 'التصحيح في الخادم: 5 من 5 مع تجاهل التشكيل والترقيم');
+select t_ok((submit_attempt('aaaaaaaa-0000-0000-0000-000000000000', '22222222-0000-0000-0000-00000000000a',
+   '[0, false, "كسرة", ["ـُ","ـَ"], [2,1,0]]') ->> 'score')::numeric = 0, 'إجابات خاطئة = صفر');
+select t_ok((submit_attempt('aaaaaaaa-0000-0000-0000-000000000000', '22222222-0000-0000-0000-00000000000a',
+   '[null, null, null, ["ـَ","ـِ"], null]') ->> 'score')::numeric = 0.5, 'التوصيل يعطي درجة جزئية (نصف)');
+select t_ok((submit_attempt('aaaaaaaa-0000-0000-0000-000000000000', '22222222-0000-0000-0000-00000000000a',
+   '[null, null, null, null, [1,0,2]]') ->> 'score')::numeric = 1, 'الترتيب يقبل الترتيب البديل');
+select t_ok((submit_attempt('aaaaaaaa-0000-0000-0000-000000000000', '22222222-0000-0000-0000-00000000000a',
+   '[1, true, "فتحة", ["ـَ","ـُ"], [1,0,2]]') -> 'per' -> 3 ->> 'right') = 'الفتحة ← ـَ، الضمة ← ـُ', 'النتيجة تعرض الإجابة الصحيحة لكل سؤال');
+select t_ok((select sum(amount) from points_ledger) = 23, 'النقاط مُنحت تلقائياً بنسبة الدرجة');
 select t_fails($$insert into attempts (tenant_id, student_id, quiz_id, score, total)
   values ('aaaaaaaa-0000-0000-0000-000000000000', auth.uid(), '22222222-0000-0000-0000-00000000000a', 4, 4)$$,
   'الطالب لا يكتب محاولة بدرجة من عنده');
@@ -129,7 +136,7 @@ commit;
 begin;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000e', true);
 set local role authenticated;
-select t_ok((select count(*) from attempts where student_id = '00000000-0000-0000-0000-00000000000c') = 2, 'ولي الأمر يرى محاولات ابنه');
+select t_ok((select count(*) from attempts where student_id = '00000000-0000-0000-0000-00000000000c') = 5, 'ولي الأمر يرى محاولات ابنه');
 select t_ok((select count(*) from attempts where student_id <> '00000000-0000-0000-0000-00000000000c') = 0, 'ولي الأمر لا يرى غير ابنه');
 commit;
 
@@ -198,6 +205,46 @@ begin;
 select set_config('request.jwt.claim.sub', '', true);
 set local role anon;
 select t_ok((select count(*) from lessons) = 0 and (select count(*) from tenants) = 0, 'الزائر غير المسجّل لا يرى شيئاً');
+commit;
+
+-- ---------------------------------------------------------------- دوال الواجهة
+begin;
+select set_config('request.jwt.claim.sub', '', true);
+set local role anon;
+select t_ok((select count(*) from tenant_public('imtiyaz')) = 1, 'صفحة دخول الجهة تعرض اسمها للزائر');
+select t_ok((select count(*) from tenant_public('alnoor')) = 0, 'الجهة الموقوفة لا تظهر للزائر');
+select t_fails($$select * from my_memberships()$$, 'الزائر لا يستدعي my_memberships');
+commit;
+begin;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000c', true);
+set local role authenticated;
+select t_ok((select roles from my_memberships()) = array['student']::member_role[], 'my_memberships يعيد جهة الطالب ودوره');
+commit;
+
+-- ---------------------------------------------------------------- مفاتيح الإجابات
+begin;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000d', true);
+set local role authenticated;
+select t_fails($$select questions from quizzes$$, 'الطالب لا يقرأ مفاتيح الإجابات مباشرة');
+select t_ok((select count(*) from quizzes where tenant_id is null) >= 24, 'الطالب يرى قائمة الاختبارات المركزية');
+select t_ok(
+  (select bool_and(not (x ? 'a') and not (x ? 'p') and not (x ? 'alts'))
+     from jsonb_array_elements(quiz_paper('22222222-0000-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-000000000000') -> 'questions') x),
+  'ورقة الأسئلة بلا إجابات');
+select t_ok(jsonb_array_length(quiz_paper('22222222-0000-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-000000000000') -> 'questions' -> 4 -> 'w') = 3,
+  'كلمات الترتيب موجودة مخلوطة');
+select t_ok((select count(*) from quiz_full('22222222-0000-0000-0000-00000000000a')) = 0, 'الطالب لا يحصل على الاختبار الكامل');
+commit;
+begin;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b2', true);
+set local role authenticated;
+select t_fails($$select quiz_paper('22222222-0000-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-000000000000')$$, 'طالب جهة أخرى لا يطلب ورقة اختبار الجهة أ');
+commit;
+begin;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', true);
+set local role authenticated;
+select t_ok((select jsonb_array_length(questions) from quiz_full('22222222-0000-0000-0000-00000000000a')) = 5, 'المعلم يرى الاختبار كاملاً للتعديل');
+select t_ok((select count(*) from quiz_full((select id from quizzes where legacy_id = 'b-q1' and tenant_id is null))) = 1, 'المعلم يرى الاختبارات المركزية كاملة');
 commit;
 
 select 'ALL TESTS PASSED' as result;

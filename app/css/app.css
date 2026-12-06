@@ -1,0 +1,63 @@
+/* إضافات المنصة متعددة الجهات — على نفس هوية imtiyaz.css (كحلي وذهبي) */
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1320px;margin:auto;padding:10px max(3vw,14px);flex-wrap:wrap}
+.hmenu{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hmenu .btn.ghost{color:#fff;border-color:rgba(246,211,101,.45)}
+.who{color:var(--gold2);font-weight:700;font-size:14px}
+.lg{width:84px;height:84px;display:inline-block}
+.ttl{margin:4px 0 0;font:700 30px 'Reem Kufi',serif}
+.wide{width:100%;margin-top:10px}
+.center{text-align:center;justify-content:center}
+.page{max-width:1180px;margin:auto;padding:22px max(3vw,14px) 60px}
+.tabsbar{display:flex;gap:6px;overflow-x:auto;background:linear-gradient(180deg,var(--navy),var(--deep));border-radius:999px;padding:7px;margin-bottom:20px;border:1px solid rgba(246,211,101,.25);box-shadow:var(--sh)}
+.tabsbar a{flex:none;display:flex;align-items:center;gap:7px;color:#fff;text-decoration:none;padding:9px 16px;border-radius:999px;font-weight:700;min-height:44px}
+.tabsbar a svg{width:20px;height:20px}
+.tabsbar a:hover{background:rgba(255,255,255,.1)}
+.tabsbar a.on{background:var(--gg);color:var(--deep)}
+.tabsbar a:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.stat b{display:block;font-size:30px;font-weight:900;color:var(--navy)}
+:root[data-theme=dark] .stat b{color:var(--gold2)}
+.pill{display:inline-block;padding:2px 12px;border-radius:999px;font-size:13px;font-weight:700}
+.pill.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.pill.off{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.honorlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.honorlist li{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surf2);border:1px solid var(--line)}
+.honorlist .rk{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--gg);color:var(--deep);font-weight:900}
+.honorlist .pts{margin-inline-start:auto;color:var(--gold3);font-weight:800}
+.lessonpage article h1{font:700 clamp(26px,4vw,40px)/1.3 'Reem Kufi',serif;margin:10px 0 18px;color:var(--navy)}
+:root[data-theme=dark] .lessonpage article h1{color:var(--gold2)}
+.lparas{padding-inline-start:22px;display:grid;gap:12px;font-size:19px;line-height:2;font-family:'Noto Naskh Arabic',serif}
+.lparas li::marker{color:var(--gold);font-weight:800}
+.quizform h1{font:700 30px 'Reem Kufi',serif;margin:0 0 14px}
+.passage{background:var(--surf2);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px;font-family:'Noto Naskh Arabic',serif;font-size:19px;line-height:2;white-space:pre-line}
+.qcard{border:1.5px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px;background:var(--surf)}
+.qcard legend{padding:0 8px;font-weight:800}
+.qcard .qn{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff}
+.qcard .qq{font-size:19px;font-weight:700;margin:4px 0 12px}
+.qcard.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 6%,var(--surf))}
+.qcard.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 5%,var(--surf))}
+.qfb{margin-top:8px;font-weight:700}
+.qcard.right .qfb{color:var(--ok)}.qcard.wrong .qfb{color:var(--red)}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.opts .opt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;cursor:pointer;min-height:48px}
+.opts .opt input{width:auto;min-height:0}
+.opts .opt:has(input:checked){border-color:var(--gold);background:var(--surf2)}
+.ordline{min-height:54px;border:2px dashed var(--line);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.ordbank{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.ordpick .chip{font-size:18px;min-height:44px;padding:6px 16px;cursor:pointer;border-radius:999px;border:1.5px solid var(--gold);background:var(--surf)}
+.matchgrid{display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px}
+.result{text-align:center;padding:20px;border-radius:20px;background:var(--gg);color:var(--deep);margin-top:16px}
+.result b{display:block;font-size:34px;font-weight:900}.result span{font-size:22px;font-weight:800}
+.stile small{display:block;color:var(--mut);font-size:12px}
+.fwrap{display:flex;align-items:center;justify-content:center;gap:10px;padding:20px;color:var(--mut);font-size:14px}
+.fwrap span{width:34px;height:34px;display:inline-block}
+@media (max-width:600px){.mrow{grid-template-columns:1fr}.tabsbar a span{font-size:14px}}
+@media print{.hdr,#ftr,.tabsbar,.mb .row,.mh .x{display:none!important}.ov{position:static;background:none}.mdl{box-shadow:none;border:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* الرأس: شريط ثابت أعلى الصفحة بدل الشارة العائمة في النسخة القديمة */
+#hdr,.hdr{display:block!important;position:sticky!important;top:0!important;right:auto!important;left:auto!important;width:100%;z-index:42;background:color-mix(in srgb,var(--deep) 92%,transparent)!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;border-bottom:1px solid rgba(246,211,101,.28)!important}
+.hdr .bchip{position:static!important;padding:5px 16px 5px 6px;gap:9px}
+/* أحجام الأيقونات داخل العناوين والعناصر */
+h1 svg,h2 svg,h3 svg,.btn svg,.item .aic svg,.sic svg,.qgh span svg{width:22px;height:22px;flex:none;vertical-align:middle}
+.card h3{display:flex;align-items:center;gap:8px}
