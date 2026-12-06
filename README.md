@@ -73,6 +73,7 @@ psql -v ON_ERROR_STOP=1 -d t -f supabase/tests/rls_isolation.sql   # آخر سط
 2. **دوال الخادم:** `supabase functions deploy invite-member` و `supabase functions deploy redeem-card --no-verify-jwt`.
 3. **الدخول بالبريد:** Authentication ← Email: تفعيل Email OTP، وفي قالب الرسالة استخدام `{{ .Token }}` ليصل رمز من ٦ أرقام.
 4. **الواجهة:** Cloudflare Pages ← ربط المستودع، أمر البناء `node scripts/build-config.mjs`، مجلد النشر `app`، ومتغيرا البيئة `VITE_SUPABASE_URL` و `VITE_SUPABASE_ANON_KEY`.
+   - أو على **Cloudflare Workers** (المسار الافتراضي الجديد): الإعدادات في `wrangler.jsonc`. أمر البناء `node scripts/build-config.mjs`، وأمر النشر `npx wrangler deploy`، والمتغيران نفسهما في **Build variables**.
 5. **رابط الموقع:** Authentication ← URL Configuration: ضع رابط Pages في Site URL.
 
 ## تطبيق الترحيل على Supabase

@@ -1,11 +1,11 @@
-// أمر البناء على Cloudflare Pages: node scripts/build-config.mjs
+// أمر البناء على Cloudflare (Pages أو Workers): node scripts/build-config.mjs
 // يكتب app/js/config.js من متغيرات البيئة. لا يقبل المفتاح السري.
 import { writeFileSync } from 'node:fs';
 
 const url = process.env.VITE_SUPABASE_URL || '';
 const anonKey = process.env.VITE_SUPABASE_ANON_KEY || '';
 if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) || !anonKey) {
-  console.error('ضع VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY في إعدادات المشروع على Cloudflare Pages.');
+  console.error('ضع VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY في متغيرات البناء (Build variables) على Cloudflare.');
   process.exit(1);
 }
 if (process.env.SUPABASE_SERVICE_ROLE_KEY && anonKey === process.env.SUPABASE_SERVICE_ROLE_KEY) {
