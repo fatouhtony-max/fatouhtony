@@ -23,6 +23,20 @@ begin
   raise exception 'FAIL: % — the statement was allowed', name;
 end $$;
 
+-- ينجح إذا أعاد الاستعلام صفر صفوف أو رُفض بالصلاحيات (الزائر بعد 0005)
+create function public.t_none(stmt text, name text) returns void language plpgsql as $$
+declare n bigint;
+begin
+  begin
+    execute 'select count(*) from (' || stmt || ') q' into n;
+  exception when insufficient_privilege then
+    raise notice 'PASS: % (denied)', name;
+    return;
+  end;
+  if n <> 0 then raise exception 'FAIL: % — % rows visible', name, n; end if;
+  raise notice 'PASS: % (0 rows)', name;
+end $$;
+
 -- ---------------------------------------------------------------- الإعداد
 -- المستخدمون
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -204,7 +218,9 @@ commit;
 begin;
 select set_config('request.jwt.claim.sub', '', true);
 set local role anon;
-select t_ok((select count(*) from lessons) = 0 and (select count(*) from tenants) = 0, 'الزائر غير المسجّل لا يرى شيئاً');
+select t_none('select 1 from lessons', 'الزائر غير المسجّل لا يرى الدروس');
+select t_none('select 1 from tenants', 'الزائر غير المسجّل لا يرى الجهات');
+select t_none('select 1 from quizzes', 'الزائر غير المسجّل لا يرى الاختبارات');
 commit;
 
 -- ---------------------------------------------------------------- دوال الواجهة
@@ -246,5 +262,25 @@ set local role authenticated;
 select t_ok((select jsonb_array_length(questions) from quiz_full('22222222-0000-0000-0000-00000000000a')) = 5, 'المعلم يرى الاختبار كاملاً للتعديل');
 select t_ok((select count(*) from quiz_full((select id from quizzes where legacy_id = 'b-q1' and tenant_id is null))) = 1, 'المعلم يرى الاختبارات المركزية كاملة');
 commit;
+
+-- ---------------------------------------------------------------- التقوية الأمنية (0005)
+begin;
+select set_config('request.jwt.claim.sub', '', true);
+set local role anon;
+select t_fails($$select public.has_role('aaaaaaaa-0000-0000-0000-000000000000', array['student']::public.member_role[])$$, 'الزائر لا يستدعي has_role');
+select t_fails($$select public.is_super_admin()$$, 'الزائر لا يستدعي is_super_admin');
+commit;
+begin;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000c', true);
+set local role authenticated;
+select t_fails($$select public.audit()$$, 'المسجّل لا يستدعي دالة السجل مباشرة');
+select t_fails($$select public.handle_new_user()$$, 'المسجّل لا يستدعي handle_new_user مباشرة');
+select t_ok(public.is_super_admin() is false, 'المسجّل ما زال يستدعي دوال الصلاحيات (لازمة لـ RLS)');
+commit;
+select t_ok(not exists (
+  select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace
+    and p.proname in ('touch_updated_at','guard_profile','guard_tenant','guard_submission','guard_message','norm_ar','grade_question')
+    and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) c where c like 'search_path=%')
+), 'كل الدوال لها search_path ثابت');
 
 select 'ALL TESTS PASSED' as result;
