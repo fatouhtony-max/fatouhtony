@@ -1,0 +1,203 @@
+-- اختبار عزل الجهات والصلاحيات. يُشغَّل بعد الترحيل على قاعدة اختبار:
+--   psql -v ON_ERROR_STOP=1 -f supabase/tests/rls_isolation.sql
+-- أي فشل يوقف التشغيل برسالة FAIL.
+\set ON_ERROR_STOP 1
+set client_min_messages = notice;
+\pset tuples_only on
+\pset format unaligned
+
+create function public.t_ok(cond boolean, name text) returns void language plpgsql as $$
+begin
+  if cond is not true then raise exception 'FAIL: %', name; end if;
+  raise notice 'PASS: %', name;
+end $$;
+
+create function public.t_fails(stmt text, name text) returns void language plpgsql as $$
+begin
+  begin
+    execute stmt;
+  exception when others then
+    raise notice 'PASS: % (%)', name, sqlerrm;
+    return;
+  end;
+  raise exception 'FAIL: % — the statement was allowed', name;
+end $$;
+
+-- ---------------------------------------------------------------- الإعداد
+-- المستخدمون
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-000000000001', 'super@x.sa',    '{"full_name":"المدير العام"}'),
+  ('00000000-0000-0000-0000-00000000000a', 'adminA@x.sa',   '{"full_name":"مدير أ"}'),
+  ('00000000-0000-0000-0000-00000000000b', 'teacherA@x.sa', '{"full_name":"معلم أ"}'),
+  ('00000000-0000-0000-0000-00000000000c', 's1A@x.sa',      '{"full_name":"طالب أ1"}'),
+  ('00000000-0000-0000-0000-00000000000d', 's2A@x.sa',      '{"full_name":"طالب أ2"}'),
+  ('00000000-0000-0000-0000-00000000000e', 'gA@x.sa',       '{"full_name":"ولي أمر أ1"}'),
+  ('00000000-0000-0000-0000-0000000000b1', 'adminB@x.sa',   '{"full_name":"مدير ب"}'),
+  ('00000000-0000-0000-0000-0000000000b2', 'sB@x.sa',       '{"full_name":"طالب ب"}');
+update public.profiles set is_super_admin = true where id = '00000000-0000-0000-0000-000000000001';
+
+insert into public.tenants (id, slug, name) values
+  ('aaaaaaaa-0000-0000-0000-000000000000', 'imtiyaz', 'منصة الامتياز'),
+  ('bbbbbbbb-0000-0000-0000-000000000000', 'alnoor',  'مدارس النور');
+
+insert into public.memberships (tenant_id, user_id, role) values
+  ('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000a', 'tenant_admin'),
+  ('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000b', 'teacher'),
+  ('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000c', 'student'),
+  ('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000d', 'student'),
+  ('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000e', 'guardian'),
+  ('bbbbbbbb-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000000b1', 'tenant_admin'),
+  ('bbbbbbbb-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000000b2', 'student');
+insert into public.guardians (tenant_id, guardian_id, student_id) values
+  ('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000e', '00000000-0000-0000-0000-00000000000c');
+
+insert into public.lessons (id, tenant_id, section, title, body) values
+  ('11111111-0000-0000-0000-000000000000', null, 'found', 'درس مركزي', 'محتوى'),
+  ('11111111-0000-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-000000000000', 'found', 'درس الجهة أ', ''),
+  ('11111111-0000-0000-0000-0000000000b0', 'bbbbbbbb-0000-0000-0000-000000000000', 'found', 'درس الجهة ب', '');
+
+insert into public.quizzes (id, tenant_id, section, title, points, questions) values
+  ('22222222-0000-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-000000000000', 'found', 'اختبار أ', 10,
+   '[{"t":"mcq","q":"؟","o":["أ","ب","ج"],"a":1},
+     {"t":"tf","q":"؟","a":true},
+     {"t":"fill","q":"؟","a":"فتحة"},
+     {"t":"match","q":"؟","p":[["الفتحة","ـَ"],["الضمة","ـُ"]]}]');
+
+insert into public.assignments (id, tenant_id, title) values
+  ('33333333-0000-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-000000000000', 'واجب أ');
+insert into public.announcements (tenant_id, title) values
+  ('bbbbbbbb-0000-0000-0000-000000000000', 'إعلان سري للجهة ب');
+insert into storage.objects (bucket_id, name, owner) values
+  ('tenant-files', 'aaaaaaaa-0000-0000-0000-000000000000/lesson.pdf', '00000000-0000-0000-0000-00000000000b');
+
+-- ---------------------------------------------------------------- طالب الجهة ب
+begin;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b2', true);
+set local role authenticated;
+select t_ok((select count(*) from tenants) = 1, 'طالب ب يرى جهته فقط');
+select t_ok((select count(*) from lessons where tenant_id = 'aaaaaaaa-0000-0000-0000-000000000000') = 0, 'طالب ب لا يرى دروس الجهة أ');
+select t_ok((select count(*) from lessons where tenant_id is null) = 1, 'طالب ب يرى الدرس المركزي');
+select t_ok((select count(*) from quizzes) = 0, 'طالب ب لا يرى اختبار الجهة أ');
+select t_ok((select count(*) from profiles where id = '00000000-0000-0000-0000-00000000000c') = 0, 'طالب ب لا يرى بيانات طالب أ');
+select t_ok((select count(*) from storage.objects) = 0, 'طالب ب لا يقرأ ملفات الجهة أ');
+select t_fails($$insert into messages (tenant_id, sender_id, recipient_id, body)
+  values ('aaaaaaaa-0000-0000-0000-000000000000', auth.uid(), '00000000-0000-0000-0000-00000000000c', 'مرحبا')$$,
+  'طالب ب لا يراسل طالباً في الجهة أ');
+select t_fails($$select submit_attempt('aaaaaaaa-0000-0000-0000-000000000000', '22222222-0000-0000-0000-00000000000a', '[]')$$,
+  'طالب ب لا يحل اختبار الجهة أ');
+commit;
+
+-- ---------------------------------------------------------------- طالب أ1
+begin;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000c', true);
+set local role authenticated;
+select t_ok((select count(*) from announcements) = 0, 'طالب أ لا يرى إعلانات الجهة ب');
+select t_ok((select score from submit_attempt('aaaaaaaa-0000-0000-0000-000000000000', '22222222-0000-0000-0000-00000000000a',
+   '[1, true, " فَتْحَة ", ["ـَ","ـُ"]]')) = 4, 'التصحيح في الخادم: 4 من 4 مع تجاهل التشكيل والمسافات');
+select t_ok((select score from submit_attempt('aaaaaaaa-0000-0000-0000-000000000000', '22222222-0000-0000-0000-00000000000a',
+   '[0, false, "كسرة", ["ـُ","ـَ"]]')) = 0, 'إجابات خاطئة = صفر');
+select t_ok((select sum(amount) from points_ledger) = 10, 'النقاط مُنحت تلقائياً (10)');
+select t_fails($$insert into attempts (tenant_id, student_id, quiz_id, score, total)
+  values ('aaaaaaaa-0000-0000-0000-000000000000', auth.uid(), '22222222-0000-0000-0000-00000000000a', 4, 4)$$,
+  'الطالب لا يكتب محاولة بدرجة من عنده');
+select t_fails($$insert into points_ledger (tenant_id, student_id, amount, reason)
+  values ('aaaaaaaa-0000-0000-0000-000000000000', auth.uid(), 1000, 'غش')$$,
+  'الطالب لا يمنح نفسه نقاطاً');
+update tenants set name = 'مخترقة';
+select t_ok((select name from tenants where slug = 'imtiyaz') = 'منصة الامتياز', 'الطالب لا يعدّل اسم الجهة');
+update profiles set is_super_admin = true where id = auth.uid();
+select t_ok(not is_super_admin(), 'الطالب لا يرقّي نفسه لمدير عام');
+select t_fails($$insert into submissions (tenant_id, assignment_id, student_id, body, grade)
+  values ('aaaaaaaa-0000-0000-0000-000000000000', '33333333-0000-0000-0000-00000000000a', auth.uid(), 'حلي', 100)$$,
+  'الطالب لا يسلّم واجباً بدرجة');
+insert into submissions (tenant_id, assignment_id, student_id, body)
+  values ('aaaaaaaa-0000-0000-0000-000000000000', '33333333-0000-0000-0000-00000000000a', auth.uid(), 'حلي');
+select t_ok((select count(*) from audit_log) = 0, 'الطالب لا يقرأ سجل العمليات');
+select t_fails($$insert into audit_log (action, table_name) values ('x', 'y')$$, 'لا أحد يكتب في سجل العمليات مباشرة');
+commit;
+
+-- ---------------------------------------------------------------- طالب أ2
+begin;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000d', true);
+set local role authenticated;
+select t_ok((select count(*) from attempts) = 0, 'طالب لا يرى محاولات زميله');
+select t_ok((select count(*) from submissions) = 0, 'طالب لا يرى تسليمات زميله');
+select t_ok((select count(*) from tenant_leaderboard('aaaaaaaa-0000-0000-0000-000000000000')) = 1, 'لوحة الشرف تعرض الاسم والنقاط لأعضاء الجهة');
+commit;
+
+-- ---------------------------------------------------------------- ولي الأمر
+begin;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000e', true);
+set local role authenticated;
+select t_ok((select count(*) from attempts where student_id = '00000000-0000-0000-0000-00000000000c') = 2, 'ولي الأمر يرى محاولات ابنه');
+select t_ok((select count(*) from attempts where student_id <> '00000000-0000-0000-0000-00000000000c') = 0, 'ولي الأمر لا يرى غير ابنه');
+commit;
+
+-- ---------------------------------------------------------------- معلم أ
+begin;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', true);
+set local role authenticated;
+update submissions set grade = 95, feedback = 'ممتاز' where assignment_id = '33333333-0000-0000-0000-00000000000a';
+select t_ok((select graded_at is not null from submissions limit 1), 'المعلم يصحّح الواجب');
+select t_fails($$insert into memberships (tenant_id, user_id, role)
+  values ('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000000b2', 'tenant_admin')$$,
+  'المعلم لا يعيّن مديراً للجهة');
+select t_fails($$insert into lessons (tenant_id, section, title) values (null, 'found', 'تعديل المحتوى المركزي')$$,
+  'المعلم لا يعدّل المحتوى المركزي');
+insert into lessons (tenant_id, section, title) values ('aaaaaaaa-0000-0000-0000-000000000000', 'found', 'درس جديد من المعلم');
+select t_ok(true, 'المعلم يضيف درساً لجهته');
+commit;
+
+-- ---------------------------------------------------------------- الطالب بعد التصحيح
+begin;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000c', true);
+set local role authenticated;
+select t_fails($$update submissions set body = 'تعديل بعد التصحيح'$$, 'الطالب لا يعدّل حله بعد التصحيح');
+commit;
+
+-- ---------------------------------------------------------------- مدير الجهة أ
+begin;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+set local role authenticated;
+update tenants set name = 'منصة الامتياز للتأسيس', status = 'suspended' where slug = 'imtiyaz';
+select t_ok((select name = 'منصة الامتياز للتأسيس' and status = 'active' from tenants where slug = 'imtiyaz'),
+  'مدير الجهة يغيّر الاسم ولا يغيّر الحالة');
+select t_ok((select count(*) from audit_log) > 0 and (select count(*) from audit_log where tenant_id = 'bbbbbbbb-0000-0000-0000-000000000000') = 0,
+  'مدير الجهة يرى سجل جهته فقط');
+select t_fails($$select platform_stats()$$, 'مدير الجهة لا يرى إحصاءات المنصة');
+commit;
+
+-- ---------------------------------------------------------------- مدير الجهة ب
+begin;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b1', true);
+set local role authenticated;
+select t_fails($$insert into memberships (tenant_id, user_id, role)
+  values ('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000000b1', 'teacher')$$,
+  'مدير ب لا يضيف نفسه للجهة أ');
+select t_ok((select count(*) from submissions) = 0, 'مدير ب لا يرى تسليمات الجهة أ');
+commit;
+
+-- ---------------------------------------------------------------- المدير العام
+begin;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001', true);
+set local role authenticated;
+select t_ok((select count(*) from tenants) = 2, 'المدير العام يرى كل الجهات');
+select t_ok((select (platform_stats() ->> 'tenants_total')::int) = 2, 'إحصاءات المنصة للمدير العام');
+update tenants set status = 'suspended' where slug = 'alnoor';
+commit;
+
+-- ---------------------------------------------------------------- جهة موقوفة
+begin;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b2', true);
+set local role authenticated;
+select t_ok((select count(*) from tenants) = 0 and (select count(*) from announcements) = 0, 'إيقاف الجهة يقطع وصول أعضائها');
+commit;
+
+-- ---------------------------------------------------------------- زائر غير مسجّل
+begin;
+select set_config('request.jwt.claim.sub', '', true);
+set local role anon;
+select t_ok((select count(*) from lessons) = 0 and (select count(*) from tenants) = 0, 'الزائر غير المسجّل لا يرى شيئاً');
+commit;
+
+select 'ALL TESTS PASSED' as result;
