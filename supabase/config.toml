@@ -1,0 +1,9 @@
+# إعدادات Supabase CLI (للتطوير المحلي فقط)
+project_id = "imtiyaz"
+
+[functions.redeem-card]
+# الكرت يُستخدم قبل تسجيل الدخول، فلا تُشترط جلسة
+verify_jwt = false
+
+[functions.invite-member]
+verify_jwt = true
