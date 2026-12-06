@@ -1,0 +1,441 @@
+// منصة الامتياز — الواجهة متعددة الجهات
+// المسارات:
+//   /              الرئيسية: الدخول أو اختيار الجهة
+//   /admin         لوحة المدير العام
+//   /k#<رمز>        الدخول بكرت الباركود
+//   /<جهة>          صفحة الجهة ولوحتها حسب الدور
+//   /<جهة>/<تبويب>  /<جهة>/lesson/<id>  /<جهة>/quiz/<id>
+import { sb, configured, callFn } from './sb.js';
+import { $, esc, ico, LOGO, toAr, toEn, fmtDate, toast, modal, closeModal, ph, empty, download, csv, randomToken, sha256, errMsg } from './ui.js';
+import { quizView, bindQuiz } from './quiz.js';
+
+const S = { session: null, profile: null, mems: [], sections: [], tenant: null, roles: [], cache: {} };
+const app = $('#app');
+const ROLE_AR = { tenant_admin: 'مدير الجهة', supervisor: 'مشرف', teacher: 'معلم', student: 'طالب', guardian: 'ولي أمر' };
+const RESERVED = new Set(['admin', 'k', 'login', 'css', 'js']);
+
+// ---------------------------------------------------------------- التنقل
+export function go(path) {
+  if (location.pathname !== path) history.pushState(null, '', path);
+  route();
+}
+window.addEventListener('popstate', route);
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[data-link]');
+  if (a && !e.metaKey && !e.ctrlKey) { e.preventDefault(); go(a.getAttribute('href')); }
+});
+
+const has = (...r) => r.some((x) => S.roles.includes(x));
+const isStaff = () => has('tenant_admin', 'supervisor', 'teacher');
+const canTeach = () => has('tenant_admin', 'teacher');
+
+// ---------------------------------------------------------------- الإطار
+function header() {
+  const t = S.tenant;
+  const brand = `<a class="bchip" href="${t ? '/' + esc(t.slug) : '/'}" data-link aria-label="الرئيسية">${LOGO}<span class="btx"><span class="bname">${esc(t ? t.name : 'منصة الامتياز')}</span><span class="bsub">${t ? 'على منصة الامتياز' : 'بإشراف <b>أ. أبوالفتوح خفاجة</b>'}</span></span></a>`;
+  const user = S.session
+    ? `<div class="hmenu">${S.profile?.is_super_admin ? `<a class="btn sm ghost" href="/admin" data-link>${ico('gear')} المدير العام</a>` : ''}${S.mems.length > 1 || (S.tenant && !S.mems.length) ? `<a class="btn sm ghost" href="/" data-link>${ico('grid')} جهاتي</a>` : ''}<span class="who">${esc(S.profile?.full_name || S.session.user.email)}</span><button class="btn sm ghost" id="logout">${ico('out')} خروج</button></div>`
+    : '';
+  $('#hdr').innerHTML = `<div class="hrow">${brand}${user}</div>`;
+  const lo = $('#logout');
+  if (lo) lo.onclick = async () => { await sb.auth.signOut(); S.cache = {}; go('/'); };
+}
+function footer() {
+  $('#ftr').innerHTML = `<div class="fwrap"><span>${LOGO}</span><p>منصة الامتياز لتعليم اللغة العربية والتأسيس — بإشراف أ. أبوالفتوح خفاجة</p></div>`;
+}
+
+// ---------------------------------------------------------------- الدخول
+function loginView(title, sub) {
+  return `<div class="auth"><div class="card"><div style="text-align:center"><span class="lg">${LOGO}</span><h2 class="ttl">${esc(title)}</h2><p class="mut">${esc(sub)}</p></div>
+  <form id="f-email"><label for="em">البريد الإلكتروني</label><input id="em" type="email" required dir="ltr" autocomplete="email" placeholder="name@example.com"><div class="err" id="e1" role="alert"></div><button class="btn gold wide">أرسل رمز الدخول</button></form>
+  <form id="f-code" hidden><p>أرسلنا رمزاً من ٦ أرقام إلى <b class="en" dir="ltr" id="em-shown"></b>. اكتبه هنا:</p><label for="code">رمز الدخول</label><input id="code" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="10" required><div class="err" id="e2" role="alert"></div><button class="btn gold wide">دخول</button><button type="button" class="btn ghost wide" id="back">تغيير البريد</button></form>
+  <p class="sm mut center">لا كلمات مرور. الطالب الصغير يدخل بكرت الباركود من أستاذه.</p></div></div>`;
+}
+function bindLogin() {
+  let email = '';
+  $('#f-email').onsubmit = async (e) => {
+    e.preventDefault();
+    email = $('#em').value.trim().toLowerCase();
+    const btn = e.submitter; btn.disabled = true;
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
+    btn.disabled = false;
+    if (error) { $('#e1').textContent = errMsg(error); return; }
+    $('#f-email').hidden = true; $('#f-code').hidden = false; $('#em-shown').textContent = email; $('#code').focus();
+  };
+  $('#f-code').onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = e.submitter; btn.disabled = true;
+    const { error } = await sb.auth.verifyOtp({ email, token: toEn($('#code').value).replace(/\D/g, ''), type: 'email' });
+    btn.disabled = false;
+    if (error) { $('#e2').textContent = errMsg(error); return; }
+    await loadSession(); route();
+  };
+  $('#back').onclick = () => { $('#f-code').hidden = true; $('#f-email').hidden = false; };
+}
+
+async function redeemCard() {
+  const token = location.hash.slice(1).toLowerCase();
+  history.replaceState(null, '', '/k'); // لا يبقى الرمز في شريط العنوان
+  app.innerHTML = '<div class="load">جارٍ التحقق من الكرت…</div>';
+  try {
+    const r = await callFn('redeem-card', { token });
+    const { error } = await sb.auth.verifyOtp({ token_hash: r.token_hash, type: 'magiclink' });
+    if (error) throw error;
+    await loadSession();
+    toast('أهلاً بك! 👋');
+    go('/' + r.slug);
+  } catch (e) {
+    app.innerHTML = `<div class="auth"><div class="card center"><span class="lg">${LOGO}</span><h2>تعذّر الدخول بالكرت</h2><p>${esc(e.userMessage || 'هذا الكرت غير صالح أو أُلغي. اطلب كرتاً جديداً من الأستاذ.')}</p><a class="btn ghost" href="/" data-link>الصفحة الرئيسية</a></div></div>`;
+  }
+}
+
+// ---------------------------------------------------------------- تحميل الجلسة
+async function loadSession() {
+  const { data } = await sb.auth.getSession();
+  S.session = data.session;
+  S.profile = null; S.mems = [];
+  if (!S.session) return;
+  const [p, m] = await Promise.all([
+    sb.from('profiles').select('id, full_name, email, is_super_admin').eq('id', S.session.user.id).maybeSingle(),
+    sb.rpc('my_memberships'),
+  ]);
+  S.profile = p.data;
+  S.mems = m.data || [];
+}
+async function sections() {
+  if (!S.sections.length) {
+    const { data } = await sb.from('sections').select('*').order('sort');
+    S.sections = data || [];
+  }
+  return S.sections;
+}
+const secOf = (id) => S.sections.find((s) => s.id === id) || { title: id, color: '#0B1F5C', icon: 'book' };
+
+// ---------------------------------------------------------------- الموجّه
+async function route() {
+  closeModal();
+  if (!configured) {
+    header(); app.innerHTML = `<div class="auth"><div class="card"><h2>المنصة غير مهيّأة بعد</h2><p>ضع متغيرات البيئة <code>VITE_SUPABASE_URL</code> و <code>VITE_SUPABASE_ANON_KEY</code> في إعدادات Cloudflare Pages ثم أعد النشر.</p></div></div>`;
+    return;
+  }
+  const parts = location.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+  if (parts[0] === 'k') return redeemCard();
+  S.tenant = null; S.roles = [];
+
+  if (parts[0] === 'admin') { header(); return S.profile?.is_super_admin ? adminPage() : notAllowed(); }
+
+  if (!parts.length) {
+    header();
+    if (!S.session) { app.innerHTML = loginView('منصة الامتياز', 'لتعليم اللغة العربية والتأسيس وتحفيظ القرآن الكريم'); return bindLogin(); }
+    if (S.mems.length === 1 && !S.profile?.is_super_admin) return go('/' + S.mems[0].slug);
+    return chooser();
+  }
+
+  const slug = parts[0].toLowerCase();
+  if (RESERVED.has(slug)) return notFound();
+  const { data: t } = await sb.rpc('tenant_public', { p_slug: slug });
+  if (!t || !t.length) { header(); return notFound(); }
+  S.tenant = t[0];
+  const mem = S.mems.find((m) => m.tenant_id === S.tenant.id);
+  S.roles = mem ? mem.roles : [];
+  header();
+  if (!S.session) { app.innerHTML = loginView(S.tenant.name, 'سجّل الدخول ببريدك الإلكتروني'); return bindLogin(); }
+  if (!mem && !S.profile?.is_super_admin) return notMember();
+  if (S.profile?.is_super_admin && !mem) S.roles = ['tenant_admin'];
+  await sections();
+  const [, a, b] = parts;
+  if (a === 'lesson' && b) return lessonPage(b);
+  if (a === 'quiz' && b) return quizPage(b);
+  return dashboard(a);
+}
+const notFound = () => { app.innerHTML = `<div class="auth"><div class="card center"><h2>الصفحة غير موجودة</h2><a class="btn ghost" href="/" data-link>الرئيسية</a></div></div>`; };
+const notAllowed = () => { app.innerHTML = `<div class="auth"><div class="card center"><h2>هذه الصفحة للمدير العام فقط</h2><a class="btn ghost" href="/" data-link>الرئيسية</a></div></div>`; };
+const notMember = () => { app.innerHTML = `<div class="auth"><div class="card center"><span class="lg">${LOGO}</span><h2>حسابك غير مضاف لهذه الجهة</h2><p>اطلب من إدارة «${esc(S.tenant.name)}» إضافتك ببريدك الإلكتروني.</p></div></div>`; };
+
+function chooser() {
+  const items = S.mems.map((m) => `<a class="item" href="/${esc(m.slug)}" data-link><span class="aic">${ico('home')}</span><div><h4>${esc(m.name)}</h4><p>${m.roles.map((r) => ROLE_AR[r]).join('، ')}</p></div></a>`).join('');
+  app.innerHTML = `<div class="auth"><div class="card"><h2>اختر الجهة</h2><div class="list">${items || empty('حسابك غير مضاف لأي جهة بعد. اطلب من إدارة مدرستك إضافتك ببريدك.')}</div>${S.profile?.is_super_admin ? `<a class="btn gold wide" href="/admin" data-link>لوحة المدير العام</a>` : ''}</div></div>`;
+}
+
+// ---------------------------------------------------------------- لوحة المدير العام
+async function adminPage() {
+  app.innerHTML = '<div class="load">جارٍ التحميل…</div>';
+  const [st, tn, au] = await Promise.all([
+    sb.rpc('platform_stats'),
+    sb.from('tenants').select('id, slug, name, status, plan, max_students, created_at').order('created_at', { ascending: false }),
+    sb.from('audit_log').select('at, action, table_name, tenant_id').order('at', { ascending: false }).limit(30),
+  ]);
+  const s = st.data || {};
+  const T = tn.data || [];
+  const mb = (n) => (n / 1048576).toFixed(1) + ' ميجابايت';
+  app.innerHTML = `<div class="page">${ph('لوحة المدير العام', 'كل الجهات والمستخدمين في مكان واحد', `<button class="btn gold" id="newT">${ico('home')} جهة جديدة</button>`)}
+  <div class="stats">
+    <div class="stat"><b>${s.tenants_total ?? 0}</b><span>الجهات</span></div>
+    <div class="stat"><b>${s.tenants_active ?? 0}</b><span>نشطة</span></div>
+    <div class="stat"><b>${s.tenants_suspended ?? 0}</b><span>موقوفة</span></div>
+    <div class="stat"><b>${s.users_total ?? 0}</b><span>المستخدمون</span></div>
+    <div class="stat"><b>${s.students_total ?? 0}</b><span>الطلاب</span></div>
+    <div class="stat"><b>${mb(s.storage_bytes || 0)}</b><span>الملفات</span></div>
+    <div class="stat"><b>${mb(s.db_bytes || 0)}</b><span>قاعدة البيانات</span></div>
+  </div>
+  <div class="card"><div class="ph"><h3>الجهات</h3><button class="btn sm ghost" id="csvT">${ico('chart')} تصدير CSV</button></div>
+  ${T.length ? `<div class="tw"><table class="stack"><thead><tr><th>الجهة</th><th>الرابط</th><th>الحالة</th><th>الباقة</th><th>حد الطلاب</th><th>إجراءات</th></tr></thead><tbody>${T.map((t) => `<tr><td><b>${esc(t.name)}</b></td><td><a class="en" dir="ltr" href="/${esc(t.slug)}" data-link>/${esc(t.slug)}</a></td><td><span class="pill ${t.status === 'active' ? 'ok' : 'off'}">${t.status === 'active' ? 'نشطة' : 'موقوفة'}</span></td><td>${esc(t.plan)}</td><td>${t.max_students}</td><td><button class="btn sm ghost" data-edit="${t.id}">تعديل</button> <button class="btn sm ${t.status === 'active' ? 'ghost' : 'gold'}" data-tog="${t.id}">${t.status === 'active' ? 'إيقاف' : 'تفعيل'}</button></td></tr>`).join('')}</tbody></table></div>` : empty('لا توجد جهات بعد. أضف أول جهة.')}</div>
+  <div class="card"><h3>آخر العمليات</h3>${auditTable(au.data || [], true)}</div></div>`;
+  $('#newT').onclick = () => tenantForm();
+  $('#csvT').onclick = () => download('الجهات.csv', csv([['الاسم', 'الرابط', 'الحالة', 'الباقة', 'حد الطلاب', 'تاريخ الإضافة'], ...T.map((t) => [t.name, t.slug, t.status, t.plan, t.max_students, t.created_at])]));
+  app.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => tenantForm(T.find((t) => t.id === b.dataset.edit))));
+  app.querySelectorAll('[data-tog]').forEach((b) => (b.onclick = async () => {
+    const t = T.find((x) => x.id === b.dataset.tog);
+    if (b.dataset.c !== '1') { b.dataset.c = '1'; b.textContent = 'تأكيد؟'; return; }
+    const { error } = await sb.from('tenants').update({ status: t.status === 'active' ? 'suspended' : 'active' }).eq('id', t.id);
+    if (error) return toast(errMsg(error), 1);
+    toast(t.status === 'active' ? 'أُوقفت الجهة' : 'فُعّلت الجهة'); adminPage();
+  }));
+}
+function tenantForm(t) {
+  modal(t ? 'تعديل الجهة' : 'جهة جديدة', `<form id="tf"><label for="tn">اسم الجهة</label><input id="tn" required value="${esc(t?.name || '')}">
+  <label for="ts">الرابط (حروف إنجليزية صغيرة وأرقام وشرطة)</label><input id="ts" required dir="ltr" pattern="[a-z0-9][a-z0-9-]{1,39}" value="${esc(t?.slug || '')}" ${t ? 'readonly' : ''}>
+  <div class="g2"><div><label for="tp">الباقة</label><input id="tp" value="${esc(t?.plan || 'free')}"></div><div><label for="tm">حد الطلاب</label><input id="tm" type="number" min="1" value="${t?.max_students || 200}"></div></div>
+  ${t ? '' : `<label for="ta">بريد مدير الجهة</label><input id="ta" type="email" dir="ltr" required><label for="tan">اسم مدير الجهة</label><input id="tan" required>`}
+  <div class="err" id="te" role="alert"></div><button class="btn gold wide">${t ? 'حفظ' : 'إنشاء الجهة'}</button></form>`);
+  $('#tf').onsubmit = async (e) => {
+    e.preventDefault();
+    const row = { name: $('#tn').value.trim(), plan: $('#tp').value.trim() || 'free', max_students: Number(toEn($('#tm').value)) || 200 };
+    if (t) {
+      const { error } = await sb.from('tenants').update(row).eq('id', t.id);
+      if (error) { $('#te').textContent = errMsg(error); return; }
+    } else {
+      row.slug = $('#ts').value.trim().toLowerCase();
+      if (RESERVED.has(row.slug)) { $('#te').textContent = 'هذا الرابط محجوز، اختر غيره.'; return; }
+      const { data, error } = await sb.from('tenants').insert(row).select('id').single();
+      if (error) { $('#te').textContent = /duplicate|unique/i.test(error.message) ? 'هذا الرابط مستخدم لجهة أخرى.' : errMsg(error); return; }
+      try { await callFn('invite-member', { tenant_id: data.id, email: $('#ta').value, full_name: $('#tan').value, role: 'tenant_admin' }); }
+      catch (err) { toast('أُنشئت الجهة لكن تعذّر إضافة مديرها: ' + (err.userMessage || ''), 1); }
+    }
+    closeModal(); toast('تم الحفظ'); adminPage();
+  };
+}
+function auditTable(rows, withTenant) {
+  const ACT = { insert: 'إضافة', update: 'تعديل', delete: 'حذف' };
+  return rows.length ? `<div class="tw"><table class="stack"><thead><tr><th>الوقت</th><th>العملية</th><th>الجدول</th>${withTenant ? '<th>الجهة</th>' : ''}<th>المستخدم</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${fmtDate(r.at)} ${new Date(r.at).toLocaleTimeString('ar-SA-u-nu-arab', { hour: '2-digit', minute: '2-digit' })}</td><td>${ACT[r.action] || esc(r.action)}</td><td class="en" dir="ltr">${esc(r.table_name)}</td>${withTenant ? `<td class="en" dir="ltr">${esc((r.tenant_id || '').slice(0, 8))}</td>` : ''}<td>${esc(r.profiles?.full_name || '—')}</td></tr>`).join('')}</tbody></table></div>` : empty('لا توجد عمليات بعد.');
+}
+
+// ---------------------------------------------------------------- لوحة الجهة
+function tabsFor() {
+  if (isStaff()) {
+    return [['home', 'نظرة عامة', 'grid'], ['members', 'الأعضاء', 'users'], ['lessons', 'الدروس', 'book'], ['quizzes', 'الاختبارات والنتائج', 'quiz'],
+      ...(has('tenant_admin') ? [['audit', 'سجل العمليات', 'chart'], ['settings', 'إعدادات الجهة', 'gear']] : [])];
+  }
+  if (has('student')) return [['home', 'صفحتي', 'home'], ['lessons', 'الدروس', 'book'], ['quizzes', 'الاختبارات', 'quiz'], ['honor', 'لوحة الشرف', 'trophy']];
+  return [['home', 'أبنائي', 'users']];
+}
+async function dashboard(tab) {
+  const tabs = tabsFor();
+  const cur = tabs.find((t) => t[0] === tab) ? tab : 'home';
+  const nav = `<nav class="tabsbar" aria-label="أقسام اللوحة">${tabs.map(([id, t, i]) => `<a href="/${esc(S.tenant.slug)}${id === 'home' ? '' : '/' + id}" data-link class="${id === cur ? 'on' : ''}" ${id === cur ? 'aria-current="page"' : ''}>${ico(i)}<span>${t}</span></a>`).join('')}</nav>`;
+  app.innerHTML = `<div class="page">${nav}<section id="sec"><div class="load">جارٍ التحميل…</div></section></div>`;
+  const sec = $('#sec');
+  const T = S.tenant.id;
+  try {
+    if (cur === 'home') return isStaff() ? staffHome(sec, T) : has('student') ? studentHome(sec, T) : guardianHome(sec, T);
+    if (cur === 'members') return membersTab(sec, T);
+    if (cur === 'lessons') return lessonsTab(sec, T);
+    if (cur === 'quizzes') return quizzesTab(sec, T);
+    if (cur === 'honor') return honorTab(sec, T);
+    if (cur === 'audit') return auditTab(sec, T);
+    if (cur === 'settings') return settingsTab(sec, T);
+  } catch (e) {
+    sec.innerHTML = empty(errMsg(e));
+  }
+}
+
+async function staffHome(sec, T) {
+  const since = new Date(Date.now() - 7 * 864e5).toISOString();
+  const [mem, att, lb] = await Promise.all([
+    sb.from('memberships').select('role, status').eq('tenant_id', T),
+    sb.from('attempts').select('score, total, created_at').eq('tenant_id', T).gte('created_at', since),
+    sb.rpc('tenant_leaderboard', { p_tenant: T, p_limit: 5 }),
+  ]);
+  const M = mem.data || [], A = att.data || [];
+  const cnt = (r) => M.filter((m) => m.role === r && m.status === 'active').length;
+  const avg = A.length ? Math.round((A.reduce((s, a) => s + a.score / Math.max(a.total, 1), 0) / A.length) * 100) : 0;
+  sec.innerHTML = `${ph('مرحباً ' + esc(S.profile?.full_name || ''), 'صورة سريعة عن ' + esc(S.tenant.name))}
+  <div class="stats"><div class="stat"><b>${cnt('student')}</b><span>طالب</span></div><div class="stat"><b>${cnt('teacher')}</b><span>معلم</span></div><div class="stat"><b>${A.length}</b><span>محاولة اختبار هذا الأسبوع</span></div><div class="stat"><b>${avg}%</b><span>متوسط الدرجات</span></div></div>
+  <div class="card"><h3>${ico('trophy')} لوحة الشرف</h3>${honorList(lb.data || [])}</div>`;
+}
+function honorList(rows) {
+  return rows.length ? `<ol class="honorlist">${rows.map((r, i) => `<li><span class="rk">${i + 1}</span><b>${esc(r.full_name || 'طالب')}</b><span class="pts">${r.points} نقطة</span></li>`).join('')}</ol>` : empty('لا توجد نقاط بعد. تبدأ مع أول اختبار.');
+}
+async function honorTab(sec, T) {
+  const { data } = await sb.rpc('tenant_leaderboard', { p_tenant: T, p_limit: 20 });
+  sec.innerHTML = ph('لوحة الشرف', 'أعلى الطلاب نقاطاً في ' + esc(S.tenant.name)) + `<div class="card">${honorList(data || [])}</div>`;
+}
+
+async function studentHome(sec, T) {
+  const uid = S.session.user.id;
+  const [att, pts] = await Promise.all([
+    sb.from('attempts').select('score, total, created_at, quizzes(title)').eq('tenant_id', T).eq('student_id', uid).order('created_at', { ascending: false }).limit(8),
+    sb.from('points_ledger').select('amount').eq('tenant_id', T).eq('student_id', uid),
+  ]);
+  const P = (pts.data || []).reduce((s, x) => s + x.amount, 0);
+  const A = att.data || [];
+  sec.innerHTML = `${ph('أهلاً يا ' + esc((S.profile?.full_name || '').split(' ')[0] || 'بطل'), 'واصل التعلّم، كل اختبار يقرّبك من لوحة الشرف')}
+  <div class="stats"><div class="stat"><b>${P}</b><span>نقطة</span></div><div class="stat"><b>${A.length}</b><span>آخر المحاولات</span></div></div>
+  <div class="card"><h3>نتائجي الأخيرة</h3>${A.length ? `<div class="list">${A.map((a) => `<div class="item"><span class="aic">${ico('quiz')}</span><div><h4>${esc(a.quizzes?.title || 'اختبار')}</h4><p>${a.score} من ${a.total} · ${fmtDate(a.created_at)}</p></div></div>`).join('')}</div>` : empty('لم تحل أي اختبار بعد.')}
+  <a class="btn gold" href="/${esc(S.tenant.slug)}/quizzes" data-link>${ico('quiz')} ابدأ اختباراً</a></div>`;
+}
+
+async function guardianHome(sec, T) {
+  const { data: kids } = await sb.from('guardians').select('student_id, profiles!guardians_student_id_fkey(full_name)').eq('tenant_id', T).eq('guardian_id', S.session.user.id);
+  const K = kids || [];
+  if (!K.length) { sec.innerHTML = ph('أبنائي', '') + empty('لم يُربط حسابك بأي طالب بعد. تواصل مع إدارة الجهة.'); return; }
+  const { data: att } = await sb.from('attempts').select('student_id, score, total, created_at, quizzes(title)').eq('tenant_id', T).in('student_id', K.map((k) => k.student_id)).order('created_at', { ascending: false }).limit(50);
+  sec.innerHTML = ph('أبنائي', 'نتائج الاختبارات أولاً بأول') + K.map((k) => {
+    const A = (att || []).filter((a) => a.student_id === k.student_id);
+    return `<div class="card"><h3>${esc(k.profiles?.full_name || 'طالب')}</h3>${A.length ? `<div class="list">${A.slice(0, 10).map((a) => `<div class="item"><div><h4>${esc(a.quizzes?.title || 'اختبار')}</h4><p>${a.score} من ${a.total} · ${fmtDate(a.created_at)}</p></div></div>`).join('')}</div>` : empty('لا توجد نتائج بعد.')}</div>`;
+  }).join('');
+}
+
+// ---------------------------------------------------------------- الأعضاء وكروت الدخول
+async function membersTab(sec, T) {
+  const { data, error } = await sb.from('memberships').select('id, role, status, user_id, profiles(full_name, email)').eq('tenant_id', T).order('role');
+  if (error) throw error;
+  const M = data || [];
+  const admin = has('tenant_admin');
+  sec.innerHTML = `${ph('الأعضاء', toAr(M.filter((m) => m.role === 'student').length) + ' طالب', `<button class="btn gold" id="inv">${ico('users')} إضافة عضو</button>`)}
+  <div class="card">${M.length ? `<div class="tw"><table class="stack"><thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>${M.map((m) => `<tr><td><b>${esc(m.profiles?.full_name || '—')}</b></td><td class="en" dir="ltr">${esc(m.profiles?.email || '')}</td><td>${ROLE_AR[m.role]}</td><td><span class="pill ${m.status === 'active' ? 'ok' : 'off'}">${m.status === 'active' ? 'نشط' : 'موقوف'}</span></td><td>${m.role === 'student' && canTeach() ? `<button class="btn sm ghost" data-card="${m.user_id}" data-name="${esc(m.profiles?.full_name || '')}">▦ كرت الدخول</button> ` : ''}${admin && m.user_id !== S.session.user.id ? `<button class="btn sm ghost" data-st="${m.id}" data-s="${m.status}">${m.status === 'active' ? 'إيقاف' : 'تفعيل'}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : empty('لا يوجد أعضاء بعد.')}</div>`;
+  $('#inv').onclick = () => inviteForm(T, M);
+  sec.querySelectorAll('[data-card]').forEach((b) => (b.onclick = () => issueCard(T, b.dataset.card, b.dataset.name)));
+  sec.querySelectorAll('[data-st]').forEach((b) => (b.onclick = async () => {
+    if (b.dataset.c !== '1') { b.dataset.c = '1'; b.textContent = 'تأكيد؟'; return; }
+    const { error: e } = await sb.from('memberships').update({ status: b.dataset.s === 'active' ? 'disabled' : 'active' }).eq('id', b.dataset.st);
+    if (e) return toast(errMsg(e), 1);
+    toast('تم التحديث'); membersTab(sec, T);
+  }));
+}
+function inviteForm(T, M) {
+  const roles = has('tenant_admin') ? ['student', 'teacher', 'supervisor', 'guardian', 'tenant_admin'] : ['student'];
+  const students = M.filter((m) => m.role === 'student');
+  modal('إضافة عضو', `<form id="ivf"><label for="iname">الاسم بالكامل</label><input id="iname" required autocomplete="off"><label for="imail">البريد الإلكتروني</label><input id="imail" type="email" required dir="ltr" autocomplete="off">
+  <label for="irole">الدور</label><select id="irole">${roles.map((r) => `<option value="${r}">${ROLE_AR[r]}</option>`).join('')}</select>
+  <div id="gwrap" hidden><label for="ikid">ولي أمر الطالب</label><select id="ikid">${students.map((s) => `<option value="${s.user_id}">${esc(s.profiles?.full_name || '')}</option>`).join('')}</select></div>
+  <p class="sm mut">يدخل العضو ببريده برمز يصله، بدون كلمة مرور.</p><div class="err" id="ive" role="alert"></div><button class="btn gold wide">إضافة</button></form>`);
+  $('#irole').onchange = () => { $('#gwrap').hidden = $('#irole').value !== 'guardian'; };
+  $('#ivf').onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = e.submitter; btn.disabled = true;
+    try {
+      const role = $('#irole').value;
+      const r = await callFn('invite-member', { tenant_id: T, full_name: $('#iname').value, email: $('#imail').value, role, student_id: role === 'guardian' ? $('#ikid').value : null });
+      closeModal(); toast(r.existed ? 'العضو موجود بالفعل' : 'تمت الإضافة');
+      membersTab($('#sec'), T);
+      if (role === 'student' && !r.existed) issueCard(T, r.user_id, $('#iname')?.value || '');
+    } catch (err) {
+      btn.disabled = false; $('#ive').textContent = err.userMessage || errMsg(err);
+    }
+  };
+}
+async function issueCard(T, studentId, name) {
+  // رمز جديد يلغي الكروت السابقة للطالب؛ الخام يظهر مرة واحدة ولا يُخزَّن
+  const token = randomToken();
+  const now = new Date().toISOString();
+  const r1 = await sb.from('login_cards').update({ revoked_at: now }).eq('tenant_id', T).eq('student_id', studentId).is('revoked_at', null);
+  if (r1.error) return toast(errMsg(r1.error), 1);
+  const r2 = await sb.from('login_cards').insert({ tenant_id: T, student_id: studentId, token_hash: await sha256(token), created_by: S.session.user.id });
+  if (r2.error) return toast(errMsg(r2.error), 1);
+  const link = `${location.origin}/k#${token}`;
+  modal('كرت دخول ' + name, `<div class="qrcard" id="qrcard"><div class="qrhead">${esc(S.tenant.name)}</div><div id="qr" class="qrbox"></div><h3>${esc(name)}</h3><p class="sm">صوّر الرمز بكاميرا الجوال فتدخل مباشرة</p></div>
+  <div class="row center" style="gap:8px;margin-top:12px"><button class="btn sm gold" id="cp">نسخ الرابط</button><a class="btn sm" style="background:#25D366;color:#fff" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('رابط دخول ' + name + ' إلى ' + S.tenant.name + ' (خاص بالطالب، لا تنشره):\n' + link)}">إرسال لولي الأمر</a><button class="btn sm ghost" id="pr">طباعة</button></div>
+  <p class="sm mut">هذا الكرت خاص بالطالب. إصدار كرت جديد يُلغي القديم فوراً.</p>`);
+  await drawQR($('#qr'), link);
+  $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('تم النسخ'); } catch { toast('انسخ الرابط يدوياً', 1); } };
+  $('#pr').onclick = () => window.print();
+}
+async function drawQR(el, text) {
+  if (!window.QRCode) {
+    await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }).catch(() => null);
+  }
+  if (window.QRCode) new window.QRCode(el, { text, width: 220, height: 220, colorDark: '#071440', colorLight: '#ffffff', correctLevel: window.QRCode.CorrectLevel.M });
+  else el.textContent = text;
+}
+
+// ---------------------------------------------------------------- الدروس
+async function lessonsTab(sec, T) {
+  const { data, error } = await sb.from('lessons').select('id, section, title, tenant_id, hidden, sort').or(`tenant_id.is.null,tenant_id.eq.${T}`).order('sort');
+  if (error) throw error;
+  const L = data || [];
+  const groups = S.sections.map((s) => [s, L.filter((l) => l.section === s.id)]).filter(([, l]) => l.length);
+  sec.innerHTML = ph('الدروس', toAr(L.length) + ' درساً') + (groups.length ? groups.map(([s, ls]) => `<h3 class="qgh"><span style="--c:${esc(s.color)}">${ico(s.icon)}</span>${esc(s.title)}</h3><div class="stiles">${ls.map((l) => `<a class="stile" style="--c:${esc(s.color)}" href="/${esc(S.tenant.slug)}/lesson/${l.id}" data-link><span class="sic">${ico(s.icon)}</span><b>${esc(l.title)}</b>${l.tenant_id ? '<small>درس الجهة</small>' : ''}</a>`).join('')}</div>`).join('') : empty('لا توجد دروس.'));
+}
+async function lessonPage(id) {
+  app.innerHTML = '<div class="load">جارٍ تحميل الدرس…</div>';
+  const { data: l } = await sb.from('lessons').select('*').eq('id', id).maybeSingle();
+  if (!l) return notFound();
+  const s = secOf(l.section);
+  const paras = String(l.body || '').split('\n').filter((p) => p.trim());
+  const { data: qz } = await sb.from('quizzes').select('id, title').eq('lesson_id', l.id).limit(1);
+  app.innerHTML = `<div class="page lessonpage"><a class="btn sm ghost" href="/${esc(S.tenant.slug)}/lessons" data-link>→ العودة إلى الدروس</a>
+  <article class="card"><span class="chip" style="--c:${esc(s.color)}">${esc(s.title)}</span><h1>${esc(l.title)}</h1>
+  <ol class="lparas">${paras.map((p) => `<li>${esc(p)}</li>`).join('')}</ol>
+  ${qz && qz.length ? `<a class="btn gold" href="/${esc(S.tenant.slug)}/quiz/${qz[0].id}" data-link>${ico('quiz')} اختبر نفسك في هذا الدرس</a>` : ''}</article></div>`;
+  if (has('student')) {
+    sb.from('progress').upsert({ tenant_id: S.tenant.id, student_id: S.session.user.id, lesson_id: l.id, done: true }).then(() => null);
+  }
+}
+
+// ---------------------------------------------------------------- الاختبارات والنتائج
+async function quizzesTab(sec, T) {
+  const { data, error } = await sb.from('quizzes').select('id, section, title, tenant_id, lesson_id').or(`tenant_id.is.null,tenant_id.eq.${T}`).order('title');
+  if (error) throw error;
+  const Q = data || [];
+  const groups = S.sections.map((s) => [s, Q.filter((q) => q.section === s.id)]).filter(([, q]) => q.length);
+  let results = '';
+  if (isStaff()) {
+    const { data: A } = await sb.from('attempts').select('score, total, created_at, quiz_id, profiles(full_name), quizzes(title)').eq('tenant_id', T).order('created_at', { ascending: false }).limit(200);
+    S.cache.attempts = A || [];
+    results = `<div class="card"><div class="ph"><h3>آخر النتائج</h3><button class="btn sm ghost" id="csvA">${ico('chart')} تصدير CSV</button></div>${(A || []).length ? `<div class="tw"><table class="stack"><thead><tr><th>الطالب</th><th>الاختبار</th><th>الدرجة</th><th>التاريخ</th></tr></thead><tbody>${A.slice(0, 50).map((a) => `<tr><td>${esc(a.profiles?.full_name || '')}</td><td>${esc(a.quizzes?.title || '')}</td><td>${a.score} / ${a.total}</td><td>${fmtDate(a.created_at)}</td></tr>`).join('')}</tbody></table></div>` : empty('لا توجد نتائج بعد.')}</div>`;
+  }
+  sec.innerHTML = ph(isStaff() ? 'الاختبارات والنتائج' : 'الاختبارات', toAr(Q.length) + ' اختباراً') + results + groups.map(([s, qs]) => `<h3 class="qgh"><span style="--c:${esc(s.color)}">${ico(s.icon)}</span>${esc(s.title)}</h3><div class="stiles">${qs.map((q) => `<a class="stile" style="--c:${esc(s.color)}" href="/${esc(S.tenant.slug)}/quiz/${q.id}" data-link><span class="sic">${ico('quiz')}</span><b>${esc(q.title.replace(/^اختبار:\s*/, ''))}</b></a>`).join('')}</div>`).join('');
+  const c = $('#csvA');
+  if (c) c.onclick = () => download('النتائج.csv', csv([['الطالب', 'الاختبار', 'الدرجة', 'من', 'التاريخ'], ...S.cache.attempts.map((a) => [a.profiles?.full_name, a.quizzes?.title, a.score, a.total, a.created_at])]));
+}
+async function quizPage(id) {
+  app.innerHTML = '<div class="load">جارٍ تحميل الاختبار…</div>';
+  const { data: paper, error } = await sb.rpc('quiz_paper', { p_quiz: id, p_tenant: S.tenant.id });
+  if (error || !paper) return notFound();
+  app.innerHTML = `<div class="page"><a class="btn sm ghost" href="/${esc(S.tenant.slug)}/quizzes" data-link>→ العودة إلى الاختبارات</a>${quizView(paper, has('student'))}</div>`;
+  bindQuiz(app, paper, async (answers) => {
+    const { data: r, error: e } = await sb.rpc('submit_attempt', { p_tenant: S.tenant.id, p_quiz: id, p_answers: answers });
+    if (e) throw e;
+    return r;
+  });
+}
+
+// ---------------------------------------------------------------- مدير الجهة
+async function auditTab(sec, T) {
+  const { data, error } = await sb.from('audit_log').select('at, action, table_name, actor_id').eq('tenant_id', T).order('at', { ascending: false }).limit(100);
+  if (error) throw error;
+  const ids = [...new Set((data || []).map((r) => r.actor_id).filter(Boolean))];
+  const { data: P } = ids.length ? await sb.from('profiles').select('id, full_name').in('id', ids) : { data: [] };
+  const rows = (data || []).map((r) => ({ ...r, profiles: (P || []).find((p) => p.id === r.actor_id) }));
+  sec.innerHTML = ph('سجل العمليات', 'كل إضافة وتعديل وحذف في الجهة، لا يمكن تعديله') + `<div class="card">${auditTable(rows, false)}</div>`;
+}
+function settingsTab(sec, T) {
+  sec.innerHTML = ph('إعدادات الجهة', '') + `<form class="card" id="setf"><label for="sn">اسم الجهة</label><input id="sn" required value="${esc(S.tenant.name)}"><p class="sm mut">رابط الجهة: <span class="en" dir="ltr">${esc(location.origin)}/${esc(S.tenant.slug)}</span></p><div class="err" id="se" role="alert"></div><button class="btn gold">حفظ</button></form>`;
+  $('#setf').onsubmit = async (e) => {
+    e.preventDefault();
+    const { error } = await sb.from('tenants').update({ name: $('#sn').value.trim() }).eq('id', T);
+    if (error) { $('#se').textContent = errMsg(error); return; }
+    S.tenant.name = $('#sn').value.trim(); header(); toast('تم الحفظ');
+  };
+}
+
+// ---------------------------------------------------------------- البدء
+footer();
+if (configured) {
+  sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { S.session = null; S.profile = null; S.mems = []; } });
+  loadSession().then(route);
+} else {
+  route();
+}
+export { S };
