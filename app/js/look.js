@@ -9,10 +9,29 @@ export const SKINS = [
   ['lav', 'الخزامى', '#f4f1fb', '#3b2d73', '#C9971C'], ['sun', 'الشروق', '#fff6ee', '#9a3412', '#d97706'],
   ['night', 'الليلي', '#0b1020', '#111827', '#C9971C'], ['coal', 'الفحمي الذهبي', '#121212', '#1f1c16', '#d4a72c'],
 ];
+// ثيمات راقية جديدة بألوان مستقلة عن الذهبي والأزرق
+export const SKINS2 = [
+  ['marble', 'الرخام', '#f6f5f2', '#2b2f36', '#b76e79'],
+  ['olive', 'الزيتون', '#f6f4ea', '#3f4a2a', '#c0673f'],
+  ['nordic', 'الشمال', '#eef2f5', '#2e3a46', '#5fa8a0'],
+  ['sakura', 'الكرز', '#fbf3f4', '#5a2a3a', '#e08ea0'],
+  ['mint', 'النعناع', '#f0f8f5', '#1f4e47', '#2fb48f'],
+  ['coffee', 'القهوة', '#f5efe8', '#4b3426', '#c08552'],
+  ['graphite', 'الجرافيت', '#f3f4f6', '#1f2937', '#6366f1'],
+  ['clay', 'الطين', '#fbf1ea', '#6b3e2e', '#e07a5f'],
+  ['silver', 'الفضي', '#f8fafc', '#334155', '#0ea5e9'],
+  ['orchid', 'الأوركيد', '#faf5ff', '#581c87', '#db2777'],
+  ['coral', 'المرجان', '#fff7f2', '#264653', '#e76f51'],
+  ['dusk', 'الغسق', '#17141f', '#2b2440', '#c792ea'],
+  ['deepsea', 'أعماق البحر', '#0d1b1e', '#123236', '#4fd1c5'],
+  ['forest', 'الغابة', '#0f1a14', '#1b2e23', '#9ccc65'],
+];
+// الخلفيات المتحركة (خفيفة: تحريك transform و opacity فقط، وتتوقف لمن يفضّل تقليل الحركة)
+const BGFX = [['none', 'بدون'], ['aurora', 'شفق'], ['waves', 'أمواج'], ['stars', 'نجوم'], ['pattern', 'زخرفة'], ['letters', 'حروف عربية'], ['bubbles', 'فقاعات']];
 const FONTS = [['Cairo', 'القاهرة'], ['Tajawal', 'تجوال'], ['Almarai', 'المراعي'], ['IBM Plex Sans Arabic', 'بلكس'], ['El Messiri', 'المسيري'],
   ['Changa', 'شانجا'], ['Noto Naskh Arabic', 'النسخ'], ['Amiri', 'أميري'], ['Scheherazade New', 'نسخ تقليدي'], ['Aref Ruqaa', 'الرقعة'],
   ['Marhey', 'مرهي'], ['Lemonada', 'ليموناضة'], ['Baloo Bhaijaan 2', 'بالو']];
-const LOOK0 = { skin: 'royal', font: 'Cairo', z: 100, aura: true, lg: 130 };
+const LOOK0 = { skin: 'royal', font: 'Cairo', z: 100, aura: true, lg: 130, bgfx: 'none' };
 const KEY = 'imt_look';
 
 export function lookNow() {
@@ -28,12 +47,29 @@ export function applyLook() {
   r.style.setProperty('--lg', String((L.lg || 130) / 100));
   const coarse = matchMedia('(pointer:coarse)').matches, rm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   r.classList.toggle('aura', !!L.aura && !coarse && !rm);
+  setBgfx(L.bgfx || 'none');
+}
+// طبقة الخلفية المتحركة خلف المحتوى
+function setBgfx(kind) {
+  let el = document.getElementById('abg');
+  if (kind === 'none') { el?.remove(); return; }
+  if (el && el.dataset.k === kind) return;
+  if (!el) { el = document.createElement('div'); el.id = 'abg'; el.setAttribute('aria-hidden', 'true'); document.body.prepend(el); }
+  el.dataset.k = kind; el.className = 'abg abg-' + kind;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  if (kind === 'aurora') el.innerHTML = '<i></i><i></i><i></i>';
+  else if (kind === 'waves') el.innerHTML = [0, 1, 2].map((i) => `<svg class="wv wv${i}" viewBox="0 0 1440 160" preserveAspectRatio="none"><path d="M0 80 C 240 20 480 140 720 80 C 960 20 1200 140 1440 80 L 1440 160 L 0 160 Z"/></svg>`).join('');
+  else if (kind === 'stars') el.innerHTML = Array.from({ length: 60 }, () => `<i style="left:${rnd(0, 100)}%;top:${rnd(0, 100)}%;--s:${rnd(1.5, 4).toFixed(1)}px;animation-delay:${rnd(-6, 0).toFixed(1)}s;animation-duration:${rnd(3, 7).toFixed(1)}s"></i>`).join('');
+  else if (kind === 'pattern') el.innerHTML = '';
+  else if (kind === 'letters') { const L = 'أبتثجحخدذرزسشصضطظعغفقكلمنهوي'; el.innerHTML = Array.from({ length: 22 }, () => `<i style="left:${rnd(0, 96)}%;font-size:${rnd(28, 72).toFixed(0)}px;animation-duration:${rnd(18, 34).toFixed(0)}s;animation-delay:${rnd(-34, 0).toFixed(0)}s">${L[Math.floor(Math.random() * L.length)]}</i>`).join(''); }
+  else if (kind === 'bubbles') el.innerHTML = Array.from({ length: 18 }, () => { const d = rnd(14, 70); return `<i style="left:${rnd(0, 96)}%;width:${d}px;height:${d}px;animation-duration:${rnd(14, 28).toFixed(0)}s;animation-delay:${rnd(-28, 0).toFixed(0)}s"></i>`; }).join('');
 }
 function setLook(p) {
   const L = { ...lookNow(), ...p };
   try { localStorage.setItem(KEY, JSON.stringify(L)); } catch { /* لا شيء */ }
   applyLook(); lookPanel(true);
 }
+const sw = (L) => ([k, n, bg, nv, gd]) => `<button class="sw2 ${L.skin === k ? 'on' : ''}" data-look="skin" data-id="${k}" data-tip="${n}" aria-label="${n}" style="background:linear-gradient(135deg,${bg} 0 46%,${nv} 46% 78%,${gd} 78%)"></button>`;
 export function lookPanel(keep) {
   const el = $('#lookp');
   if (!keep && el) { el.remove(); return; }
@@ -41,7 +77,9 @@ export function lookPanel(keep) {
   const host = el || document.createElement('div');
   host.id = 'lookp'; host.className = 'lookp'; host.setAttribute('role', 'dialog'); host.setAttribute('aria-label', 'الخط والمظهر');
   host.innerHTML = `<div class="row" style="gap:8px"><b style="font-size:16px">الخط والمظهر</b><button class="btn sm ghost sp" data-look="x" style="min-height:32px;padding:0 12px">إخفاء ×</button></div>
-  <div class="lk">الثيم: لون الصفحة والخط</div><div class="sws">${SKINS.map(([k, n, bg, nv, gd]) => `<button class="sw2 ${L.skin === k ? 'on' : ''}" data-look="skin" data-id="${k}" data-tip="${n}" aria-label="${n}" style="background:linear-gradient(135deg,${bg} 0 46%,${nv} 46% 78%,${gd} 78%)"></button>`).join('')}</div>
+  <div class="lk">ثيمات راقية</div><div class="sws">${SKINS2.map(sw(L)).join('')}</div>
+  <div class="lk">الثيمات الكلاسيكية</div><div class="sws">${SKINS.map(sw(L)).join('')}</div>
+  <div class="lk">خلفية متحركة</div><div class="fws">${BGFX.map(([k, n]) => `<button class="fw ${(L.bgfx || 'none') === k ? 'on' : ''}" data-look="bgfx" data-id="${k}">${n}</button>`).join('')}</div>
   <div class="lk">خط المنصة</div><select data-look="font" aria-label="خط المنصة" style="min-height:40px;font-family:'${L.font}'">${FONTS.map(([f, n]) => `<option value="${f}" ${L.font === f ? 'selected' : ''} style="font-family:'${f}'">${n}</option>`).join('')}</select>
   <div class="lrow"><span class="lk" style="margin:0">حجم الخط</span><button class="nc2 sm2" data-look="z" data-id="-5" aria-label="تصغير الخط">−</button><b>${toAr(L.z)}٪</b><button class="nc2 sm2" data-look="z" data-id="5" aria-label="تكبير الخط">+</button></div>
   <div class="lrow"><span class="lk" style="margin:0">حجم الشعار</span><button class="nc2 sm2" data-look="lg" data-id="-10" aria-label="تصغير الشعار">−</button><b>${toAr(L.lg || 130)}٪</b><button class="nc2 sm2" data-look="lg" data-id="10" aria-label="تكبير الشعار">+</button></div>
@@ -67,6 +105,7 @@ document.addEventListener('click', (e) => {
   const k = b.dataset.look, id = b.dataset.id;
   if (k === 'x') lookPanel();
   else if (k === 'skin') setLook({ skin: id });
+  else if (k === 'bgfx') setLook({ bgfx: id });
   else if (k === 'z') setLook({ z: Math.max(85, Math.min(140, lookNow().z + Number(id))) });
   else if (k === 'lg') setLook({ lg: Math.max(80, Math.min(220, (lookNow().lg || 130) + Number(id))) });
   else if (k === 'reset') { try { localStorage.removeItem(KEY); } catch { /* لا شيء */ } applyLook(); lookPanel(true); }
