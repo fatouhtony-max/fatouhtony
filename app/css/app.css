@@ -314,3 +314,25 @@ html.living{overflow:hidden}
 /* ظل خفيف خلف كل دائرة لتبقى واضحة فوق أي خلفية */
 .freetools .cbtn .cg{box-shadow:inset 0 -3px 7px rgba(0,0,0,.15),0 4px 12px -3px rgba(0,0,0,.55)}
 .freetools .cbtn .cn,.freetools .bty .cn{text-shadow:0 1px 3px rgba(0,0,0,.8)}
+
+/* ---------------- أدوات السبورة بشكل الدوك: دوائر مصمتة واضحة حول كل الحواف، والاسم بالون عند المرور ---------------- */
+.freetools .cbtn{opacity:1;width:auto;position:relative}
+.freetools .cbtn .cg{width:52px;height:52px;font-size:23px;background:linear-gradient(160deg,var(--royal),var(--navy));color:#fff;border:2px solid color-mix(in srgb,var(--gold) 55%,transparent);box-shadow:0 7px 16px -4px rgba(0,0,0,.6),inset 0 2px 5px rgba(255,255,255,.14)}
+.freetools .cbtn:hover{transform:translateY(-3px) scale(1.1);z-index:4}
+.freetools .cbtn:hover .cg{background:linear-gradient(160deg,var(--gold2),var(--gold));color:var(--deep);border-color:var(--gold2)}
+.freetools .cbtn.on{opacity:1}
+.freetools .cbtn.on .cg{background:var(--gg);color:var(--deep);border-color:var(--gold2);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 45%,transparent),0 7px 16px -4px rgba(0,0,0,.5)}
+.freetools .cbtn.danger .cg{background:linear-gradient(160deg,#ef4444,var(--red));border-color:transparent}
+.freetools .cbtn.gold .cg{background:var(--gg);color:var(--deep);border-color:var(--gold2)}
+/* الاسم كبالون يظهر عند المرور، باتجاه مركز السبورة حسب الحافة */
+.freetools .cbtn .cn{position:absolute;background:#0b1f5c;color:#fff;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:6;box-shadow:0 5px 12px -3px rgba(0,0,0,.6);text-shadow:none}
+.freetools .cbtn:hover .cn{opacity:1}
+.freetools .e-bottom .cbtn .cn{bottom:116%;left:50%;transform:translateX(-50%)}
+.freetools .e-top .cbtn .cn{top:116%;left:50%;transform:translateX(-50%)}
+.freetools .e-left .cbtn .cn{left:116%;top:50%;transform:translateY(-50%)}
+.freetools .e-right .cbtn .cn{right:116%;top:50%;transform:translateY(-50%)}
+/* الألوان وأنواع السبورة واضحة بالكامل */
+.freetools .sw{opacity:1;width:38px;height:38px;box-shadow:0 4px 10px -3px rgba(0,0,0,.5)}
+.freetools .bty{opacity:1}
+.freetools .bty .bsw{box-shadow:0 4px 10px -3px rgba(0,0,0,.5)}
+.freetools .vsz{opacity:1}
