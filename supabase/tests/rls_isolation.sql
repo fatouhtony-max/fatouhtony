@@ -218,9 +218,9 @@ commit;
 begin;
 select set_config('request.jwt.claim.sub', '', true);
 set local role anon;
-select t_none('select 1 from lessons', 'الزائر غير المسجّل لا يرى الدروس');
+select t_none('select 1 from lessons where tenant_id is not null', 'الزائر لا يرى دروس أي جهة');
 select t_none('select 1 from tenants', 'الزائر غير المسجّل لا يرى الجهات');
-select t_none('select 1 from quizzes', 'الزائر غير المسجّل لا يرى الاختبارات');
+select t_none('select 1 from quizzes where tenant_id is not null', 'الزائر لا يرى اختبارات أي جهة');
 commit;
 
 -- ---------------------------------------------------------------- دوال الواجهة
@@ -282,5 +282,29 @@ select t_ok(not exists (
     and p.proname in ('touch_updated_at','guard_profile','guard_tenant','guard_submission','guard_message','norm_ar','grade_question')
     and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) c where c like 'search_path=%')
 ), 'كل الدوال لها search_path ثابت');
+
+-- ---------------------------------------------------------------- وضع الزائر (0007)
+begin;
+select set_config('request.jwt.claim.sub', '', true);
+set local role anon;
+select t_ok((select count(*) from lessons) >= 19, 'الزائر يرى الدروس المركزية');
+select t_ok((select count(*) from sections) >= 9, 'الزائر يرى الأقسام');
+select t_ok((select count(*) from quizzes where legacy_id = 'b-q1') = 1, 'الزائر يرى قائمة الاختبارات المركزية');
+select t_fails($$select questions from quizzes limit 1$$, 'الزائر لا يقرأ مفاتيح الإجابات');
+select t_ok((quiz_paper((select id from quizzes where legacy_id = 'b-q1'), null) -> 'questions') is not null, 'الزائر يفتح ورقة اختبار مركزي');
+select t_ok(position('"a"' in quiz_paper((select id from quizzes where legacy_id = 'b-q1'), null)::text) = 0, 'ورقة الزائر بلا إجابات');
+select t_fails($$select quiz_paper('22222222-0000-0000-0000-00000000000a', null)$$, 'الزائر لا يفتح اختبار جهة');
+select t_fails($$select quiz_paper('22222222-0000-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-000000000000')$$, 'الزائر لا يمرّر جهة ليفتح اختبارها');
+select t_ok((grade_public((select id from quizzes where legacy_id = 'b-q1'), '[]') ->> 'total')::int > 0, 'الزائر يصحّح اختباراً مركزياً');
+select t_fails($$select grade_public('22222222-0000-0000-0000-00000000000a', '[]')$$, 'الزائر لا يصحّح اختبار جهة');
+select t_fails($$insert into lessons (section, title) values ('found', 'x')$$, 'الزائر لا يضيف دروساً');
+select t_fails($$select submit_attempt('aaaaaaaa-0000-0000-0000-000000000000', '22222222-0000-0000-0000-00000000000a', '[]')$$, 'الزائر لا يحفظ محاولات');
+commit;
+select t_ok((select count(*) from attempts where student_id is null) = 0, 'التصحيح العام لا يحفظ محاولات');
+begin;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b2', true);
+set local role authenticated;
+select t_ok((select count(*) from lessons where tenant_id = 'aaaaaaaa-0000-0000-0000-000000000000') = 0, 'بعد 0007: طالب ب ما زال لا يرى دروس الجهة أ');
+commit;
 
 select 'ALL TESTS PASSED' as result;

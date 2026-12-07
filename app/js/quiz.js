@@ -53,6 +53,7 @@ export function bindQuiz(root, p, submit) {
     const btn = $('#qsend', root); btn.disabled = true;
     try {
       const r = await submit(answers);
+      $('#qerr', root).textContent = '';
       r.per.forEach((x, i) => {
         const card = form.querySelector(`.qcard[data-i="${i}"]`);
         card.classList.add(x.ok ? 'right' : 'wrong');
