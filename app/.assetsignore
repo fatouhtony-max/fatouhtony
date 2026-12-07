@@ -1,0 +1,3 @@
+# ملفات لا تُرفع مع الواجهة على Workers
+# _redirects خاص بـ Pages؛ في Workers يقوم مقامه not_found_handling في wrangler.jsonc
+_redirects

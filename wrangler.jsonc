@@ -1,0 +1,14 @@
+// نشر الواجهة على Cloudflare Workers (ملفات ثابتة فقط، بلا كود خادم)
+// أمر البناء:  node scripts/build-config.mjs
+// أمر النشر:   npx wrangler deploy
+// متغيرات البناء (Build variables): VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fatouhtony",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./app",
+    // أي مسار غير موجود (/imtiyaz، /admin، /k) يرجع index.html والتوجيه يتم في المتصفح
+    "not_found_handling": "single-page-application"
+  }
+}
