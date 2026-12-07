@@ -95,6 +95,7 @@ export async function sha256(text) {
 // رسالة خطأ مفهومة للمستخدم
 export function errMsg(e) {
   const m = String((e && (e.message || e.error_description || e.msg)) || e || '');
+  if (/email rate limit|over_email_send_rate_limit/i.test(m) || e?.code === 'over_email_send_rate_limit') return 'وصلت المنصة للحد الأقصى لرسائل البريد في هذه الساعة. جرّب بعد ساعة، أو تواصل مع الإدارة.';
   if (/rate limit|too many/i.test(m)) return 'محاولات كثيرة، انتظر دقيقة ثم أعد المحاولة.';
   if (/expired|invalid.*otp|token has expired/i.test(m)) return 'الرمز غير صحيح أو انتهت صلاحيته.';
   if (/row-level security|permission|42501/i.test(m)) return 'ليست لديك صلاحية لهذه العملية.';
