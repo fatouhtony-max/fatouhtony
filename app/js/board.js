@@ -5,6 +5,7 @@
 // مع تجميع نقاط القلم في إطار واحد. العرض (تكبير/تحريك) عبر transform على .bstage دون المساس بالإحداثيات.
 import { $, toast, modal, closeModal, esc, ico } from './ui.js';
 import { openPresentation } from './present.js';
+import { openLive } from './live.js';
 
 const BGS = { chalk: ['سبورة خضراء', '#1f4d3a'], navy: ['سبورة كحلية', '#0B1F5C'], white: ['سبورة بيضاء', '#ffffff'], arabic: ['سبورة الخط العربي', '#fffdf5'], english: ['سبورة إنجليزي', '#fffdf5'], grid: ['شبكة مربعات', '#ffffff'], lined: ['كراسة مسطّرة', '#fffdf5'] };
 const BCOL = { dark: ['#ffffff', '#F6D365', '#ff6b6b', '#7dd3fc', '#86efac'], light: ['#0B1F5C', '#D62828', '#0f7b5f', '#C9971C', '#111111'] };
@@ -34,19 +35,30 @@ const TOOLS = [
 ];
 let onExit = () => { if (history.length > 1) history.back(); else location.assign('/'); };
 export function setBoardExit(fn) { onExit = fn; }
-const tb = (k, l) => `<button class="tool ${B.tool === k ? 'on' : ''}" data-bd="tool" data-id="${k}" aria-pressed="${B.tool === k}">${l}</button>`;
-// المجموعات موزّعة على الحواف الأربع
-const barTop = () => `<button class="tool exbtn" data-bd="exit" title="خروج من السبورة">✕ خروج</button>
-  <button class="tool lesbtn" data-bd="lesson" title="اختر درساً واعرضه">📚 اختر درساً<span class="lcount">${LESSONS.items.length ? ' (' + toArNum(LESSONS.items.length) + ')' : ''}</span></button>
-  <span class="tsep"></span>${Object.entries(BGS).map(([k, v]) => `<button class="bty ${B.bg === k ? 'on' : ''}" data-bd="bg" data-id="${k}" aria-pressed="${B.bg === k}"><i class="bsw bsw-${k}"></i>${v[0]}</button>`).join('')}`;
-const barBottom = () => `${TOOLS.map(([k, l]) => tb(k, l)).join('')}`;
-const barColors = () => { const cols = darkBg() ? BCOL.dark : BCOL.light; return `${cols.map((c) => `<button class="sw ${B.color === c ? 'on' : ''}" style="background:${c}" data-bd="color" data-id="${c}" aria-label="لون"></button>`).join('')}
-  <input id="bsz" type="range" min="1" max="14" value="${B.size}" class="vsz" aria-label="السُمك">`; };
-const barActions = () => `<button class="tool" data-bd="note" title="ملاحظة لاصقة">🗒</button><button class="tool" data-bd="img" title="إدراج صورة">🖼</button>
-  <button class="tool ${B.reveal === 'spot' ? 'on' : ''}" data-bd="spot" title="بقعة ضوء">🔦</button><button class="tool ${B.reveal === 'curtain' ? 'on' : ''}" data-bd="curtain" title="ستارة كشف">🎬</button>
-  <span class="tsep"></span><button class="tool" data-bd="zoom" data-id="1" title="تكبير">＋</button><button class="tool zlbl" data-bd="zoom" data-id="0" title="إعادة الحجم">${Math.round(view.k * 100)}٪</button><button class="tool" data-bd="zoom" data-id="-1" title="تصغير">−</button>
-  <span class="tsep"></span><button class="tool" data-bd="undo" title="تراجع">↶</button><button class="tool" data-bd="redo" title="إعادة">↷</button><button class="tool" data-bd="clear" title="مسح الكل">🗑</button>
-  <span class="tsep"></span><button class="tool" data-bd="full" title="ملء شاشة المتصفح">⛶</button><button class="tool" data-bd="dl" title="تنزيل صورة">⬇</button>`;
+let LIVE = null;
+export function setBoardLive(info) { LIVE = info; const w = $('#bwrap'); if (w) w.querySelector('#e-top .ebar').innerHTML = barTop(); }
+
+// زر دائري: أيقونة واضحة داخل الدائرة واسم تحتها، ومجموعات متشابهة معاً، ومتغيّر مع الثيمات
+function circ(bd, id, glyph, label, on, cls = '') {
+  return `<button class="cbtn ${on ? 'on' : ''} ${cls}" data-bd="${bd}"${id != null ? ` data-id="${id}"` : ''} title="${esc(label)}" aria-label="${esc(label)}" aria-pressed="${!!on}"><span class="cg">${glyph}</span><span class="cn">${esc(label)}</span></button>`;
+}
+const grp = (label, inner) => `<div class="cgrp"><span class="gl">${label}</span><div class="gi">${inner}</div></div>`;
+const TOOL_ICON = { pen: '✏️', hl: '🖍️', eraser: '🧽', line: '╱', arrow: '↗', rect: '▭', circle: '◯', text: 'أ', select: '✥', hand: '✋' };
+const toolBtn = (k, l) => circ('tool', k, TOOL_ICON[k] || '•', l, B.tool === k);
+
+const barTop = () => `${grp('السبورة', `${circ('exit', null, '✕', 'خروج', false, 'danger')}${circ('lesson', null, '📚', 'الدرس' + (LESSONS.items.length ? ' (' + toArNum(LESSONS.items.length) + ')' : ''), false, 'gold')}${LIVE ? circ('live', null, '🔴', 'بث مباشر', false, 'gold') : ''}`)}
+  ${grp('نوع السبورة', Object.entries(BGS).map(([k, v]) => `<button class="bty ${B.bg === k ? 'on' : ''}" data-bd="bg" data-id="${k}" title="${v[0]}" aria-pressed="${B.bg === k}"><i class="bsw bsw-${k}"></i><span class="cn">${v[0].replace('سبورة ', '').replace('كراسة ', '')}</span></button>`).join(''))}`;
+const barBottom = () => `${grp('أقلام', `${toolBtn('pen', 'قلم')}${toolBtn('hl', 'تمييز')}${toolBtn('eraser', 'ممحاة')}`)}
+  ${grp('أشكال', `${toolBtn('line', 'خط')}${toolBtn('arrow', 'سهم')}${toolBtn('rect', 'مستطيل')}${toolBtn('circle', 'دائرة')}`)}
+  ${grp('كتابة وتنقّل', `${toolBtn('text', 'نص')}${toolBtn('select', 'تحريك')}${toolBtn('hand', 'يد')}`)}`;
+const barColors = () => { const cols = darkBg() ? BCOL.dark : BCOL.light;
+  return `${grp('الألوان', cols.map((c) => `<button class="sw ${B.color === c ? 'on' : ''}" style="background:${c}" data-bd="color" data-id="${c}" aria-label="لون"></button>`).join(''))}
+  ${grp('السُمك', `<input id="bsz" type="range" min="1" max="14" value="${B.size}" class="vsz" aria-label="السُمك">`)}`; };
+const barActions = () => `${grp('إدراج', `${circ('note', null, '🗒️', 'ملاحظة')}${circ('img', null, '🖼️', 'صورة')}`)}
+  ${grp('كشف', `${circ('spot', null, '🔦', 'إضاءة', B.reveal === 'spot')}${circ('curtain', null, '🎭', 'ستارة', B.reveal === 'curtain')}`)}
+  ${grp('العرض', `${circ('zoom', '1', '＋', 'تكبير')}${circ('zoom', '0', '<span class="zlbl">' + Math.round(view.k * 100) + '٪</span>', 'الحجم')}${circ('zoom', '-1', '−', 'تصغير')}`)}
+  ${grp('تحكّم', `${circ('undo', null, '↶', 'تراجع')}${circ('redo', null, '↷', 'إعادة')}${circ('clear', null, '🗑️', 'مسح')}`)}
+  ${grp('شاشة', `${circ('full', null, '⛶', 'ملء')}${circ('dl', null, '⬇️', 'تنزيل')}`)}`;
 export function boardHTML() {
   return `<div id="bwrap" class="boardwrap imm">
   <div class="board bg-${B.bg}" id="bboard"><div class="bstage" id="bstage"><canvas id="bgcv" aria-hidden="true"></canvas><canvas id="bcv" aria-hidden="true"></canvas><canvas id="bov" aria-label="مساحة الرسم"></canvas><div class="bnotes" id="bnotes" aria-hidden="true"></div></div><div class="breveal" id="breveal" aria-hidden="true"></div><span class="bmark">منصة الامتياز — أ. أبوالفتوح خفاجة</span></div>
@@ -323,6 +335,7 @@ document.addEventListener('click', async (e) => {
   else if (k === 'redo') { if (B.redo.length) { B.strokes.push(B.redo.pop()); redraw(); } }
   else if (k === 'clear') { if (B.strokes.length) { B.strokes.push({ t: 'clear' }); B.redo = []; redraw(); toast('تم مسح السبورة — اضغط «تراجع» لاستعادتها'); } }
   else if (k === 'exit') exitBoard();
+  else if (k === 'live') { if (LIVE) openLive(LIVE); else toast('البث متاح داخل الفصل فقط', 1); }
   else if (k === 'note') addNote();
   else if (k === 'lesson') openLessonPicker();
   else if (k === 'img') pickImage();

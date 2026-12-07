@@ -250,3 +250,41 @@ html.boarding #hdr,html.boarding #ftr,html.boarding #dock,html.boarding #lookp{d
 .pclr{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:2px 6px;cursor:pointer;height:40px}
 .pclr span{font-size:12px;font-weight:700}
 .pclr input[type=color]{width:26px;height:26px;min-height:0;padding:0;border:0;background:none;border-radius:6px;cursor:pointer}
+
+/* ---------------- أدوات السبورة: دوائر منظّمة بمجموعات ومتغيّرة مع الثيمات ---------------- */
+.edge .ebar{gap:14px;align-items:flex-start}
+.edge .ebar.col{align-items:center}
+.cgrp{display:flex;flex-direction:column;align-items:center;gap:5px;position:relative}
+.cgrp + .cgrp::before{content:"";position:absolute;inset-inline-start:-8px;top:14px;bottom:4px;width:1px;background:rgba(255,255,255,.14)}
+.ebar.col .cgrp + .cgrp::before{inset-inline-start:10%;inset-inline-end:10%;top:-7px;bottom:auto;width:auto;height:1px}
+.cgrp .gl{font-size:10px;font-weight:800;color:rgba(255,255,255,.55);letter-spacing:.3px}
+.cgrp .gi{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.ebar.col .cgrp .gi{max-width:120px}
+.cbtn{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;cursor:pointer;padding:0;width:54px}
+.cbtn .cg{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:21px;line-height:1;background:var(--surf2);color:var(--ink);border:2px solid var(--line);box-shadow:inset 0 -3px 7px rgba(0,0,0,.15),0 4px 10px -4px rgba(0,0,0,.4);transition:transform .15s,background .2s,box-shadow .2s}
+.cbtn .cn{font-size:11px;font-weight:700;color:#fff;white-space:nowrap}
+.cbtn:hover .cg{transform:translateY(-3px)}
+.cbtn.on .cg{background:var(--gg);color:var(--deep);border-color:transparent;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 45%,transparent),0 8px 16px -6px var(--gold)}
+.cbtn.danger .cg{background:var(--red);color:#fff;border-color:transparent}
+.cbtn.gold .cg{background:var(--gg);color:var(--deep);border-color:transparent}
+.cbtn .zlbl{font-size:15px;font-weight:900}
+/* ألوان القلم كدوائر */
+.edge .sw{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.5);cursor:pointer;padding:0;transition:transform .12s}
+.edge .sw:hover{transform:scale(1.1)}
+.edge .sw.on{border-color:var(--gold2);box-shadow:0 0 0 3px var(--gold2)}
+.edge .ebar.col .cgrp .gi{gap:8px}
+/* أنواع السبورة كدوائر مصغّرة باسم */
+.edge .bty{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;cursor:pointer;width:54px;padding:0}
+.edge .bty .bsw{width:44px;height:30px;border-radius:8px;border:2px solid var(--line);box-shadow:inset 0 -2px 5px rgba(0,0,0,.2)}
+.edge .bty .cn{font-size:11px;font-weight:700;color:#fff;white-space:nowrap}
+.edge .bty.on .bsw{border-color:var(--gold2);box-shadow:0 0 0 3px var(--gold2)}
+.vsz{writing-mode:vertical-lr;direction:ltr;width:30px;height:84px;min-height:0;padding:0;accent-color:var(--gold)}
+@media(max-width:760px){.cbtn{width:46px}.cbtn .cg{width:40px;height:40px;font-size:18px}.cbtn .cn{font-size:10px}.cgrp .gl{font-size:9px}}
+
+/* ---------------- الحصة المباشرة (Jitsi) ---------------- */
+.livewrap{position:fixed;inset:0;z-index:130;background:#06102c;display:flex;flex-direction:column}
+.livebar{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--navy);color:#fff;flex-wrap:wrap}
+.livebar b{font-size:16px}.livehint{flex:1;min-width:140px;font-size:13px;color:var(--gold2)}
+.livebox{flex:1;min-height:0;position:relative;background:#000}
+.livebox iframe{border:0;width:100%;height:100%}
+html.living{overflow:hidden}
