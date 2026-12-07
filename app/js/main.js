@@ -165,9 +165,21 @@ function bindLogin() {
   $('#back').onclick = () => { $('#f-code').hidden = true; $('#f-email').hidden = false; };
 }
 
+// من دخل برابط البريد (غالباً في متصفح Gmail الداخلي) نطلب منه كلمة مرور فوراً،
+// فيدخل بعد ذلك من أي متصفح أو جهاز بالبريد وكلمة المرور بلا انتظار رسائل.
+function askPasswordAfterLink() {
+  const s = S.session; if (!s) return;
+  if ((s.user.email || '').endsWith('@students.fatouhtony.workers.dev')) return;
+  let amr = [];
+  try { amr = JSON.parse(atob(s.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).amr || []; } catch { return; }
+  if (!amr.length || amr.some((a) => a.method === 'password')) return;
+  try { if (localStorage.getItem('imt_pw_asked') === s.user.id) return; localStorage.setItem('imt_pw_asked', s.user.id); } catch { /* لا شيء */ }
+  passwordForm(true);
+}
+
 // وضع كلمة مرور أو تغييرها (بلا رسالة بريد)
-function passwordForm() {
-  modal('كلمة المرور', `<form id="pwf"><p class="sm mut">ضع كلمة مرور لتدخل بها بعد ذلك فوراً بدون انتظار رسالة على البريد.</p>
+function passwordForm(first) {
+  modal(first ? 'تم الدخول ✓ — ضع كلمة مرور' : 'كلمة المرور', `<form id="pwf"><p class="${first ? '' : 'sm mut'}">${first ? 'دخلت برابط البريد بنجاح. ضع الآن كلمة مرور، وادخل بعد ذلك من أي جهاز أو متصفح بـ «أنا معلم» ← «دخول» مباشرة، <b>بدون انتظار أي رسالة</b>.' : 'ضع كلمة مرور لتدخل بها بعد ذلك فوراً بدون انتظار رسالة على البريد.'}</p>
   <label for="p1">كلمة المرور الجديدة (٨ أحرف على الأقل)</label><input id="p1" type="password" dir="ltr" required minlength="8" autocomplete="new-password">
   <label for="p2">أعد كتابتها</label><input id="p2" type="password" dir="ltr" required minlength="8" autocomplete="new-password">
   <div class="err" id="pwe" role="alert"></div><button class="btn gold wide">حفظ</button></form>`);
@@ -696,7 +708,7 @@ function settingsTab(sec, T) {
 footer();
 if (configured) {
   sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { S.session = null; S.profile = null; S.mems = []; } });
-  loadSession().then(route);
+  loadSession().then(() => { route(); askPasswordAfterLink(); });
 } else {
   route();
 }
