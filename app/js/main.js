@@ -528,16 +528,33 @@ async function membersTab(sec, T) {
   const M = data || [];
   const admin = has('tenant_admin');
   sec.innerHTML = `${ph('الأعضاء', toAr(M.filter((m) => m.role === 'student').length) + ' طالب', `<div class="row"><button class="btn gold" id="invS">${ico('users')} إضافة طالب</button>${has('tenant_admin') ? `<button class="btn ghost" id="inv">إضافة معلم أو مشرف</button>` : ''}</div>`)}
-  <div class="card">${M.length ? `<div class="tw"><table class="stack"><thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>${M.map((m) => `<tr><td><b>${esc(m.profiles?.full_name || '—')}</b></td><td class="en" dir="ltr">${esc(realEmail(m.profiles?.email))}</td><td>${ROLE_AR[m.role]}</td><td><span class="pill ${m.status === 'active' ? 'ok' : 'off'}">${m.status === 'active' ? 'نشط' : 'موقوف'}</span></td><td>${m.role === 'student' && canTeach() ? `<button class="btn sm ghost" data-card="${m.user_id}" data-name="${esc(m.profiles?.full_name || '')}">🔑 كود الدخول</button> ` : ''}${admin && m.user_id !== S.session.user.id ? `<button class="btn sm ghost" data-st="${m.id}" data-s="${m.status}">${m.status === 'active' ? 'إيقاف' : 'تفعيل'}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : empty('لا يوجد أعضاء بعد.')}</div>`;
+  <div class="card">${M.length ? `<div class="tw"><table class="stack"><thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>${M.map((m) => `<tr><td><b>${esc(m.profiles?.full_name || '—')}</b></td><td class="en" dir="ltr">${esc(realEmail(m.profiles?.email))}</td><td>${ROLE_AR[m.role]}</td><td><span class="pill ${m.status === 'active' ? 'ok' : 'off'}">${m.status === 'active' ? 'نشط' : 'موقوف'}</span></td><td>${m.role === 'student' && canTeach() ? `<button class="btn sm ghost" data-card="${m.user_id}" data-name="${esc(m.profiles?.full_name || '')}">🔑 كود الدخول</button> ` : ''}${admin && m.user_id !== S.session.user.id ? `<button class="btn sm ghost" data-st="${m.id}" data-s="${m.status}">${m.status === 'active' ? 'إيقاف' : 'تفعيل'}</button> <button class="btn sm red" data-del="${m.user_id}" data-name="${esc(m.profiles?.full_name || '')}" data-role="${m.role}">حذف</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : empty('لا يوجد أعضاء بعد.')}</div>`;
   $('#invS').onclick = () => studentAddForm(T);
   if ($('#inv')) $('#inv').onclick = () => inviteForm(T, M);
   sec.querySelectorAll('[data-card]').forEach((b) => (b.onclick = () => issueCard(T, b.dataset.card, b.dataset.name)));
+  sec.querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => removeMemberConfirm(T, b.dataset.del, b.dataset.name, b.dataset.role)));
   sec.querySelectorAll('[data-st]').forEach((b) => (b.onclick = async () => {
     if (b.dataset.c !== '1') { b.dataset.c = '1'; b.textContent = 'تأكيد؟'; return; }
     const { error: e } = await sb.from('memberships').update({ status: b.dataset.s === 'active' ? 'disabled' : 'active' }).eq('id', b.dataset.st);
     if (e) return toast(errMsg(e), 1);
     toast('تم التحديث'); membersTab(sec, T);
   }));
+}
+// حذف عضو نهائياً من الجهة (مدير الجهة فقط)
+function removeMemberConfirm(T, userId, name, role) {
+  const isStudent = role === 'student';
+  modal('حذف ' + (ROLE_AR[role] || 'عضو'), `<p>هل تريد حذف <b>${esc(name || 'هذا العضو')}</b> من ${esc(S.tenant.name)} نهائياً؟</p>
+  <p class="sm mut">${isStudent ? 'سيُحذف الطالب وكوده ونتائجه ونقاطه، ولا يمكن التراجع. لإيقافه مؤقتاً فقط استخدم «إيقاف».' : 'ستُزال عضويته من هذه الجهة. لإيقافه مؤقتاً استخدم «إيقاف».'}</p>
+  <div class="err" id="rme" role="alert"></div>
+  <div class="row" style="gap:8px"><button class="btn red" id="rmok">نعم، احذف نهائياً</button><button class="btn ghost" id="rmno">تراجع</button></div>`);
+  $('#rmno').onclick = closeModal;
+  $('#rmok').onclick = async (e) => {
+    e.target.disabled = true;
+    try {
+      await callFn('remove-student', { tenant_id: T, user_id: userId });
+      closeModal(); toast('تم الحذف'); membersTab($('#sec'), T);
+    } catch (err) { e.target.disabled = false; $('#rme').textContent = err.userMessage || errMsg(err); }
+  };
 }
 // إضافة طالب بالاسم فقط، ثم يظهر كوده مباشرة
 function studentAddForm(T) {
