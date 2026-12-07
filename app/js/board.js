@@ -32,29 +32,40 @@ const TOOLS = [
   ['pen', '✎ قلم'], ['hl', '🖊 تمييز'], ['line', '╱ خط'], ['arrow', '↗ سهم'], ['rect', '▭ مستطيل'], ['circle', '◯ دائرة'],
   ['text', 'نص'], ['eraser', 'ممحاة'], ['select', '✥ تحريك'], ['hand', '✋ يد'],
 ];
-function toolsHTML() {
-  const cols = darkBg() ? BCOL.dark : BCOL.light;
-  const tb = (k, l) => `<button class="tool ${B.tool === k ? 'on' : ''}" data-bd="tool" data-id="${k}" aria-pressed="${B.tool === k}">${l}</button>`;
-  return `<button class="tool lesbtn" data-bd="lesson" title="اختر درساً واعرضه">📚 اختر درساً<span class="lcount">${LESSONS.items.length ? ' (' + toArNum(LESSONS.items.length) + ')' : ''}</span></button><span class="tsep"></span>${TOOLS.map(([k, l]) => tb(k, l)).join('')}
-  <span class="tsep"></span>${cols.map((c) => `<button class="sw ${B.color === c ? 'on' : ''}" style="background:${c}" data-bd="color" data-id="${c}" aria-label="لون"></button>`).join('')}
-  <span class="tsep"></span><label class="tl" for="bsz">السُمك</label><input id="bsz" type="range" min="1" max="14" value="${B.size}" style="width:90px;min-height:0;padding:0">
-  <span class="tsep"></span><button class="tool" data-bd="note" title="ملاحظة لاصقة">🗒 ملاحظة</button><button class="tool" data-bd="img" title="إدراج صورة">🖼 صورة</button>
-  <button class="tool ${B.reveal === 'spot' ? 'on' : ''}" data-bd="spot" title="بقعة ضوء">🔦 إضاءة</button><button class="tool ${B.reveal === 'curtain' ? 'on' : ''}" data-bd="curtain" title="ستارة كشف">🎬 ستارة</button>
-  <span class="tsep"></span><button class="tool" data-bd="zoom" data-id="-1" title="تصغير">−</button><button class="tool" data-bd="zoom" data-id="0" title="إعادة الحجم">${Math.round(view.k * 100)}٪</button><button class="tool" data-bd="zoom" data-id="1" title="تكبير">+</button>
-  <span class="tsep"></span><button class="tool" data-bd="undo" title="تراجع (Ctrl+Z)">↶ تراجع</button><button class="tool" data-bd="redo" title="إعادة (Ctrl+Y)">↷ إعادة</button><button class="tool" data-bd="clear">مسح</button><button class="tool" data-bd="full">⛶ ملء الشاشة</button><button class="tool" data-bd="dl">تنزيل صورة</button>
-  <div class="btypes"><span class="tl">نوع السبورة:</span>${Object.entries(BGS).map(([k, v]) => `<button class="bty ${B.bg === k ? 'on' : ''}" data-bd="bg" data-id="${k}" aria-pressed="${B.bg === k}"><i class="bsw bsw-${k}"></i>${v[0]}</button>`).join('')}</div>`;
-}
+let onExit = () => { if (history.length > 1) history.back(); else location.assign('/'); };
+export function setBoardExit(fn) { onExit = fn; }
+const tb = (k, l) => `<button class="tool ${B.tool === k ? 'on' : ''}" data-bd="tool" data-id="${k}" aria-pressed="${B.tool === k}">${l}</button>`;
+// المجموعات موزّعة على الحواف الأربع
+const barTop = () => `<button class="tool exbtn" data-bd="exit" title="خروج من السبورة">✕ خروج</button>
+  <button class="tool lesbtn" data-bd="lesson" title="اختر درساً واعرضه">📚 اختر درساً<span class="lcount">${LESSONS.items.length ? ' (' + toArNum(LESSONS.items.length) + ')' : ''}</span></button>
+  <span class="tsep"></span>${Object.entries(BGS).map(([k, v]) => `<button class="bty ${B.bg === k ? 'on' : ''}" data-bd="bg" data-id="${k}" aria-pressed="${B.bg === k}"><i class="bsw bsw-${k}"></i>${v[0]}</button>`).join('')}`;
+const barBottom = () => `${TOOLS.map(([k, l]) => tb(k, l)).join('')}`;
+const barColors = () => { const cols = darkBg() ? BCOL.dark : BCOL.light; return `${cols.map((c) => `<button class="sw ${B.color === c ? 'on' : ''}" style="background:${c}" data-bd="color" data-id="${c}" aria-label="لون"></button>`).join('')}
+  <input id="bsz" type="range" min="1" max="14" value="${B.size}" class="vsz" aria-label="السُمك">`; };
+const barActions = () => `<button class="tool" data-bd="note" title="ملاحظة لاصقة">🗒</button><button class="tool" data-bd="img" title="إدراج صورة">🖼</button>
+  <button class="tool ${B.reveal === 'spot' ? 'on' : ''}" data-bd="spot" title="بقعة ضوء">🔦</button><button class="tool ${B.reveal === 'curtain' ? 'on' : ''}" data-bd="curtain" title="ستارة كشف">🎬</button>
+  <span class="tsep"></span><button class="tool" data-bd="zoom" data-id="1" title="تكبير">＋</button><button class="tool zlbl" data-bd="zoom" data-id="0" title="إعادة الحجم">${Math.round(view.k * 100)}٪</button><button class="tool" data-bd="zoom" data-id="-1" title="تصغير">−</button>
+  <span class="tsep"></span><button class="tool" data-bd="undo" title="تراجع">↶</button><button class="tool" data-bd="redo" title="إعادة">↷</button><button class="tool" data-bd="clear" title="مسح الكل">🗑</button>
+  <span class="tsep"></span><button class="tool" data-bd="full" title="ملء شاشة المتصفح">⛶</button><button class="tool" data-bd="dl" title="تنزيل صورة">⬇</button>`;
 export function boardHTML() {
-  return `<div id="bwrap" class="boardwrap"><div class="tools" role="toolbar" aria-label="أدوات السبورة">${toolsHTML()}</div>
-  <div class="board bg-${B.bg}" id="bboard"><div class="bstage" id="bstage"><canvas id="bgcv" aria-hidden="true"></canvas><canvas id="bcv" aria-hidden="true"></canvas><canvas id="bov" aria-label="مساحة الرسم"></canvas><div class="bnotes" id="bnotes" aria-hidden="true"></div></div><div class="breveal" id="breveal" aria-hidden="true"></div><span class="bmark">منصة الامتياز — أ. أبوالفتوح خفاجة</span></div></div>`;
+  return `<div id="bwrap" class="boardwrap imm">
+  <div class="board bg-${B.bg}" id="bboard"><div class="bstage" id="bstage"><canvas id="bgcv" aria-hidden="true"></canvas><canvas id="bcv" aria-hidden="true"></canvas><canvas id="bov" aria-label="مساحة الرسم"></canvas><div class="bnotes" id="bnotes" aria-hidden="true"></div></div><div class="breveal" id="breveal" aria-hidden="true"></div><span class="bmark">منصة الامتياز — أ. أبوالفتوح خفاجة</span></div>
+  <div class="edge e-top" id="e-top"><div class="ebar">${barTop()}</div></div>
+  <div class="edge e-bottom" id="e-bottom"><div class="ebar">${barBottom()}</div></div>
+  <div class="edge e-right" id="e-right"><div class="ebar col">${barColors()}</div></div>
+  <div class="edge e-left" id="e-left"><div class="ebar col">${barActions()}</div></div>
+  <div class="ehint" id="ehint">حرّك المؤشر نحو حواف الشاشة لإظهار الأدوات</div></div>`;
 }
 function applyView() {
   const st = $('#bstage'); if (st) st.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.k})`;
-  const z = document.querySelector('[data-bd="zoom"][data-id="0"]'); if (z) z.textContent = Math.round(view.k * 100) + '٪';
+  document.querySelectorAll('.zlbl').forEach((z) => (z.textContent = Math.round(view.k * 100) + '٪'));
 }
 function upd() {
   const w = $('#bwrap'); if (!w) return;
-  w.querySelector('.tools').innerHTML = toolsHTML();
+  w.querySelector('#e-top .ebar').innerHTML = barTop();
+  w.querySelector('#e-bottom .ebar').innerHTML = barBottom();
+  w.querySelector('#e-right .ebar').innerHTML = barColors();
+  w.querySelector('#e-left .ebar').innerHTML = barActions();
   $('#bboard').className = 'board bg-' + B.bg + (B.tool === 'hand' ? ' pan' : '');
   paintBg(); applyView();
 }
@@ -181,6 +192,7 @@ export function mountBoard() {
   };
   RO = new ResizeObserver(fit); RO.observe($('#bboard')); fit();
   renderNotes(); renderReveal(); applyView();
+  setupEdges();
 
   let cur = null, drawn = 0, raf = 0, panning = null, movingImg = null;
   const pos = (e) => { const r = ov.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
@@ -235,6 +247,38 @@ export function mountBoard() {
   });
 }
 
+// ---------------------------------------------------------------- الأدوات المحيطة التي تظهر/تختفي مع المؤشر
+function setupEdges() {
+  const wrap = $('#bwrap'); if (!wrap) return;
+  document.documentElement.classList.add('boarding');
+  const edges = { top: $('#e-top'), bottom: $('#e-bottom'), left: $('#e-left'), right: $('#e-right') };
+  const shown = { top: false, bottom: false, left: false, right: false };
+  const set = (k, v) => { if (shown[k] === v) return; shown[k] = v; edges[k].classList.toggle('show', v); };
+  // على الأجهزة اللمسية: الأدوات ثابتة ظاهرة (لا يوجد مؤشر يقترب)
+  if (matchMedia('(pointer:coarse)').matches || matchMedia('(hover:none)').matches) {
+    wrap.classList.add('pin'); return;
+  }
+  const SHOW = 80, HIDE = 150;
+  let hideT = 0;
+  const update = (x, y) => {
+    const r = wrap.getBoundingClientRect();
+    const d = { top: y - r.top, bottom: r.bottom - y, left: x - r.left, right: r.right - x };
+    for (const k of Object.keys(edges)) { if (d[k] < SHOW) set(k, true); else if (d[k] > HIDE) set(k, false); }
+  };
+  wrap.addEventListener('pointermove', (e) => { clearTimeout(hideT); update(e.clientX, e.clientY); }, { passive: true });
+  wrap.addEventListener('pointerleave', () => { hideT = setTimeout(() => Object.keys(edges).forEach((k) => set(k, false)), 300); });
+  // إبقاء الشريط ظاهراً أثناء استخدامه
+  for (const k of Object.keys(edges)) { edges[k].addEventListener('pointerenter', () => { clearTimeout(hideT); set(k, true); }); }
+  // لمحة ترحيبية: تظهر كل الأشرطة لحظة عند الفتح ثم تختفي
+  Object.keys(edges).forEach((k) => set(k, true));
+  wrap.classList.add('peek');
+  setTimeout(() => { wrap.classList.remove('peek'); Object.keys(edges).forEach((k) => set(k, false)); }, 1800);
+}
+function exitBoard() {
+  document.documentElement.classList.remove('boarding');
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => null);
+  onExit();
+}
 async function boardPng() {
   const cv = $('#bcv'), out = document.createElement('canvas');
   out.width = cv.width; out.height = cv.height;
@@ -278,6 +322,7 @@ document.addEventListener('click', async (e) => {
   else if (k === 'undo') { if (B.strokes.length) { B.redo.push(B.strokes.pop()); redraw(); } }
   else if (k === 'redo') { if (B.redo.length) { B.strokes.push(B.redo.pop()); redraw(); } }
   else if (k === 'clear') { if (B.strokes.length) { B.strokes.push({ t: 'clear' }); B.redo = []; redraw(); toast('تم مسح السبورة — اضغط «تراجع» لاستعادتها'); } }
+  else if (k === 'exit') exitBoard();
   else if (k === 'note') addNote();
   else if (k === 'lesson') openLessonPicker();
   else if (k === 'img') pickImage();
