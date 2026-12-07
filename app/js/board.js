@@ -3,7 +3,8 @@
 // كشف تدريجي (بقعة ضوء/ستارة)، ٧ خلفيات، وتنزيل صورة.
 // الأداء: الأشكال المكتملة على طبقة ثابتة (ink)، والشكل الجاري يُرسم على طبقة علوية (top) فقط،
 // مع تجميع نقاط القلم في إطار واحد. العرض (تكبير/تحريك) عبر transform على .bstage دون المساس بالإحداثيات.
-import { $, toast } from './ui.js';
+import { $, toast, modal, closeModal, esc, ico } from './ui.js';
+import { openPresentation } from './present.js';
 
 const BGS = { chalk: ['سبورة خضراء', '#1f4d3a'], navy: ['سبورة كحلية', '#0B1F5C'], white: ['سبورة بيضاء', '#ffffff'], arabic: ['سبورة الخط العربي', '#fffdf5'], english: ['سبورة إنجليزي', '#fffdf5'], grid: ['شبكة مربعات', '#ffffff'], lined: ['كراسة مسطّرة', '#fffdf5'] };
 const BCOL = { dark: ['#ffffff', '#F6D365', '#ff6b6b', '#7dd3fc', '#86efac'], light: ['#0B1F5C', '#D62828', '#0f7b5f', '#C9971C', '#111111'] };
@@ -14,6 +15,15 @@ const FREE = new Set(['pen', 'hl', 'eraser']);
 const B = { tool: 'pen', color: '#ffffff', size: 4, bg: 'chalk', strokes: [], redo: [], notes: [], reveal: null };
 const view = { k: 1, x: 0, y: 0 };
 const imgCache = new Map();
+const LESSONS = { sections: [], items: [] };
+// يزوّد السبورة بالدروس المتاحة (مركزية + دروس الجهة) لاختيارها مباشرة
+export function setBoardLessons(sections, items) {
+  LESSONS.sections = sections || []; LESSONS.items = items || [];
+  const btn = document.querySelector('[data-bd="lesson"] .lcount');
+  if (btn) btn.textContent = LESSONS.items.length ? ' (' + toArNum(LESSONS.items.length) + ')' : '';
+}
+const toArNum = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+const parasOf = (l) => String(l.body || '').split('\n').map((x) => x.trim()).filter(Boolean);
 const darkBg = () => B.bg === 'chalk' || B.bg === 'navy';
 const uid = () => Math.random().toString(36).slice(2, 10);
 let RO = null;
@@ -25,7 +35,7 @@ const TOOLS = [
 function toolsHTML() {
   const cols = darkBg() ? BCOL.dark : BCOL.light;
   const tb = (k, l) => `<button class="tool ${B.tool === k ? 'on' : ''}" data-bd="tool" data-id="${k}" aria-pressed="${B.tool === k}">${l}</button>`;
-  return `${TOOLS.map(([k, l]) => tb(k, l)).join('')}
+  return `<button class="tool lesbtn" data-bd="lesson" title="اختر درساً واعرضه">📚 اختر درساً<span class="lcount">${LESSONS.items.length ? ' (' + toArNum(LESSONS.items.length) + ')' : ''}</span></button><span class="tsep"></span>${TOOLS.map(([k, l]) => tb(k, l)).join('')}
   <span class="tsep"></span>${cols.map((c) => `<button class="sw ${B.color === c ? 'on' : ''}" style="background:${c}" data-bd="color" data-id="${c}" aria-label="لون"></button>`).join('')}
   <span class="tsep"></span><label class="tl" for="bsz">السُمك</label><input id="bsz" type="range" min="1" max="14" value="${B.size}" style="width:90px;min-height:0;padding:0">
   <span class="tsep"></span><button class="tool" data-bd="note" title="ملاحظة لاصقة">🗒 ملاحظة</button><button class="tool" data-bd="img" title="إدراج صورة">🖼 صورة</button>
@@ -256,6 +266,8 @@ function zoom(dir) {
 
 // ---------------------------------------------------------------- الأحداث العامة
 document.addEventListener('click', async (e) => {
+  const les = e.target.closest('[data-les]');
+  if (les) { const id = les.dataset.id; if (les.dataset.les === 'insert') insertLesson(id); else presentLesson(id, les.dataset.les); return; }
   const rm = e.target.closest('[data-noterm]');
   if (rm) { B.notes = B.notes.filter((n) => n.id !== rm.dataset.noterm); renderNotes(); return; }
   const b = e.target.closest('[data-bd]'); if (!b) return;
@@ -267,6 +279,7 @@ document.addEventListener('click', async (e) => {
   else if (k === 'redo') { if (B.redo.length) { B.strokes.push(B.redo.pop()); redraw(); } }
   else if (k === 'clear') { if (B.strokes.length) { B.strokes.push({ t: 'clear' }); B.redo = []; redraw(); toast('تم مسح السبورة — اضغط «تراجع» لاستعادتها'); } }
   else if (k === 'note') addNote();
+  else if (k === 'lesson') openLessonPicker();
   else if (k === 'img') pickImage();
   else if (k === 'zoom') zoom(Number(id));
   else if (k === 'spot' || k === 'curtain') { B.reveal = B.reveal === (k === 'spot' ? 'spot' : 'curtain') ? null : (k === 'spot' ? 'spot' : 'curtain'); renderReveal(); upd(); }
@@ -279,6 +292,35 @@ document.addEventListener('click', async (e) => {
     try { const a = document.createElement('a'); a.href = URL.createObjectURL(await boardPng()); a.download = 'سبورة-منصة-الامتياز.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); } catch { toast('لم يكتمل التنزيل', 1); }
   }
 });
+// ---------------------------------------------------------------- اختيار درس وعرضه/إدراجه
+function openLessonPicker() {
+  if (!LESSONS.items.length) { toast('لا توجد دروس متاحة للعرض', 1); return; }
+  const secs = LESSONS.sections.length ? LESSONS.sections : [...new Set(LESSONS.items.map((l) => l.section))].map((id) => ({ id, title: id, color: '#0B1F5C', icon: 'book' }));
+  const groups = secs.map((s) => [s, LESSONS.items.filter((l) => l.section === s.id)]).filter(([, l]) => l.length);
+  modal('اختر درساً', `<p class="sm mut">اختر الدرس ثم طريقة العرض: 🎬 مربع سينمائي منفرد، أو ▦ ست مربعات، أو ⬇ إدراج محتواه في السبورة.</p>
+  <div class="lespick">${groups.map(([s, items]) => `<div class="lesgrp"><h4 style="--c:${esc(s.color)}">${ico(s.icon)} ${esc(s.title)}</h4>
+    ${items.map((l) => `<div class="lesrow"><span class="lesnm">${esc(l.title)}</span><span class="lesbtns"><button class="btn sm gold" data-les="single" data-id="${l.id}" title="عرض سينمائي">🎬</button><button class="btn sm" data-les="grid" data-id="${l.id}" title="ست مربعات">▦</button><button class="btn sm ghost" data-les="insert" data-id="${l.id}" title="إدراج في السبورة">⬇</button></span></div>`).join('')}</div>`).join('')}</div>`);
+}
+function lessonById(id) { return LESSONS.items.find((l) => l.id === id); }
+function secTitle(l) { return (LESSONS.sections.find((s) => s.id === l.section) || {}).title || ''; }
+function presentLesson(id, layout) {
+  const l = lessonById(id); if (!l) return;
+  const paras = parasOf(l);
+  if (!paras.length) { toast('هذا الدرس لا يحتوي نصاً للعرض', 1); return; }
+  closeModal();
+  openPresentation({ title: l.title, section: secTitle(l), paras, layout });
+}
+function insertLesson(id) {
+  const l = lessonById(id); if (!l) return;
+  const paras = parasOf(l);
+  closeModal();
+  // العنوان نصاً في الأعلى، والفقرات ملاحظات لاصقة موزّعة
+  B.strokes.push({ id: uid(), t: 'text', rtl: true, c: darkBg() ? '#F6D365' : '#0B1F5C', fs: 42 / 1000, text: l.title, p: [[0.5, 0.08]] });
+  const spots = [[0.22, 0.3], [0.5, 0.3], [0.78, 0.3], [0.22, 0.62], [0.5, 0.62], [0.78, 0.62]];
+  paras.slice(0, 6).forEach((t, k) => B.notes.push({ id: uid(), x: spots[k][0] - 0.11, y: spots[k][1] - 0.1, text: t, c: NOTE_COLORS[k % NOTE_COLORS.length] }));
+  B.redo = []; redraw(); renderNotes();
+  toast(paras.length > 6 ? 'أُدرج العنوان وأول ٦ عناصر' : 'أُدرج الدرس في السبورة');
+}
 function pickImage() {
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
   inp.onchange = () => {

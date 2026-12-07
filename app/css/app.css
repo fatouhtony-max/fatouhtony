@@ -184,3 +184,26 @@ html.presenting{overflow:hidden}html.presenting #dock,html.presenting #lookp{dis
 .breveal.curtain::before{content:'';position:absolute;inset:0 0 auto 0;height:var(--ry,8%);background:linear-gradient(180deg,#0b1f5c,#132a6e);border-bottom:4px solid var(--gold);box-shadow:0 10px 24px -6px rgba(0,0,0,.5)}
 .curtgrip{position:absolute;top:var(--ry,8%);right:50%;transform:translate(50%,-50%);pointer-events:auto;cursor:ns-resize;background:var(--gg);color:var(--deep);font-weight:800;padding:6px 16px;border-radius:999px;box-shadow:var(--sh);font-size:14px;white-space:nowrap}
 .tin{position:absolute;z-index:5;min-width:120px;width:auto;font-family:'Noto Naskh Arabic',serif;font-weight:700;font-size:20px;border:2px dashed var(--gold);background:#ffffffdd;color:#10183a;border-radius:8px;padding:4px 8px}
+
+/* ---------------- وضع العرض: شبكة ٦ مربعات ---------------- */
+.psep{width:1px;height:26px;background:rgba(255,255,255,.2);margin:0 4px}
+.pgrid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:14px;max-width:1300px;height:100%;max-height:80vh;padding:6px}
+.pcell{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;background:#fffef8;color:#10183a;border:3px solid var(--gold);border-radius:18px;padding:30px 20px 20px;cursor:pointer;overflow:hidden;font-weight:700;line-height:1.8;box-shadow:0 16px 30px -16px rgba(0,0,0,.6);transition:transform .15s,box-shadow .15s;animation:pin .3s ease}
+.pcell:hover{transform:translateY(-3px);box-shadow:0 22px 40px -16px rgba(0,0,0,.7)}
+.pbg-chalk .pcell{background:#1f4d3a;color:#fff;border-color:#7a4a1f}
+.pbg-night .pcell{background:#14141c;color:#f5f0e1}
+.pcell.empty{background:transparent;border-style:dashed;border-color:#ffffff22;cursor:default;box-shadow:none;animation:none}
+.pcn{position:absolute;top:8px;right:12px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--gg);color:var(--deep);font-weight:900;font-size:16px}
+.pctx{font-size:clamp(15px,1.9vw,24px);max-height:100%;overflow:auto;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical}
+@media(max-width:760px){.pgrid{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);max-height:none}.pctx{-webkit-line-clamp:4}}
+
+/* ---------------- السبورة: زر الدرس وقائمة اختيار الدرس ---------------- */
+.lesbtn{background:var(--gg)!important;color:var(--deep)!important;font-weight:800}
+.lespick{max-height:60vh;overflow:auto;margin-top:8px}
+.lesgrp{margin-bottom:14px}
+.lesgrp h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:var(--c,var(--navy));font-size:16px}
+.lesgrp h4 svg{width:20px;height:20px}
+.lesrow{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:8px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:6px;background:var(--surf)}
+.lesnm{font-weight:700;flex:1;min-width:0}
+.lesbtns{display:flex;gap:4px;flex:none}
+.lesbtns .btn.sm{min-width:40px;padding:6px 8px}
