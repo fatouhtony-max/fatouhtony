@@ -3,18 +3,24 @@
 //   /              الرئيسية: للزائر دروس واختبارات بلا دخول، وللمسجّل اختيار الجهة
 //   /login         دخول المعلمين والإدارة بالبريد
 //   /lesson/<id>   /quiz/<id>   درس واختبار مركزي للزائر (الدرجة لا تُحفظ)
+//   /s/<قسم>       دروس واختبارات قسم واحد     /board   السبورة التفاعلية للتدريب
 //   /admin         لوحة المدير العام
 //   /k#<رمز>        الدخول بكرت الباركود
 //   /<جهة>          صفحة الجهة ولوحتها حسب الدور
 //   /<جهة>/<تبويب>  /<جهة>/lesson/<id>  /<جهة>/quiz/<id>
+import './look.js';
 import { sb, configured, callFn } from './sb.js';
+import { setDock } from './dock.js';
+import { boardHTML, mountBoard } from './board.js';
+import { HERO_ART, WA_SVG } from './art.js';
 import { $, esc, ico, LOGO, toAr, toEn, fmtDate, toast, modal, closeModal, ph, empty, download, csv, randomToken, sha256, errMsg } from './ui.js';
 import { quizView, bindQuiz } from './quiz.js';
 
 const S = { session: null, profile: null, mems: [], sections: [], tenant: null, roles: [], cache: {} };
 const app = $('#app');
 const ROLE_AR = { tenant_admin: 'مدير الجهة', supervisor: 'مشرف', teacher: 'معلم', student: 'طالب', guardian: 'ولي أمر' };
-const RESERVED = new Set(['admin', 'k', 'login', 'lesson', 'quiz', 'css', 'js']);
+const RESERVED = new Set(['admin', 'k', 'login', 'lesson', 'quiz', 'board', 'css', 'js']);
+const WA = 'https://wa.me/966566633920';
 
 // ---------------------------------------------------------------- التنقل
 export function go(path) {
@@ -24,7 +30,13 @@ export function go(path) {
 window.addEventListener('popstate', route);
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[data-link]');
-  if (a && !e.metaKey && !e.ctrlKey) { e.preventDefault(); go(a.getAttribute('href')); }
+  if (a && !e.metaKey && !e.ctrlKey) {
+    e.preventDefault();
+    const [path, hash] = a.getAttribute('href').split('#');
+    if (hash && location.pathname === (path || '/')) { document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' }); return; }
+    if (location.pathname + location.hash !== a.getAttribute('href')) history.pushState(null, '', a.getAttribute('href'));
+    route(); if (!hash) scrollTo(0, 0);
+  }
 });
 
 const has = (...r) => r.some((x) => S.roles.includes(x));
@@ -124,37 +136,40 @@ async function route() {
   if (parts[0] === 'k') return redeemCard();
   S.tenant = null; S.roles = [];
 
-  if (parts[0] === 'admin') { header(); return S.profile?.is_super_admin ? adminPage() : notAllowed(); }
+  if (parts[0] === 'admin') { header(); publicDock(); return S.profile?.is_super_admin ? adminPage() : notAllowed(); }
   if (parts[0] === 'login') {
-    header();
+    header(); publicDock('login');
     if (S.session) return go('/');
     app.innerHTML = loginView('دخول المعلمين والإدارة', 'سجّل الدخول ببريدك الإلكتروني'); return bindLogin();
   }
   if ((parts[0] === 'lesson' || parts[0] === 'quiz') && parts[1]) {
-    header(); await sections();
+    header(); await sections(); publicDock();
     return parts[0] === 'lesson' ? lessonPage(parts[1]) : quizPage(parts[1]);
   }
+  if (parts[0] === 's' && parts[1]) { header(); await sections(); publicDock('sections'); return sectionPage(parts[1]); }
+  if (parts[0] === 'board') { header(); publicDock('board'); return boardPage(); }
 
   if (!parts.length) {
-    header();
+    header(); publicDock('home');
     if (!S.session) return publicHome();
     if (S.mems.length === 1 && !S.profile?.is_super_admin) return go('/' + S.mems[0].slug);
     return chooser();
   }
 
   const slug = parts[0].toLowerCase();
-  if (RESERVED.has(slug)) return notFound();
+  if (RESERVED.has(slug)) { publicDock(); return notFound(); }
   const { data: t } = await sb.rpc('tenant_public', { p_slug: slug });
-  if (!t || !t.length) { header(); return notFound(); }
+  if (!t || !t.length) { header(); publicDock(); return notFound(); }
   S.tenant = t[0];
   const mem = S.mems.find((m) => m.tenant_id === S.tenant.id);
   S.roles = mem ? mem.roles : [];
-  header();
+  header(); publicDock('login');
   if (!S.session) { app.innerHTML = loginView(S.tenant.name, 'سجّل الدخول ببريدك الإلكتروني'); return bindLogin(); }
   if (!mem && !S.profile?.is_super_admin) return notMember();
   if (S.profile?.is_super_admin && !mem) S.roles = ['tenant_admin'];
   await sections();
   const [, a, b] = parts;
+  if (a === 'lesson' || a === 'quiz') setDock([{ href: '/' + S.tenant.slug, tip: 'لوحتي', ic: 'grid' }, { href: `/${S.tenant.slug}/${a === 'lesson' ? 'lessons' : 'quizzes'}`, tip: a === 'lesson' ? 'الدروس' : 'الاختبارات', ic: a === 'lesson' ? 'book' : 'quiz' }, { href: '/', tip: 'الصفحة الرئيسية', ic: 'home' }]);
   if (a === 'lesson' && b) return lessonPage(b);
   if (a === 'quiz' && b) return quizPage(b);
   return dashboard(a);
@@ -163,21 +178,80 @@ const notFound = () => { app.innerHTML = `<div class="auth"><div class="card cen
 const notAllowed = () => { app.innerHTML = `<div class="auth"><div class="card center"><h2>هذه الصفحة للمدير العام فقط</h2><a class="btn ghost" href="/" data-link>الرئيسية</a></div></div>`; };
 const notMember = () => { app.innerHTML = `<div class="auth"><div class="card center"><span class="lg">${LOGO}</span><h2>حسابك غير مضاف لهذه الجهة</h2><p>اطلب من إدارة «${esc(S.tenant.name)}» إضافتك ببريدك الإلكتروني.</p></div></div>`; };
 
-// ---------------------------------------------------------------- الزائر: مذاكرة بلا دخول
+// ---------------------------------------------------------------- شريط المهام الدائري للصفحات العامة
+function publicDock(cur = '') {
+  const me = S.session
+    ? { href: '/', tip: 'جهاتي ولوحتي', ic: 'user', hot: 1 }
+    : { href: '/login', tip: 'دخول المعلمين', ic: 'user', hot: 1, on: cur === 'login' };
+  setDock([
+    { href: '/', tip: 'الرئيسية', ic: 'home', on: cur === 'home' },
+    { href: '/#sections', anchor: 1, tip: 'الأقسام التعليمية', ic: 'grid', on: cur === 'sections' },
+    { href: '/#learn', anchor: 1, tip: 'الدروس والاختبارات', ic: 'book' },
+    { href: '/board', tip: 'السبورة التفاعلية', ic: 'pen', on: cur === 'board' },
+    { href: '/#contact', anchor: 1, tip: 'تواصل معنا', ic: 'chat' },
+    me,
+  ]);
+}
+
+// ---------------------------------------------------------------- الزائر: الواجهة الأصلية + مذاكرة بلا دخول
+const tilesOf = (rows, kind) => S.sections.map((s) => [s, rows.filter((r) => r.section === s.id)]).filter(([, r]) => r.length)
+  .map(([s, items]) => `<h3 class="qgh"><span style="--c:${esc(s.color)}">${ico(s.icon)}</span>${esc(s.title)}</h3><div class="stiles">${items.map((x) => `<a class="stile" style="--c:${esc(s.color)}" href="/${kind}/${x.id}" data-link><span class="sic">${ico(kind === 'quiz' ? 'quiz' : s.icon)}</span><span class="snm">${esc(kind === 'quiz' ? x.title.replace(/^اختبار:\s*/, '') : x.title)}</span></a>`).join('')}</div>`).join('');
+async function centralContent() {
+  if (!S.cache.pub) {
+    const [ls, qs] = await Promise.all([
+      sb.from('lessons').select('id, section, title, sort').is('tenant_id', null).order('sort'),
+      sb.from('quizzes').select('id, section, title').is('tenant_id', null).order('title'),
+    ]);
+    S.cache.pub = { L: ls.data || [], Q: qs.data || [] };
+  }
+  return S.cache.pub;
+}
 async function publicHome() {
   app.innerHTML = '<div class="load">جارٍ التحميل…</div>';
   await sections();
-  const [ls, qs] = await Promise.all([
-    sb.from('lessons').select('id, section, title, sort').is('tenant_id', null).order('sort'),
-    sb.from('quizzes').select('id, section, title').is('tenant_id', null).order('title'),
-  ]);
-  const L = ls.data || [], Q = qs.data || [];
-  const grp = (rows) => S.sections.map((s) => [s, rows.filter((r) => r.section === s.id)]).filter(([, r]) => r.length);
-  const tiles = (rows, kind) => grp(rows).map(([s, items]) => `<h3 class="qgh"><span style="--c:${esc(s.color)}">${ico(s.icon)}</span>${esc(s.title)}</h3><div class="stiles">${items.map((x) => `<a class="stile" style="--c:${esc(s.color)}" href="/${kind}/${x.id}" data-link><span class="sic">${ico(kind === 'quiz' ? 'quiz' : s.icon)}</span><b>${esc(kind === 'quiz' ? x.title.replace(/^اختبار:\s*/, '') : x.title)}</b></a>`).join('')}</div>`).join('');
-  app.innerHTML = `<div class="page">${ph('ذاكر الآن بدون تسجيل', 'اختر درساً واقرأه، ثم اختبر نفسك. الدرجة تظهر لك فوراً.')}
-  ${L.length ? `<section aria-label="الدروس"><h2>${ico('book')} الدروس <small class="mut">(${toAr(L.length)})</small></h2>${tiles(L, 'lesson')}</section>` : empty('لا توجد دروس بعد.')}
-  ${Q.length ? `<section aria-label="الاختبارات"><h2>${ico('quiz')} الاختبارات <small class="mut">(${toAr(Q.length)})</small></h2>${tiles(Q, 'quiz')}</section>` : ''}
-  <p class="sm mut center">لحفظ النتائج والنقاط ولوحة الشرف، يضيفك معلمك إلى جهتك.</p></div>`;
+  const { L, Q } = await centralContent();
+  const scrollTo = location.hash.slice(1);
+  app.innerHTML = `<section class="hero"><div class="hin"><div>
+  <span class="chip">${ico('star')} لتعليم اللغة العربية والتأسيس</span>
+  <h1><span class="gtxt">منصة الامتياز</span></h1>
+  <div class="slogan">لُغتي هُويتي… أتعلّمها بإتقان</div>
+  <p>تأسيس صحيح في القراءة والكتابة والإملاء والنحو وتحفيظ القرآن الكريم، بإشراف أ. أبوالفتوح خفاجة. ذاكر الآن بدون تسجيل.</p>
+  <div class="cta"><a class="btn gold" href="#learn">ابدأ التعلّم الآن</a><a class="btn ghost" href="/login" data-link>${ico('user')} دخول المعلمين</a></div>
+  <div class="chips"><span class="chip">${ico('check')} ${toAr(S.sections.length)} أقسام تعليمية</span><span class="chip">${ico('book')} ${toAr(L.length)} درساً</span><span class="chip">${ico('quiz')} ${toAr(Q.length)} اختباراً تفاعلياً</span></div>
+  </div><div class="heroart">${HERO_ART}</div></div></section>
+
+  <section class="band navy" id="about"><div class="wrap g2" style="align-items:center"><div><h2 class="sh gtxt">عن منصة الامتياز</h2><div class="rule"></div>
+  <p>منصة تعليمية متكاملة لتأسيس الطلاب في اللغة العربية خطوة بخطوة: دروس مبسّطة، واختبارات تفاعلية بتصحيح فوري، وسبورة للشرح والتدريب.</p>
+  <div class="list" style="margin-top:14px">${['تأسيس صحيح من الحروف حتى القراءة الطليقة', 'اختبارات بأنواع متعددة مع تصحيح فوري وإظهار الإجابة الصحيحة', 'سبورة تفاعلية للشرح والتدريب على الكتابة', 'لوحة للمعلم ومتابعة لولي الأمر'].map((t) => `<div class="feat"><span class="tick">✓</span><span>${t}</span></div>`).join('')}</div></div></div></section>
+
+  <section class="band" id="sections"><div class="wrap"><h2 class="sh">الأقسام التعليمية</h2><div class="rule"></div><p class="lead">مرّر الماوس على أي قسم لترى شرحه، واضغط عليه لتفتح دروسه.</p>
+  <div class="stiles">${S.sections.map((x) => { const nl = L.filter((l) => l.section === x.id).length, nq = Q.filter((q) => q.section === x.id).length; return `<a class="stile" style="--c:${esc(x.color)}" href="/s/${esc(x.id)}" data-link aria-describedby="sp-${esc(x.id)}"><span class="sic">${ico(x.icon)}</span><span class="snm">${esc(x.title)}</span><span class="spop" id="sp-${esc(x.id)}" role="tooltip"><b>${esc(x.title)}</b>${esc(x.description || '')}<small>${toAr(nl)} دروس${nq ? ' · ' + toAr(nq) + ' اختبار' : ''}</small></span></a>`; }).join('')}</div></div></section>
+
+  <section class="band" id="learn" style="background:var(--surf2)"><div class="wrap"><h2 class="sh">ذاكر الآن بدون تسجيل</h2><div class="rule"></div><p class="lead">اختر درساً واقرأه، ثم اختبر نفسك. الدرجة تظهر لك فوراً مع الإجابات الصحيحة.</p>
+  ${L.length ? `<h2 style="font-size:24px">${ico('book')} الدروس</h2>${tilesOf(L, 'lesson')}` : empty('لا توجد دروس بعد.')}
+  ${Q.length ? `<h2 style="font-size:24px;margin-top:28px">${ico('quiz')} الاختبارات</h2>${tilesOf(Q, 'quiz')}` : ''}</div></section>
+
+  <section class="band"><div class="wrap"><h2 class="sh">أنواع الاختبارات التفاعلية</h2><div class="rule"></div><p class="lead">تصحيح تلقائي ونتيجة فورية مع شرح للإجابة الصحيحة.</p>
+  <div class="g3">${[['اختيار من متعدد', 'اختر الإجابة الصحيحة من بين البدائل.'], ['صح أو خطأ', 'احكم على العبارة.'], ['أكمل الفراغ', 'اكتب الكلمة الناقصة بنفسك.'], ['ترتيب الكلمات', 'رتّب الكلمات لتكوّن جملة مفيدة.'], ['التوصيل', 'صِل كل سؤال بإجابته المناسبة.'], ['القراءة والفهم', 'نص قصير تتبعه أسئلة فهم.']].map((x) => `<div class="card"><div class="row"><span class="tick">✓</span><h3 style="margin:0;font-size:18px">${x[0]}</h3></div><p class="mut" style="margin:6px 0 0">${x[1]}</p></div>`).join('')}</div></div></section>
+
+  <section class="band navy" id="contact"><div class="wrap" style="text-align:center"><h2 class="sh gtxt">تواصل مباشر مع الأستاذ</h2><p style="margin:6px auto 18px;max-width:560px">للاستفسار عن الاشتراك أو متابعة مستوى طفلك، تواصل عبر واتساب.</p>
+  <div class="row" style="justify-content:center"><a class="wa" href="${WA}" target="_blank" rel="noopener"><i>${WA_SVG}</i><span class="en" dir="ltr">0566633920</span></a></div></div></section>`;
+  if (scrollTo) document.getElementById(scrollTo)?.scrollIntoView();
+}
+async function sectionPage(id) {
+  app.innerHTML = '<div class="load">جارٍ التحميل…</div>';
+  const x = S.sections.find((s) => s.id === id);
+  if (!x) return notFound();
+  const { L, Q } = await centralContent();
+  const l = L.filter((r) => r.section === id), q = Q.filter((r) => r.section === id);
+  app.innerHTML = `<div class="page"><a class="btn sm ghost" href="/#sections" data-link>→ كل الأقسام</a>
+  ${ph(esc(x.title), esc(x.description || ''))}
+  ${l.length ? tilesOf(l, 'lesson') : empty('لا توجد دروس في هذا القسم بعد.')}
+  ${q.length ? `<h2 style="font-size:22px;margin-top:26px">${ico('quiz')} اختبارات القسم</h2>${tilesOf(q, 'quiz')}` : ''}</div>`;
+}
+function boardPage() {
+  app.innerHTML = `<div class="page">${ph('السبورة التفاعلية', 'اكتب وارسم بالقلم أو بإصبعك، واختر نوع السبورة. يمكنك تنزيلها صورة.')}${boardHTML()}</div>`;
+  mountBoard();
 }
 
 function chooser() {
@@ -251,16 +325,17 @@ function auditTable(rows, withTenant) {
 // ---------------------------------------------------------------- لوحة الجهة
 function tabsFor() {
   if (isStaff()) {
-    return [['home', 'نظرة عامة', 'grid'], ['members', 'الأعضاء', 'users'], ['lessons', 'الدروس', 'book'], ['quizzes', 'الاختبارات والنتائج', 'quiz'],
+    return [['home', 'نظرة عامة', 'grid'], ['members', 'الأعضاء', 'users'], ['lessons', 'الدروس', 'book'], ['board', 'السبورة', 'pen'], ['quizzes', 'الاختبارات والنتائج', 'quiz'],
       ...(has('tenant_admin') ? [['audit', 'سجل العمليات', 'chart'], ['settings', 'إعدادات الجهة', 'gear']] : [])];
   }
-  if (has('student')) return [['home', 'صفحتي', 'home'], ['lessons', 'الدروس', 'book'], ['quizzes', 'الاختبارات', 'quiz'], ['honor', 'لوحة الشرف', 'trophy']];
+  if (has('student')) return [['home', 'صفحتي', 'home'], ['lessons', 'الدروس', 'book'], ['quizzes', 'الاختبارات', 'quiz'], ['board', 'كراسة التدريب', 'pen'], ['honor', 'لوحة الشرف', 'trophy']];
   return [['home', 'أبنائي', 'users']];
 }
 async function dashboard(tab) {
   const tabs = tabsFor();
   const cur = tabs.find((t) => t[0] === tab) ? tab : 'home';
   const nav = `<nav class="tabsbar" aria-label="أقسام اللوحة">${tabs.map(([id, t, i]) => `<a href="/${esc(S.tenant.slug)}${id === 'home' ? '' : '/' + id}" data-link class="${id === cur ? 'on' : ''}" ${id === cur ? 'aria-current="page"' : ''}>${ico(i)}<span>${t}</span></a>`).join('')}</nav>`;
+  setDock([...tabs.map(([id, t, i]) => ({ href: `/${S.tenant.slug}${id === 'home' ? '' : '/' + id}`, tip: t, ic: i, on: id === cur })), { href: '/', tip: 'الصفحة الرئيسية', ic: 'home' }], (tabs.find((t) => t[0] === cur) || [])[1]);
   app.innerHTML = `<div class="page">${nav}<section id="sec"><div class="load">جارٍ التحميل…</div></section></div>`;
   const sec = $('#sec');
   const T = S.tenant.id;
@@ -270,6 +345,7 @@ async function dashboard(tab) {
     if (cur === 'lessons') return lessonsTab(sec, T);
     if (cur === 'quizzes') return quizzesTab(sec, T);
     if (cur === 'honor') return honorTab(sec, T);
+    if (cur === 'board') { sec.innerHTML = ph(isStaff() ? 'السبورة التفاعلية' : 'كراسة التدريب', isStaff() ? 'اشرح بالقلم والألوان. استخدم «ملء الشاشة» أثناء الحصة.' : 'تدرّب على كتابة الحروف والكلمات. اختر الخلفية المسطّرة للكتابة على السطر.') + boardHTML(); return mountBoard(); }
     if (cur === 'audit') return auditTab(sec, T);
     if (cur === 'settings') return settingsTab(sec, T);
   } catch (e) {

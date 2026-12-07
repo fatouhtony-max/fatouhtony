@@ -56,8 +56,14 @@
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* الرأس: شريط ثابت أعلى الصفحة بدل الشارة العائمة في النسخة القديمة */
-#hdr,.hdr{display:block!important;position:sticky!important;top:0!important;right:auto!important;left:auto!important;width:100%;z-index:42;background:color-mix(in srgb,var(--deep) 92%,transparent)!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;border-bottom:1px solid rgba(246,211,101,.28)!important}
-.hdr .bchip{position:static!important;padding:5px 16px 5px 6px;gap:9px}
 /* أحجام الأيقونات داخل العناوين والعناصر */
 h1 svg,h2 svg,h3 svg,.btn svg,.item .aic svg,.sic svg,.qgh span svg{width:22px;height:22px;flex:none;vertical-align:middle}
 .card h3{display:flex;align-items:center;gap:8px}
+
+/* شكل المنصة الأصلية: الشعار عائم أعلى الصفحة، والتنقل في شريط المهام الدائري */
+.hdr .hrow{padding:0;max-width:none;justify-content:flex-start}
+.page{padding-top:calc(58px*var(--lg,1.3) + 24px)}
+html.dockon .page{padding-inline-end:max(84px,4vw)}
+@media(min-width:761px){.tabsbar{display:none}}
+@media(max-width:760px){html.dockon .page{padding-inline-end:62px}}
+.stile{text-decoration:none}
