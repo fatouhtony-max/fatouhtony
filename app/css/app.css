@@ -166,3 +166,21 @@ html.presenting{overflow:hidden}html.presenting #dock,html.presenting #lookp{dis
 .prth{flex:none;width:150px;height:62px;border-radius:12px;border:2px solid color-mix(in srgb,var(--gold2) 35%,transparent);background:#fffef8;color:#0B1F5C;cursor:pointer;padding:4px 8px;text-align:start;display:flex;gap:6px;align-items:flex-start;overflow:hidden;font-size:12px}
 .prth b{font-size:15px}.prth span{opacity:.75;line-height:1.4}.prth.on{border-color:var(--gold2);box-shadow:0 0 0 3px var(--gold2)}
 @media(max-width:760px){.ptl{display:none}.prarr{position:absolute;bottom:110px;z-index:2}.prstage{padding:6px}.pslide{max-height:none}.prth{width:110px}}
+
+/* ---------------- السبورة: طبقات العرض والأدوات الجديدة ---------------- */
+.board{position:relative;overflow:hidden}
+.bstage{position:absolute;inset:0;transform-origin:center center;will-change:transform}
+.board.pan #bov{cursor:grab}.board.pan #bov:active{cursor:grabbing}
+.bnotes{position:absolute;inset:0;pointer-events:none}
+.bnote{position:absolute;width:min(32vw,210px);min-height:92px;padding:18px 12px 12px;border-radius:6px 6px 10px 6px;box-shadow:0 8px 18px -6px rgba(0,0,0,.4);transform:rotate(-1.5deg);pointer-events:auto;cursor:move;font-family:'Noto Naskh Arabic',serif}
+.bnote:nth-child(even){transform:rotate(1.5deg)}
+.bnt{min-height:46px;color:#1a1a1a;font-size:17px;line-height:1.6;outline:0;cursor:text}
+.bnt:empty::before{content:'اكتب ملاحظة…';color:#00000066}
+.bnx{position:absolute;top:2px;left:4px;width:22px;height:22px;border:0;background:#00000018;border-radius:50%;cursor:pointer;font-size:15px;line-height:1;color:#333}
+.bnx:hover{background:#00000030}
+.breveal{position:absolute;inset:0;pointer-events:none;z-index:4}
+.breveal.spot{pointer-events:none;background:radial-gradient(circle 120px at var(--sx,50%) var(--sy,50%),transparent 0 118px,rgba(2,6,23,.9) 150px)}
+.breveal.curtain{pointer-events:none}
+.breveal.curtain::before{content:'';position:absolute;inset:0 0 auto 0;height:var(--ry,8%);background:linear-gradient(180deg,#0b1f5c,#132a6e);border-bottom:4px solid var(--gold);box-shadow:0 10px 24px -6px rgba(0,0,0,.5)}
+.curtgrip{position:absolute;top:var(--ry,8%);right:50%;transform:translate(50%,-50%);pointer-events:auto;cursor:ns-resize;background:var(--gg);color:var(--deep);font-weight:800;padding:6px 16px;border-radius:999px;box-shadow:var(--sh);font-size:14px;white-space:nowrap}
+.tin{position:absolute;z-index:5;min-width:120px;width:auto;font-family:'Noto Naskh Arabic',serif;font-weight:700;font-size:20px;border:2px dashed var(--gold);background:#ffffffdd;color:#10183a;border-radius:8px;padding:4px 8px}
