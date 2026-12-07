@@ -1,1 +1,5 @@
-/*  /index.html  200
+# لا قواعد تحويل هنا عن قصد.
+# توجيه مسارات الواجهة (/imtiyaz، /admin، /k ...) إلى index.html يتم تلقائياً:
+#  - على Cloudflare Workers: عبر "not_found_handling": "single-page-application" في wrangler.jsonc
+#  - على Cloudflare Pages: تلقائياً لأن الموقع ليس فيه 404.html
+# القاعدة القديمة (/* /index.html 200) يرفضها Workers لأنها حلقة تحويل لا نهائية.
