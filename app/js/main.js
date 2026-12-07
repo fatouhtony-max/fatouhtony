@@ -3,18 +3,25 @@
 //   /              الرئيسية: للزائر دروس واختبارات بلا دخول، وللمسجّل اختيار الجهة
 //   /login         دخول المعلمين والإدارة بالبريد
 //   /lesson/<id>   /quiz/<id>   درس واختبار مركزي للزائر (الدرجة لا تُحفظ)
+//   /s/<قسم>       دروس واختبارات قسم واحد     /board   السبورة التفاعلية للتدريب
 //   /admin         لوحة المدير العام
 //   /k#<رمز>        الدخول بكرت الباركود
 //   /<جهة>          صفحة الجهة ولوحتها حسب الدور
 //   /<جهة>/<تبويب>  /<جهة>/lesson/<id>  /<جهة>/quiz/<id>
+import './look.js';
 import { sb, configured, callFn } from './sb.js';
+import { setDock } from './dock.js';
+import { boardHTML, mountBoard } from './board.js';
+import { openPresentation } from './present.js';
+import { HERO_ART, WA_SVG } from './art.js';
 import { $, esc, ico, LOGO, toAr, toEn, fmtDate, toast, modal, closeModal, ph, empty, download, csv, randomToken, sha256, errMsg } from './ui.js';
 import { quizView, bindQuiz } from './quiz.js';
 
 const S = { session: null, profile: null, mems: [], sections: [], tenant: null, roles: [], cache: {} };
 const app = $('#app');
 const ROLE_AR = { tenant_admin: 'مدير الجهة', supervisor: 'مشرف', teacher: 'معلم', student: 'طالب', guardian: 'ولي أمر' };
-const RESERVED = new Set(['admin', 'k', 'login', 'lesson', 'quiz', 'css', 'js']);
+const RESERVED = new Set(['admin', 'k', 'login', 'lesson', 'quiz', 'board', 'css', 'js']);
+const WA = 'https://wa.me/966566633920';
 
 // ---------------------------------------------------------------- التنقل
 export function go(path) {
@@ -24,7 +31,13 @@ export function go(path) {
 window.addEventListener('popstate', route);
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[data-link]');
-  if (a && !e.metaKey && !e.ctrlKey) { e.preventDefault(); go(a.getAttribute('href')); }
+  if (a && !e.metaKey && !e.ctrlKey) {
+    e.preventDefault();
+    const [path, hash] = a.getAttribute('href').split('#');
+    if (hash && location.pathname === (path || '/')) { document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' }); return; }
+    if (location.pathname + location.hash !== a.getAttribute('href')) history.pushState(null, '', a.getAttribute('href'));
+    route(); if (!hash) scrollTo(0, 0);
+  }
 });
 
 const has = (...r) => r.some((x) => S.roles.includes(x));
@@ -47,6 +60,48 @@ function footer() {
 }
 
 // ---------------------------------------------------------------- الدخول
+// الدخول: اختياران فقط — معلم (بالبريد) أو طالب (بالكود التعريفي)
+function loginChoice(title) {
+  return `<div class="auth"><div class="card"><div style="text-align:center"><span class="lg">${LOGO}</span><h2 class="ttl">${esc(title || 'الدخول إلى المنصة')}</h2><p class="mut">اختر طريقة الدخول</p></div>
+  <div class="who2"><button class="whob" id="as-t"><span class="sic" style="--c:var(--royal)">${ico('user')}</span><b>أنا معلم</b><small>أدخل ببريدي وأضيف طلابي</small></button>
+  <button class="whob" id="as-s"><span class="sic" style="--c:#0f7b5f">${ico('star')}</span><b>أنا طالب</b><small>أدخل بالكود من معلمي</small></button></div>
+  <div id="lbody"></div>
+  <p class="sm mut center" style="margin-top:14px">أو <a href="/" data-link>ذاكر بدون تسجيل</a></p></div></div>`;
+}
+function bindChoice() {
+  const pick = (t) => {
+    $('#as-t').classList.toggle('on', t); $('#as-s').classList.toggle('on', !t);
+    $('#lbody').innerHTML = t ? teacherForms() : studentForm();
+    if (t) bindLogin(); else bindStudent();
+  };
+  $('#as-t').onclick = () => pick(true);
+  $('#as-s').onclick = () => pick(false);
+}
+function studentForm() {
+  return `<form id="f-kid"><label for="kc">الكود التعريفي من معلمك</label><input id="kc" required dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX" maxlength="14" style="font:800 24px/1 monospace;letter-spacing:3px;text-align:center"><div class="err" id="ke" role="alert"></div><button class="btn gold wide">دخول</button></form>`;
+}
+function bindStudent() {
+  $('#kc').focus();
+  $('#f-kid').onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = e.submitter; btn.disabled = true; $('#ke').textContent = '';
+    try { await enterWithToken(toEn($('#kc').value)); }
+    catch (err) { btn.disabled = false; $('#ke').textContent = err.userMessage || 'الكود غير صحيح أو أُلغي. اطلب كوداً جديداً من معلمك.'; }
+  };
+}
+async function enterWithToken(token) {
+  const r = await callFn('redeem-card', { token });
+  const { error } = await sb.auth.verifyOtp({ token_hash: r.token_hash, type: 'magiclink' });
+  if (error) throw error;
+  await loadSession();
+  toast('أهلاً بك! 👋');
+  go('/' + r.slug);
+}
+function teacherForms() {
+  return `<form id="f-email"><label for="em">بريدك الإلكتروني</label><input id="em" type="email" required dir="ltr" autocomplete="email" placeholder="name@example.com"><div class="err" id="e1" role="alert"></div><button class="btn gold wide">أرسل رمز الدخول</button></form>
+  <form id="f-code" hidden><p>أرسلنا رمزاً إلى <b class="en" dir="ltr" id="em-shown"></b>. اكتبه هنا:</p><label for="code">رمز الدخول</label><input id="code" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="10" required><div class="err" id="e2" role="alert"></div><button class="btn gold wide">دخول</button><button type="button" class="btn ghost wide" id="back">تغيير البريد</button></form>
+  <p class="sm mut center">لا كلمات مرور. أول مرة؟ سجّل ببريدك وأنشئ فصلك في خطوة واحدة.</p>`;
+}
 function loginView(title, sub) {
   return `<div class="auth"><div class="card"><div style="text-align:center"><span class="lg">${LOGO}</span><h2 class="ttl">${esc(title)}</h2><p class="mut">${esc(sub)}</p></div>
   <form id="f-email"><label for="em">البريد الإلكتروني</label><input id="em" type="email" required dir="ltr" autocomplete="email" placeholder="name@example.com"><div class="err" id="e1" role="alert"></div><button class="btn gold wide">أرسل رمز الدخول</button></form>
@@ -76,16 +131,11 @@ function bindLogin() {
 }
 
 async function redeemCard() {
-  const token = location.hash.slice(1).toLowerCase();
+  const token = location.hash.slice(1);
   history.replaceState(null, '', '/k'); // لا يبقى الرمز في شريط العنوان
   app.innerHTML = '<div class="load">جارٍ التحقق من الكرت…</div>';
   try {
-    const r = await callFn('redeem-card', { token });
-    const { error } = await sb.auth.verifyOtp({ token_hash: r.token_hash, type: 'magiclink' });
-    if (error) throw error;
-    await loadSession();
-    toast('أهلاً بك! 👋');
-    go('/' + r.slug);
+    await enterWithToken(token);
   } catch (e) {
     app.innerHTML = `<div class="auth"><div class="card center"><span class="lg">${LOGO}</span><h2>تعذّر الدخول بالكرت</h2><p>${esc(e.userMessage || 'هذا الكرت غير صالح أو أُلغي. اطلب كرتاً جديداً من الأستاذ.')}</p><a class="btn ghost" href="/" data-link>الصفحة الرئيسية</a></div></div>`;
   }
@@ -124,37 +174,40 @@ async function route() {
   if (parts[0] === 'k') return redeemCard();
   S.tenant = null; S.roles = [];
 
-  if (parts[0] === 'admin') { header(); return S.profile?.is_super_admin ? adminPage() : notAllowed(); }
+  if (parts[0] === 'admin') { header(); publicDock(); return S.profile?.is_super_admin ? adminPage() : notAllowed(); }
   if (parts[0] === 'login') {
-    header();
+    header(); publicDock('login');
     if (S.session) return go('/');
-    app.innerHTML = loginView('دخول المعلمين والإدارة', 'سجّل الدخول ببريدك الإلكتروني'); return bindLogin();
+    app.innerHTML = loginChoice(); return bindChoice();
   }
   if ((parts[0] === 'lesson' || parts[0] === 'quiz') && parts[1]) {
-    header(); await sections();
+    header(); await sections(); publicDock();
     return parts[0] === 'lesson' ? lessonPage(parts[1]) : quizPage(parts[1]);
   }
+  if (parts[0] === 's' && parts[1]) { header(); await sections(); publicDock('sections'); return sectionPage(parts[1]); }
+  if (parts[0] === 'board') { header(); publicDock('board'); return boardPage(); }
 
   if (!parts.length) {
-    header();
+    header(); publicDock('home');
     if (!S.session) return publicHome();
     if (S.mems.length === 1 && !S.profile?.is_super_admin) return go('/' + S.mems[0].slug);
     return chooser();
   }
 
   const slug = parts[0].toLowerCase();
-  if (RESERVED.has(slug)) return notFound();
+  if (RESERVED.has(slug)) { publicDock(); return notFound(); }
   const { data: t } = await sb.rpc('tenant_public', { p_slug: slug });
-  if (!t || !t.length) { header(); return notFound(); }
+  if (!t || !t.length) { header(); publicDock(); return notFound(); }
   S.tenant = t[0];
   const mem = S.mems.find((m) => m.tenant_id === S.tenant.id);
   S.roles = mem ? mem.roles : [];
-  header();
-  if (!S.session) { app.innerHTML = loginView(S.tenant.name, 'سجّل الدخول ببريدك الإلكتروني'); return bindLogin(); }
+  header(); publicDock('login');
+  if (!S.session) { app.innerHTML = loginChoice(S.tenant.name); return bindChoice(); }
   if (!mem && !S.profile?.is_super_admin) return notMember();
   if (S.profile?.is_super_admin && !mem) S.roles = ['tenant_admin'];
   await sections();
   const [, a, b] = parts;
+  if (a === 'lesson' || a === 'quiz') setDock([{ href: '/' + S.tenant.slug, tip: 'لوحتي', ic: 'grid' }, { href: `/${S.tenant.slug}/${a === 'lesson' ? 'lessons' : 'quizzes'}`, tip: a === 'lesson' ? 'الدروس' : 'الاختبارات', ic: a === 'lesson' ? 'book' : 'quiz' }, { href: '/', tip: 'الصفحة الرئيسية', ic: 'home' }]);
   if (a === 'lesson' && b) return lessonPage(b);
   if (a === 'quiz' && b) return quizPage(b);
   return dashboard(a);
@@ -163,26 +216,103 @@ const notFound = () => { app.innerHTML = `<div class="auth"><div class="card cen
 const notAllowed = () => { app.innerHTML = `<div class="auth"><div class="card center"><h2>هذه الصفحة للمدير العام فقط</h2><a class="btn ghost" href="/" data-link>الرئيسية</a></div></div>`; };
 const notMember = () => { app.innerHTML = `<div class="auth"><div class="card center"><span class="lg">${LOGO}</span><h2>حسابك غير مضاف لهذه الجهة</h2><p>اطلب من إدارة «${esc(S.tenant.name)}» إضافتك ببريدك الإلكتروني.</p></div></div>`; };
 
-// ---------------------------------------------------------------- الزائر: مذاكرة بلا دخول
+// ---------------------------------------------------------------- شريط المهام الدائري للصفحات العامة
+function publicDock(cur = '') {
+  const me = S.session
+    ? { href: '/', tip: 'جهاتي ولوحتي', ic: 'user', hot: 1 }
+    : { href: '/login', tip: 'دخول المعلمين', ic: 'user', hot: 1, on: cur === 'login' };
+  setDock([
+    { href: '/', tip: 'الرئيسية', ic: 'home', on: cur === 'home' },
+    { href: '/#sections', anchor: 1, tip: 'الأقسام التعليمية', ic: 'grid', on: cur === 'sections' },
+    { href: '/#learn', anchor: 1, tip: 'الدروس والاختبارات', ic: 'book' },
+    { href: '/board', tip: 'السبورة التفاعلية', ic: 'pen', on: cur === 'board' },
+    { href: '/#contact', anchor: 1, tip: 'تواصل معنا', ic: 'chat' },
+    me,
+  ]);
+}
+
+// ---------------------------------------------------------------- الزائر: الواجهة الأصلية + مذاكرة بلا دخول
+const tilesOf = (rows, kind) => S.sections.map((s) => [s, rows.filter((r) => r.section === s.id)]).filter(([, r]) => r.length)
+  .map(([s, items]) => `<h3 class="qgh"><span style="--c:${esc(s.color)}">${ico(s.icon)}</span>${esc(s.title)}</h3><div class="stiles">${items.map((x) => `<a class="stile" style="--c:${esc(s.color)}" href="/${kind}/${x.id}" data-link><span class="sic">${ico(kind === 'quiz' ? 'quiz' : s.icon)}</span><span class="snm">${esc(kind === 'quiz' ? x.title.replace(/^اختبار:\s*/, '') : x.title)}</span></a>`).join('')}</div>`).join('');
+async function centralContent() {
+  if (!S.cache.pub) {
+    const [ls, qs] = await Promise.all([
+      sb.from('lessons').select('id, section, title, sort').is('tenant_id', null).order('sort'),
+      sb.from('quizzes').select('id, section, title').is('tenant_id', null).order('title'),
+    ]);
+    S.cache.pub = { L: ls.data || [], Q: qs.data || [] };
+  }
+  return S.cache.pub;
+}
 async function publicHome() {
   app.innerHTML = '<div class="load">جارٍ التحميل…</div>';
   await sections();
-  const [ls, qs] = await Promise.all([
-    sb.from('lessons').select('id, section, title, sort').is('tenant_id', null).order('sort'),
-    sb.from('quizzes').select('id, section, title').is('tenant_id', null).order('title'),
-  ]);
-  const L = ls.data || [], Q = qs.data || [];
-  const grp = (rows) => S.sections.map((s) => [s, rows.filter((r) => r.section === s.id)]).filter(([, r]) => r.length);
-  const tiles = (rows, kind) => grp(rows).map(([s, items]) => `<h3 class="qgh"><span style="--c:${esc(s.color)}">${ico(s.icon)}</span>${esc(s.title)}</h3><div class="stiles">${items.map((x) => `<a class="stile" style="--c:${esc(s.color)}" href="/${kind}/${x.id}" data-link><span class="sic">${ico(kind === 'quiz' ? 'quiz' : s.icon)}</span><b>${esc(kind === 'quiz' ? x.title.replace(/^اختبار:\s*/, '') : x.title)}</b></a>`).join('')}</div>`).join('');
-  app.innerHTML = `<div class="page">${ph('ذاكر الآن بدون تسجيل', 'اختر درساً واقرأه، ثم اختبر نفسك. الدرجة تظهر لك فوراً.')}
-  ${L.length ? `<section aria-label="الدروس"><h2>${ico('book')} الدروس <small class="mut">(${toAr(L.length)})</small></h2>${tiles(L, 'lesson')}</section>` : empty('لا توجد دروس بعد.')}
-  ${Q.length ? `<section aria-label="الاختبارات"><h2>${ico('quiz')} الاختبارات <small class="mut">(${toAr(Q.length)})</small></h2>${tiles(Q, 'quiz')}</section>` : ''}
-  <p class="sm mut center">لحفظ النتائج والنقاط ولوحة الشرف، يضيفك معلمك إلى جهتك.</p></div>`;
+  const { L, Q } = await centralContent();
+  const scrollTo = location.hash.slice(1);
+  app.innerHTML = `<section class="hero"><div class="hin"><div>
+  <span class="chip">${ico('star')} لتعليم اللغة العربية والتأسيس</span>
+  <h1><span class="gtxt">منصة الامتياز</span></h1>
+  <div class="slogan">لُغتي هُويتي… أتعلّمها بإتقان</div>
+  <p>تأسيس صحيح في القراءة والكتابة والإملاء والنحو وتحفيظ القرآن الكريم، بإشراف أ. أبوالفتوح خفاجة. ذاكر الآن بدون تسجيل.</p>
+  <div class="cta"><a class="btn gold" href="#learn">ابدأ التعلّم الآن</a><a class="btn ghost" href="/login" data-link>${ico('user')} دخول المعلمين</a></div>
+  <div class="chips"><span class="chip">${ico('check')} ${toAr(S.sections.length)} أقسام تعليمية</span><span class="chip">${ico('book')} ${toAr(L.length)} درساً</span><span class="chip">${ico('quiz')} ${toAr(Q.length)} اختباراً تفاعلياً</span></div>
+  </div><div class="heroart">${HERO_ART}</div></div></section>
+
+  <section class="band navy" id="about"><div class="wrap g2" style="align-items:center"><div><h2 class="sh gtxt">عن منصة الامتياز</h2><div class="rule"></div>
+  <p>منصة تعليمية متكاملة لتأسيس الطلاب في اللغة العربية خطوة بخطوة: دروس مبسّطة، واختبارات تفاعلية بتصحيح فوري، وسبورة للشرح والتدريب.</p>
+  <div class="list" style="margin-top:14px">${['تأسيس صحيح من الحروف حتى القراءة الطليقة', 'اختبارات بأنواع متعددة مع تصحيح فوري وإظهار الإجابة الصحيحة', 'سبورة تفاعلية للشرح والتدريب على الكتابة', 'لوحة للمعلم ومتابعة لولي الأمر'].map((t) => `<div class="feat"><span class="tick">✓</span><span>${t}</span></div>`).join('')}</div></div></div></section>
+
+  <section class="band" id="sections"><div class="wrap"><h2 class="sh">الأقسام التعليمية</h2><div class="rule"></div><p class="lead">مرّر الماوس على أي قسم لترى شرحه، واضغط عليه لتفتح دروسه.</p>
+  <div class="stiles">${S.sections.map((x) => { const nl = L.filter((l) => l.section === x.id).length, nq = Q.filter((q) => q.section === x.id).length; return `<a class="stile" style="--c:${esc(x.color)}" href="/s/${esc(x.id)}" data-link aria-describedby="sp-${esc(x.id)}"><span class="sic">${ico(x.icon)}</span><span class="snm">${esc(x.title)}</span><span class="spop" id="sp-${esc(x.id)}" role="tooltip"><b>${esc(x.title)}</b>${esc(x.description || '')}<small>${toAr(nl)} دروس${nq ? ' · ' + toAr(nq) + ' اختبار' : ''}</small></span></a>`; }).join('')}</div></div></section>
+
+  <section class="band" id="learn" style="background:var(--surf2)"><div class="wrap"><h2 class="sh">ذاكر الآن بدون تسجيل</h2><div class="rule"></div><p class="lead">اختر درساً واقرأه، ثم اختبر نفسك. الدرجة تظهر لك فوراً مع الإجابات الصحيحة.</p>
+  ${L.length ? `<h2 style="font-size:24px">${ico('book')} الدروس</h2>${tilesOf(L, 'lesson')}` : empty('لا توجد دروس بعد.')}
+  ${Q.length ? `<h2 style="font-size:24px;margin-top:28px">${ico('quiz')} الاختبارات</h2>${tilesOf(Q, 'quiz')}` : ''}</div></section>
+
+  <section class="band"><div class="wrap"><h2 class="sh">أنواع الاختبارات التفاعلية</h2><div class="rule"></div><p class="lead">تصحيح تلقائي ونتيجة فورية مع شرح للإجابة الصحيحة.</p>
+  <div class="g3">${[['اختيار من متعدد', 'اختر الإجابة الصحيحة من بين البدائل.'], ['صح أو خطأ', 'احكم على العبارة.'], ['أكمل الفراغ', 'اكتب الكلمة الناقصة بنفسك.'], ['ترتيب الكلمات', 'رتّب الكلمات لتكوّن جملة مفيدة.'], ['التوصيل', 'صِل كل سؤال بإجابته المناسبة.'], ['القراءة والفهم', 'نص قصير تتبعه أسئلة فهم.']].map((x) => `<div class="card"><div class="row"><span class="tick">✓</span><h3 style="margin:0;font-size:18px">${x[0]}</h3></div><p class="mut" style="margin:6px 0 0">${x[1]}</p></div>`).join('')}</div></div></section>
+
+  <section class="band navy" id="contact"><div class="wrap" style="text-align:center"><h2 class="sh gtxt">تواصل مباشر مع الأستاذ</h2><p style="margin:6px auto 18px;max-width:560px">للاستفسار عن الاشتراك أو متابعة مستوى طفلك، تواصل عبر واتساب.</p>
+  <div class="row" style="justify-content:center"><a class="wa" href="${WA}" target="_blank" rel="noopener"><i>${WA_SVG}</i><span class="en" dir="ltr">0566633920</span></a></div></div></section>`;
+  if (scrollTo) document.getElementById(scrollTo)?.scrollIntoView();
+}
+async function sectionPage(id) {
+  app.innerHTML = '<div class="load">جارٍ التحميل…</div>';
+  const x = S.sections.find((s) => s.id === id);
+  if (!x) return notFound();
+  const { L, Q } = await centralContent();
+  const l = L.filter((r) => r.section === id), q = Q.filter((r) => r.section === id);
+  app.innerHTML = `<div class="page"><a class="btn sm ghost" href="/#sections" data-link>→ كل الأقسام</a>
+  ${ph(esc(x.title), esc(x.description || ''))}
+  ${l.length ? tilesOf(l, 'lesson') : empty('لا توجد دروس في هذا القسم بعد.')}
+  ${q.length ? `<h2 style="font-size:22px;margin-top:26px">${ico('quiz')} اختبارات القسم</h2>${tilesOf(q, 'quiz')}` : ''}</div>`;
+}
+function boardPage() {
+  app.innerHTML = `<div class="page">${ph('السبورة التفاعلية', 'اكتب وارسم بالقلم أو بإصبعك، واختر نوع السبورة. يمكنك تنزيلها صورة.')}${boardHTML()}</div>`;
+  mountBoard();
 }
 
 function chooser() {
+  if (!S.mems.length && !S.profile?.is_super_admin) return createClass();
   const items = S.mems.map((m) => `<a class="item" href="/${esc(m.slug)}" data-link><span class="aic">${ico('home')}</span><div><h4>${esc(m.name)}</h4><p>${m.roles.map((r) => ROLE_AR[r]).join('، ')}</p></div></a>`).join('');
   app.innerHTML = `<div class="auth"><div class="card"><h2>اختر الجهة</h2><div class="list">${items || empty('حسابك غير مضاف لأي جهة بعد. اطلب من إدارة مدرستك إضافتك ببريدك.')}</div>${S.profile?.is_super_admin ? `<a class="btn gold wide" href="/admin" data-link>لوحة المدير العام</a>` : ''}</div></div>`;
+}
+
+function createClass() {
+  app.innerHTML = `<div class="auth"><form class="card" id="ccf"><div style="text-align:center"><span class="lg">${LOGO}</span><h2 class="ttl">أنشئ فصلك</h2><p class="mut">خطوة واحدة، ثم تضيف طلابك بأسمائهم وتعطي كل طالب كوده.</p></div>
+  <label for="myn">اسمك كما يراه الطلاب</label><input id="myn" required value="${esc(S.profile?.full_name || '')}" placeholder="مثال: أ. أحمد محمود">
+  <label for="cln">اسم الفصل</label><input id="cln" required placeholder="مثال: فصل التأسيس — الصف الثاني">
+  <div class="err" id="cce" role="alert"></div><button class="btn gold wide">إنشاء الفصل</button>
+  <p class="sm mut center">لو أضافتك مدرسة كعضو فيها، ستظهر هنا تلقائياً بعد إضافتك.</p></form></div>`;
+  $('#ccf').onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = e.submitter; btn.disabled = true;
+    const myName = $('#myn').value.trim();
+    if (myName && myName !== S.profile?.full_name) await sb.from('profiles').update({ full_name: myName }).eq('id', S.session.user.id);
+    const { data, error } = await sb.rpc('teacher_signup', { p_name: $('#cln').value.trim() });
+    if (error) { btn.disabled = false; $('#cce').textContent = errMsg(error); return; }
+    await loadSession(); toast('تم إنشاء فصلك 🎉'); go('/' + data.slug + '/members');
+  };
 }
 
 // ---------------------------------------------------------------- لوحة المدير العام
@@ -251,16 +381,17 @@ function auditTable(rows, withTenant) {
 // ---------------------------------------------------------------- لوحة الجهة
 function tabsFor() {
   if (isStaff()) {
-    return [['home', 'نظرة عامة', 'grid'], ['members', 'الأعضاء', 'users'], ['lessons', 'الدروس', 'book'], ['quizzes', 'الاختبارات والنتائج', 'quiz'],
+    return [['home', 'نظرة عامة', 'grid'], ['members', 'الأعضاء', 'users'], ['lessons', 'الدروس', 'book'], ['board', 'السبورة', 'pen'], ['quizzes', 'الاختبارات والنتائج', 'quiz'],
       ...(has('tenant_admin') ? [['audit', 'سجل العمليات', 'chart'], ['settings', 'إعدادات الجهة', 'gear']] : [])];
   }
-  if (has('student')) return [['home', 'صفحتي', 'home'], ['lessons', 'الدروس', 'book'], ['quizzes', 'الاختبارات', 'quiz'], ['honor', 'لوحة الشرف', 'trophy']];
+  if (has('student')) return [['home', 'صفحتي', 'home'], ['lessons', 'الدروس', 'book'], ['quizzes', 'الاختبارات', 'quiz'], ['board', 'كراسة التدريب', 'pen'], ['honor', 'لوحة الشرف', 'trophy']];
   return [['home', 'أبنائي', 'users']];
 }
 async function dashboard(tab) {
   const tabs = tabsFor();
   const cur = tabs.find((t) => t[0] === tab) ? tab : 'home';
   const nav = `<nav class="tabsbar" aria-label="أقسام اللوحة">${tabs.map(([id, t, i]) => `<a href="/${esc(S.tenant.slug)}${id === 'home' ? '' : '/' + id}" data-link class="${id === cur ? 'on' : ''}" ${id === cur ? 'aria-current="page"' : ''}>${ico(i)}<span>${t}</span></a>`).join('')}</nav>`;
+  setDock([...tabs.map(([id, t, i]) => ({ href: `/${S.tenant.slug}${id === 'home' ? '' : '/' + id}`, tip: t, ic: i, on: id === cur })), { href: '/', tip: 'الصفحة الرئيسية', ic: 'home' }], (tabs.find((t) => t[0] === cur) || [])[1]);
   app.innerHTML = `<div class="page">${nav}<section id="sec"><div class="load">جارٍ التحميل…</div></section></div>`;
   const sec = $('#sec');
   const T = S.tenant.id;
@@ -270,6 +401,7 @@ async function dashboard(tab) {
     if (cur === 'lessons') return lessonsTab(sec, T);
     if (cur === 'quizzes') return quizzesTab(sec, T);
     if (cur === 'honor') return honorTab(sec, T);
+    if (cur === 'board') { sec.innerHTML = ph(isStaff() ? 'السبورة التفاعلية' : 'كراسة التدريب', isStaff() ? 'اشرح بالقلم والألوان. استخدم «ملء الشاشة» أثناء الحصة.' : 'تدرّب على كتابة الحروف والكلمات. اختر الخلفية المسطّرة للكتابة على السطر.') + boardHTML(); return mountBoard(); }
     if (cur === 'audit') return auditTab(sec, T);
     if (cur === 'settings') return settingsTab(sec, T);
   } catch (e) {
@@ -325,14 +457,16 @@ async function guardianHome(sec, T) {
 }
 
 // ---------------------------------------------------------------- الأعضاء وكروت الدخول
+const realEmail = (e) => (e && !e.endsWith('@students.fatouhtony.workers.dev') ? e : '—');
 async function membersTab(sec, T) {
   const { data, error } = await sb.from('memberships').select('id, role, status, user_id, profiles(full_name, email)').eq('tenant_id', T).order('role');
   if (error) throw error;
   const M = data || [];
   const admin = has('tenant_admin');
-  sec.innerHTML = `${ph('الأعضاء', toAr(M.filter((m) => m.role === 'student').length) + ' طالب', `<button class="btn gold" id="inv">${ico('users')} إضافة عضو</button>`)}
-  <div class="card">${M.length ? `<div class="tw"><table class="stack"><thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>${M.map((m) => `<tr><td><b>${esc(m.profiles?.full_name || '—')}</b></td><td class="en" dir="ltr">${esc(m.profiles?.email || '')}</td><td>${ROLE_AR[m.role]}</td><td><span class="pill ${m.status === 'active' ? 'ok' : 'off'}">${m.status === 'active' ? 'نشط' : 'موقوف'}</span></td><td>${m.role === 'student' && canTeach() ? `<button class="btn sm ghost" data-card="${m.user_id}" data-name="${esc(m.profiles?.full_name || '')}">▦ كرت الدخول</button> ` : ''}${admin && m.user_id !== S.session.user.id ? `<button class="btn sm ghost" data-st="${m.id}" data-s="${m.status}">${m.status === 'active' ? 'إيقاف' : 'تفعيل'}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : empty('لا يوجد أعضاء بعد.')}</div>`;
-  $('#inv').onclick = () => inviteForm(T, M);
+  sec.innerHTML = `${ph('الأعضاء', toAr(M.filter((m) => m.role === 'student').length) + ' طالب', `<div class="row"><button class="btn gold" id="invS">${ico('users')} إضافة طالب</button>${has('tenant_admin') ? `<button class="btn ghost" id="inv">إضافة معلم أو مشرف</button>` : ''}</div>`)}
+  <div class="card">${M.length ? `<div class="tw"><table class="stack"><thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>${M.map((m) => `<tr><td><b>${esc(m.profiles?.full_name || '—')}</b></td><td class="en" dir="ltr">${esc(realEmail(m.profiles?.email))}</td><td>${ROLE_AR[m.role]}</td><td><span class="pill ${m.status === 'active' ? 'ok' : 'off'}">${m.status === 'active' ? 'نشط' : 'موقوف'}</span></td><td>${m.role === 'student' && canTeach() ? `<button class="btn sm ghost" data-card="${m.user_id}" data-name="${esc(m.profiles?.full_name || '')}">🔑 كود الدخول</button> ` : ''}${admin && m.user_id !== S.session.user.id ? `<button class="btn sm ghost" data-st="${m.id}" data-s="${m.status}">${m.status === 'active' ? 'إيقاف' : 'تفعيل'}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : empty('لا يوجد أعضاء بعد.')}</div>`;
+  $('#invS').onclick = () => studentAddForm(T);
+  if ($('#inv')) $('#inv').onclick = () => inviteForm(T, M);
   sec.querySelectorAll('[data-card]').forEach((b) => (b.onclick = () => issueCard(T, b.dataset.card, b.dataset.name)));
   sec.querySelectorAll('[data-st]').forEach((b) => (b.onclick = async () => {
     if (b.dataset.c !== '1') { b.dataset.c = '1'; b.textContent = 'تأكيد؟'; return; }
@@ -341,8 +475,24 @@ async function membersTab(sec, T) {
     toast('تم التحديث'); membersTab(sec, T);
   }));
 }
+// إضافة طالب بالاسم فقط، ثم يظهر كوده مباشرة
+function studentAddForm(T) {
+  modal('إضافة طالب', `<form id="saf"><label for="sn1">اسم الطالب</label><input id="sn1" required autocomplete="off" placeholder="الاسم الثلاثي">
+  <p class="sm mut">لا يحتاج الطالب بريداً ولا كلمة مرور: سيظهر لك كود تعريفي ترسله له أو لولي أمره.</p><div class="err" id="sae" role="alert"></div><button class="btn gold wide">إضافة وإظهار الكود</button></form>`);
+  $('#sn1').focus();
+  $('#saf').onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = e.submitter; btn.disabled = true;
+    const name = $('#sn1').value.trim();
+    try {
+      const r = await callFn('invite-member', { tenant_id: T, full_name: name, email: '', role: 'student' });
+      membersTab($('#sec'), T);
+      issueCard(T, r.user_id, name);
+    } catch (err) { btn.disabled = false; $('#sae').textContent = err.userMessage || errMsg(err); }
+  };
+}
 function inviteForm(T, M) {
-  const roles = has('tenant_admin') ? ['student', 'teacher', 'supervisor', 'guardian', 'tenant_admin'] : ['student'];
+  const roles = ['teacher', 'supervisor', 'guardian', 'tenant_admin'];
   const students = M.filter((m) => m.role === 'student');
   modal('إضافة عضو', `<form id="ivf"><label for="iname">الاسم بالكامل</label><input id="iname" required autocomplete="off"><label for="imail">البريد الإلكتروني</label><input id="imail" type="email" required dir="ltr" autocomplete="off">
   <label for="irole">الدور</label><select id="irole">${roles.map((r) => `<option value="${r}">${ROLE_AR[r]}</option>`).join('')}</select>
@@ -364,20 +514,26 @@ function inviteForm(T, M) {
   };
 }
 async function issueCard(T, studentId, name) {
-  // رمز جديد يلغي الكروت السابقة للطالب؛ الخام يظهر مرة واحدة ولا يُخزَّن
-  const token = randomToken();
+  // كود جديد يلغي السابق؛ الكود يظهر مرة واحدة ولا يُخزَّن إلا بصمته
+  const token = studentCode();
   const now = new Date().toISOString();
   const r1 = await sb.from('login_cards').update({ revoked_at: now }).eq('tenant_id', T).eq('student_id', studentId).is('revoked_at', null);
   if (r1.error) return toast(errMsg(r1.error), 1);
   const r2 = await sb.from('login_cards').insert({ tenant_id: T, student_id: studentId, token_hash: await sha256(token), created_by: S.session.user.id });
   if (r2.error) return toast(errMsg(r2.error), 1);
   const link = `${location.origin}/k#${token}`;
-  modal('كرت دخول ' + name, `<div class="qrcard" id="qrcard"><div class="qrhead">${esc(S.tenant.name)}</div><div id="qr" class="qrbox"></div><h3>${esc(name)}</h3><p class="sm">صوّر الرمز بكاميرا الجوال فتدخل مباشرة</p></div>
-  <div class="row center" style="gap:8px;margin-top:12px"><button class="btn sm gold" id="cp">نسخ الرابط</button><a class="btn sm" style="background:#25D366;color:#fff" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('رابط دخول ' + name + ' إلى ' + S.tenant.name + ' (خاص بالطالب، لا تنشره):\n' + link)}">إرسال لولي الأمر</a><button class="btn sm ghost" id="pr">طباعة</button></div>
+  const shown = token.slice(0, 5) + '-' + token.slice(5);
+  modal('كود دخول ' + name, `<div class="qrcard" id="qrcard"><div class="qrhead">${esc(S.tenant.name)}</div><div class="kcode" dir="ltr">${shown}</div><div id="qr" class="qrbox"></div><h3>${esc(name)}</h3><p class="sm">يكتب الطالب الكود في «أنا طالب»، أو يصوّر الرمز فيدخل مباشرة</p></div>
+  <div class="row center" style="gap:8px;margin-top:12px"><button class="btn sm gold" id="cp">نسخ الرابط</button><a class="btn sm" style="background:#25D366;color:#fff" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('كود دخول ' + name + ' إلى ' + S.tenant.name + ': ' + shown + '\nأو ادخل مباشرة من الرابط (خاص بالطالب، لا تنشره):\n' + link)}">إرسال لولي الأمر</a><button class="btn sm ghost" id="pr">طباعة</button></div>
   <p class="sm mut">هذا الكرت خاص بالطالب. إصدار كرت جديد يُلغي القديم فوراً.</p>`);
   await drawQR($('#qr'), link);
   $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('تم النسخ'); } catch { toast('انسخ الرابط يدوياً', 1); } };
   $('#pr').onclick = () => window.print();
+}
+// ١٠ خانات من ٣٠ رمزاً واضحاً (بلا 0 O 1 I L U) ≈ ٤٩ بت
+function studentCode() {
+  const A = '23456789ABCDEFGHJKMNPQRSTVWXYZ', b = crypto.getRandomValues(new Uint8Array(10));
+  return [...b].map((x) => A[x % 30]).join('');
 }
 async function drawQR(el, text) {
   if (!window.QRCode) {
@@ -393,7 +549,7 @@ async function lessonsTab(sec, T) {
   if (error) throw error;
   const L = data || [];
   const groups = S.sections.map((s) => [s, L.filter((l) => l.section === s.id)]).filter(([, l]) => l.length);
-  sec.innerHTML = ph('الدروس', toAr(L.length) + ' درساً') + (groups.length ? groups.map(([s, ls]) => `<h3 class="qgh"><span style="--c:${esc(s.color)}">${ico(s.icon)}</span>${esc(s.title)}</h3><div class="stiles">${ls.map((l) => `<a class="stile" style="--c:${esc(s.color)}" href="/${esc(S.tenant.slug)}/lesson/${l.id}" data-link><span class="sic">${ico(s.icon)}</span><b>${esc(l.title)}</b>${l.tenant_id ? '<small>درس الجهة</small>' : ''}</a>`).join('')}</div>`).join('') : empty('لا توجد دروس.'));
+  sec.innerHTML = ph('الدروس', toAr(L.length) + ' درساً' + (isStaff() ? ' — افتح أي درس واضغط «اشرح الدرس على الشاشة»' : '')) + (groups.length ? groups.map(([s, ls]) => `<h3 class="qgh"><span style="--c:${esc(s.color)}">${ico(s.icon)}</span>${esc(s.title)}</h3><div class="stiles">${ls.map((l) => `<a class="stile" style="--c:${esc(s.color)}" href="/${esc(S.tenant.slug)}/lesson/${l.id}" data-link><span class="sic">${ico(s.icon)}</span><b>${esc(l.title)}</b>${l.tenant_id ? '<small>درس الجهة</small>' : ''}</a>`).join('')}</div>`).join('') : empty('لا توجد دروس.'));
 }
 async function lessonPage(id) {
   app.innerHTML = '<div class="load">جارٍ تحميل الدرس…</div>';
@@ -403,10 +559,31 @@ async function lessonPage(id) {
   const paras = String(l.body || '').split('\n').filter((p) => p.trim());
   const { data: qz } = await sb.from('quizzes').select('id, title').eq('lesson_id', l.id).limit(1);
   const base = S.tenant ? '/' + esc(S.tenant.slug) : '';
-  app.innerHTML = `<div class="page lessonpage"><a class="btn sm ghost" href="${base || '/'}${S.tenant ? '/lessons' : ''}" data-link>→ العودة إلى الدروس</a>
+  const teach = S.tenant && isStaff();
+  app.innerHTML = `<div class="page lessonpage"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><a class="btn sm ghost" href="${base || '/'}${S.tenant ? '/lessons' : ''}" data-link>→ العودة إلى الدروس</a>
+  <button class="btn ${teach ? 'gold' : 'ghost'}" id="presBtn">📽 ${teach ? 'اشرح الدرس على الشاشة' : 'عرض بشرائح كبيرة'}</button></div>
   <article class="card"><span class="chip" style="--c:${esc(s.color)}">${esc(s.title)}</span><h1>${esc(l.title)}</h1>
-  <ol class="lparas">${paras.map((p) => `<li>${esc(p)}</li>`).join('')}</ol>
+  <div class="vmodes" role="tablist" aria-label="طريقة العرض"><button data-vm="read" class="on" role="tab">📖 قراءة</button><button data-vm="cards" role="tab">🃏 بطاقات</button><button data-vm="hide" role="tab">🙈 بطاقات مخفية</button><button data-vm="steps" role="tab">👣 خطوة بخطوة</button></div>
+  <div id="lview"></div>
   ${qz && qz.length ? `<a class="btn gold" href="${base}/quiz/${qz[0].id}" data-link>${ico('quiz')} اختبر نفسك في هذا الدرس</a>` : ''}</article></div>`;
+  let step = 0;
+  const views = {
+    read: () => `<ol class="lparas">${paras.map((p) => `<li>${esc(p)}</li>`).join('')}</ol>`,
+    cards: (shut) => `<ul class="lcards">${paras.map((p, k) => `<li class="lcard${shut ? ' shut' : ''}" style="--c:${esc(s.color)}" data-k="${k}"><span class="ln">${toAr(k + 1)}</span><span class="lt">${esc(p)}</span></li>`).join('')}</ul>`,
+    steps: () => `<div class="lsteps card" style="--c:${esc(s.color)}"><p class="mut sm">الفقرة ${toAr(step + 1)} من ${toAr(paras.length)}</p><div class="ltx">${esc(paras[step] || '')}</div>
+      <div class="row"><button class="btn ghost" data-st="-1" ${step === 0 ? 'disabled' : ''}>→ السابقة</button><button class="btn gold" data-st="1" ${step >= paras.length - 1 ? 'disabled' : ''}>التالية ←</button></div></div>`,
+  };
+  const show = (m) => {
+    app.querySelectorAll('[data-vm]').forEach((b) => b.classList.toggle('on', b.dataset.vm === m));
+    $('#lview').innerHTML = m === 'hide' ? views.cards(true) : views[m]();
+    $('#lview').querySelectorAll('.lcard.shut').forEach((c) => (c.onclick = () => c.classList.remove('shut')));
+    $('#lview').querySelectorAll('[data-st]').forEach((b) => (b.onclick = () => { step = Math.max(0, Math.min(paras.length - 1, step + Number(b.dataset.st))); show('steps'); }));
+    try { localStorage.setItem('imt_vm', m); } catch { /* لا شيء */ }
+  };
+  app.querySelectorAll('[data-vm]').forEach((b) => (b.onclick = () => show(b.dataset.vm)));
+  let vm = 'read'; try { vm = localStorage.getItem('imt_vm') || 'read'; } catch { /* لا شيء */ }
+  show(views[vm] || vm === 'hide' ? vm : 'read');
+  $("#presBtn").onclick = () => openPresentation({ title: l.title, section: s.title, paras });
   if (S.tenant && has('student')) {
     sb.from('progress').upsert({ tenant_id: S.tenant.id, student_id: S.session.user.id, lesson_id: l.id, done: true }).then(() => null);
   }
