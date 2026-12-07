@@ -1,4 +1,4 @@
-// الدخول بكرت الباركود: يستقبل الرمز الخام من الرابط، ويطابق بصمته مع login_cards،
+// الدخول بكرت الباركود (للطالب والمعلم وأي عضو): يستقبل الرمز الخام من الرابط، ويطابق بصمته مع login_cards،
 // ثم يصدر رابط دخول لمرة واحدة يستخدمه المتصفح عبر verifyOtp({ type: 'magiclink', token_hash }).
 // الرمز الخام لا يُخزَّن في القاعدة أبداً.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -32,9 +32,9 @@ Deno.serve(async (req) => {
     .from('memberships')
     .select('id')
     .eq('tenant_id', card.tenant_id)
-    .eq('user_id', card.student_id)
-    .eq('role', 'student')
+    .eq('user_id', card.student_id) // صاحب الكرت: طالب أو معلم أو أي عضو (0006)
     .eq('status', 'active')
+    .limit(1)
     .maybeSingle();
   if (!member) return invalid();
 

@@ -49,7 +49,7 @@ function loginView(title, sub) {
   return `<div class="auth"><div class="card"><div style="text-align:center"><span class="lg">${LOGO}</span><h2 class="ttl">${esc(title)}</h2><p class="mut">${esc(sub)}</p></div>
   <form id="f-email"><label for="em">البريد الإلكتروني</label><input id="em" type="email" required dir="ltr" autocomplete="email" placeholder="name@example.com"><div class="err" id="e1" role="alert"></div><button class="btn gold wide">أرسل رمز الدخول</button></form>
   <form id="f-code" hidden><p>أرسلنا رمزاً من ٦ أرقام إلى <b class="en" dir="ltr" id="em-shown"></b>. اكتبه هنا:</p><label for="code">رمز الدخول</label><input id="code" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="10" required><div class="err" id="e2" role="alert"></div><button class="btn gold wide">دخول</button><button type="button" class="btn ghost wide" id="back">تغيير البريد</button></form>
-  <p class="sm mut center">لا كلمات مرور. الطالب الصغير يدخل بكرت الباركود من أستاذه.</p></div></div>`;
+  <p class="sm mut center">لا كلمات مرور. الطالب والمعلم يدخلان بكرت الباركود أو برابط الدخول الخاص بهما من إدارة الجهة.</p></div></div>`;
 }
 function bindLogin() {
   let email = '';
@@ -303,7 +303,7 @@ async function membersTab(sec, T) {
   const M = data || [];
   const admin = has('tenant_admin');
   sec.innerHTML = `${ph('الأعضاء', toAr(M.filter((m) => m.role === 'student').length) + ' طالب', `<button class="btn gold" id="inv">${ico('users')} إضافة عضو</button>`)}
-  <div class="card">${M.length ? `<div class="tw"><table class="stack"><thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>${M.map((m) => `<tr><td><b>${esc(m.profiles?.full_name || '—')}</b></td><td class="en" dir="ltr">${esc(m.profiles?.email || '')}</td><td>${ROLE_AR[m.role]}</td><td><span class="pill ${m.status === 'active' ? 'ok' : 'off'}">${m.status === 'active' ? 'نشط' : 'موقوف'}</span></td><td>${m.role === 'student' && canTeach() ? `<button class="btn sm ghost" data-card="${m.user_id}" data-name="${esc(m.profiles?.full_name || '')}">▦ كرت الدخول</button> ` : ''}${admin && m.user_id !== S.session.user.id ? `<button class="btn sm ghost" data-st="${m.id}" data-s="${m.status}">${m.status === 'active' ? 'إيقاف' : 'تفعيل'}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : empty('لا يوجد أعضاء بعد.')}</div>`;
+  <div class="card">${M.length ? `<div class="tw"><table class="stack"><thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>${M.map((m) => `<tr><td><b>${esc(m.profiles?.full_name || '—')}</b></td><td class="en" dir="ltr">${esc(m.profiles?.email || '')}</td><td>${ROLE_AR[m.role]}</td><td><span class="pill ${m.status === 'active' ? 'ok' : 'off'}">${m.status === 'active' ? 'نشط' : 'موقوف'}</span></td><td>${(m.role === 'student' ? canTeach() : admin) ? `<button class="btn sm ghost" data-card="${m.user_id}" data-name="${esc(m.profiles?.full_name || '')}">▦ كرت الدخول</button> ` : ''}${admin && m.user_id !== S.session.user.id ? `<button class="btn sm ghost" data-st="${m.id}" data-s="${m.status}">${m.status === 'active' ? 'إيقاف' : 'تفعيل'}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : empty('لا يوجد أعضاء بعد.')}</div>`;
   $('#inv').onclick = () => inviteForm(T, M);
   sec.querySelectorAll('[data-card]').forEach((b) => (b.onclick = () => issueCard(T, b.dataset.card, b.dataset.name)));
   sec.querySelectorAll('[data-st]').forEach((b) => (b.onclick = async () => {
@@ -336,7 +336,7 @@ function inviteForm(T, M) {
   };
 }
 async function issueCard(T, studentId, name) {
-  // رمز جديد يلغي الكروت السابقة للطالب؛ الخام يظهر مرة واحدة ولا يُخزَّن
+  // رمز جديد يلغي الكروت السابقة لصاحب الكرت (طالب أو معلم)؛ الخام يظهر مرة واحدة ولا يُخزَّن
   const token = randomToken();
   const now = new Date().toISOString();
   const r1 = await sb.from('login_cards').update({ revoked_at: now }).eq('tenant_id', T).eq('student_id', studentId).is('revoked_at', null);
@@ -345,8 +345,8 @@ async function issueCard(T, studentId, name) {
   if (r2.error) return toast(errMsg(r2.error), 1);
   const link = `${location.origin}/k#${token}`;
   modal('كرت دخول ' + name, `<div class="qrcard" id="qrcard"><div class="qrhead">${esc(S.tenant.name)}</div><div id="qr" class="qrbox"></div><h3>${esc(name)}</h3><p class="sm">صوّر الرمز بكاميرا الجوال فتدخل مباشرة</p></div>
-  <div class="row center" style="gap:8px;margin-top:12px"><button class="btn sm gold" id="cp">نسخ الرابط</button><a class="btn sm" style="background:#25D366;color:#fff" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('رابط دخول ' + name + ' إلى ' + S.tenant.name + ' (خاص بالطالب، لا تنشره):\n' + link)}">إرسال لولي الأمر</a><button class="btn sm ghost" id="pr">طباعة</button></div>
-  <p class="sm mut">هذا الكرت خاص بالطالب. إصدار كرت جديد يُلغي القديم فوراً.</p>`);
+  <div class="row center" style="gap:8px;margin-top:12px"><button class="btn sm gold" id="cp">نسخ الرابط</button><a class="btn sm" style="background:#25D366;color:#fff" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('رابط دخول ' + name + ' إلى ' + S.tenant.name + ' (خاص بصاحبه، لا تنشره):\n' + link)}">إرسال واتساب</a><button class="btn sm ghost" id="pr">طباعة</button></div>
+  <p class="sm mut">هذا الكرت خاص بصاحبه، يدخل به مباشرة بلا بريد ولا رمز. احفظه ولا تشاركه. إصدار كرت جديد يُلغي القديم فوراً.</p>`);
   await drawQR($('#qr'), link);
   $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('تم النسخ'); } catch { toast('انسخ الرابط يدوياً', 1); } };
   $('#pr').onclick = () => window.print();

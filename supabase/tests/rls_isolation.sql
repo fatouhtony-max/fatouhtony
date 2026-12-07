@@ -283,4 +283,49 @@ select t_ok(not exists (
     and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) c where c like 'search_path=%')
 ), 'كل الدوال لها search_path ثابت');
 
+-- ---------------------------------------------------------------- كروت الكادر (0006)
+begin;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', true);
+set local role authenticated;
+insert into login_cards (tenant_id, student_id, token_hash)
+  values ('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000d', 'h-s2');
+select t_ok((select count(*) from login_cards where token_hash = 'h-s2') = 1, 'المعلم يصدر كرت طالب');
+select t_fails($$insert into login_cards (tenant_id, student_id, token_hash)
+  values ('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000a', 'h-x1')$$,
+  'المعلم لا يصدر كرتاً لمدير الجهة');
+select t_fails($$insert into login_cards (tenant_id, student_id, token_hash)
+  values ('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000b', 'h-x2')$$,
+  'المعلم لا يصدر كرتاً لنفسه');
+select t_fails($$insert into login_cards (tenant_id, student_id, token_hash)
+  values ('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000e', 'h-x3')$$,
+  'المعلم لا يصدر كرتاً لولي الأمر');
+commit;
+begin;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+set local role authenticated;
+insert into login_cards (tenant_id, student_id, token_hash)
+  values ('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000b', 'h-t');
+select t_ok((select count(*) from login_cards where token_hash = 'h-t') = 1, 'مدير الجهة يصدر كرت المعلم');
+select t_fails($$insert into login_cards (tenant_id, student_id, token_hash)
+  values ('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000000b2', 'h-x4')$$,
+  'مدير الجهة لا يصدر كرتاً لعضو جهة أخرى');
+select t_fails($$insert into login_cards (tenant_id, student_id, token_hash)
+  values ('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000001', 'h-x5')$$,
+  'لا كرت لحساب غير عضو / مدير عام');
+update login_cards set student_id = '00000000-0000-0000-0000-00000000000a', revoked_at = now() where token_hash = 'h-t';
+select t_ok((select student_id from login_cards where token_hash = 'h-t') = '00000000-0000-0000-0000-00000000000b'
+  and (select revoked_at from login_cards where token_hash = 'h-t') is not null,
+  'تعديل الكرت يلغيه فقط ولا ينقله لشخص آخر');
+commit;
+
+begin;
+insert into memberships (tenant_id, user_id, role)
+  values ('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000001', 'teacher');
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+set local role authenticated;
+select t_fails($$insert into login_cards (tenant_id, student_id, token_hash)
+  values ('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000001', 'h-x6')$$,
+  'مدير الجهة لا يصدر كرتاً لحساب المدير العام حتى لو كان عضواً');
+rollback;
+
 select 'ALL TESTS PASSED' as result;
