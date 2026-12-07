@@ -11,7 +11,7 @@
 import './look.js';
 import { sb, configured, callFn } from './sb.js';
 import { setDock } from './dock.js';
-import { boardHTML, mountBoard } from './board.js';
+import { boardHTML, mountBoard, setBoardLessons, setBoardExit } from './board.js';
 import { openPresentation } from './present.js';
 import { HERO_ART, WA_SVG } from './art.js';
 import { $, esc, ico, LOGO, toAr, toEn, fmtDate, toast, modal, closeModal, ph, empty, download, csv, randomToken, sha256, errMsg } from './ui.js';
@@ -230,6 +230,7 @@ const secOf = (id) => S.sections.find((s) => s.id === id) || { title: id, color:
 // ---------------------------------------------------------------- الموجّه
 async function route() {
   closeModal();
+  document.documentElement.classList.remove('boarding'); // تنظيف وضع السبورة الغامر عند أي تنقّل
   if (!configured) {
     header(); app.innerHTML = `<div class="auth"><div class="card"><h2>المنصة غير مهيّأة بعد</h2><p>ضع متغيرات البيئة <code>VITE_SUPABASE_URL</code> و <code>VITE_SUPABASE_ANON_KEY</code> في إعدادات Cloudflare Pages ثم أعد النشر.</p></div></div>`;
     return;
@@ -351,9 +352,17 @@ async function sectionPage(id) {
   ${l.length ? tilesOf(l, 'lesson') : empty('لا توجد دروس في هذا القسم بعد.')}
   ${q.length ? `<h2 style="font-size:22px;margin-top:26px">${ico('quiz')} اختبارات القسم</h2>${tilesOf(q, 'quiz')}` : ''}</div>`;
 }
-function boardPage() {
-  app.innerHTML = `<div class="page">${ph('السبورة التفاعلية', 'اكتب وارسم بالقلم أو بإصبعك، واختر نوع السبورة. يمكنك تنزيلها صورة.')}${boardHTML()}</div>`;
+async function boardPage() {
+  await sections();
+  app.innerHTML = boardHTML();
+  setBoardExit(() => go('/'));
   mountBoard();
+  loadBoardLessons();
+}
+// يحمّل الدروس المتاحة (مركزية + دروس الجهة إن وُجدت) إلى السبورة
+async function loadBoardLessons() {
+  const { data } = await sb.from('lessons').select('id, section, title, body').order('sort');
+  setBoardLessons(S.sections, data || []);
 }
 
 function chooser() {
@@ -465,7 +474,7 @@ async function dashboard(tab) {
     if (cur === 'lessons') return lessonsTab(sec, T);
     if (cur === 'quizzes') return quizzesTab(sec, T);
     if (cur === 'honor') return honorTab(sec, T);
-    if (cur === 'board') { sec.innerHTML = ph(isStaff() ? 'السبورة التفاعلية' : 'كراسة التدريب', isStaff() ? 'اشرح بالقلم والألوان. استخدم «ملء الشاشة» أثناء الحصة.' : 'تدرّب على كتابة الحروف والكلمات. اختر الخلفية المسطّرة للكتابة على السطر.') + boardHTML(); return mountBoard(); }
+    if (cur === 'board') { sec.innerHTML = boardHTML(); setBoardExit(() => go('/' + S.tenant.slug)); mountBoard(); loadBoardLessons(); return; }
     if (cur === 'audit') return auditTab(sec, T);
     if (cur === 'settings') return settingsTab(sec, T);
   } catch (e) {
