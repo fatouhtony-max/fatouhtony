@@ -49,11 +49,12 @@ function header() {
   const t = S.tenant;
   const brand = `<a class="bchip" href="${t ? '/' + esc(t.slug) : '/'}" data-link aria-label="الرئيسية">${LOGO}<span class="btx"><span class="bname">${esc(t ? t.name : 'منصة الامتياز')}</span><span class="bsub">بإشراف <b>أ. أبوالفتوح خفاجة</b></span></span></a>`;
   const user = S.session
-    ? `<div class="hmenu">${S.profile?.is_super_admin ? `<a class="btn sm ghost" href="/admin" data-link>${ico('gear')} المدير العام</a>` : ''}${S.mems.length > 1 || (S.tenant && !S.mems.length) ? `<a class="btn sm ghost" href="/" data-link>${ico('grid')} جهاتي</a>` : ''}<span class="who">${esc(S.profile?.full_name || S.session.user.email)}</span><button class="btn sm ghost" id="logout">${ico('out')} خروج</button></div>`
+    ? `<div class="hmenu">${S.profile?.is_super_admin ? `<a class="btn sm ghost" href="/admin" data-link>${ico('gear')} المدير العام</a>` : ''}${S.mems.length > 1 || (S.tenant && !S.mems.length) ? `<a class="btn sm ghost" href="/" data-link>${ico('grid')} جهاتي</a>` : ''}<span class="who">${esc(S.profile?.full_name || S.session.user.email)}</span>${(S.session.user.email || '').endsWith('@students.fatouhtony.workers.dev') ? '' : `<button class="btn sm ghost" id="setpw">🔑 كلمة المرور</button>`}<button class="btn sm ghost" id="logout">${ico('out')} خروج</button></div>`
     : `<div class="hmenu"><a class="btn sm gold" href="/login" data-link>${ico('users')} دخول المعلمين</a></div>`;
   $('#hdr').innerHTML = `<div class="hrow">${brand}${user}</div>`;
   const lo = $('#logout');
   if (lo) lo.onclick = async () => { await sb.auth.signOut(); S.cache = {}; go('/'); };
+  const sp = $('#setpw'); if (sp) sp.onclick = passwordForm;
 }
 function footer() {
   $('#ftr').innerHTML = `<div class="fwrap"><span>${LOGO}</span><p>منصة الامتياز لتعليم اللغة العربية والتأسيس — بإشراف أ. أبوالفتوح خفاجة</p></div>`;
@@ -97,10 +98,19 @@ async function enterWithToken(token) {
   toast('أهلاً بك! 👋');
   go('/' + r.slug);
 }
+// المعلم: دخول بكلمة مرور (بلا أي رسالة بريد ولا انتظار)، أو حساب جديد في خطوة واحدة،
+// والرمز على البريد خيار احتياطي فقط.
 function teacherForms() {
-  return `<form id="f-email"><label for="em">بريدك الإلكتروني</label><input id="em" type="email" required dir="ltr" autocomplete="email" placeholder="name@example.com"><div class="err" id="e1" role="alert"></div><button class="btn gold wide">أرسل رمز الدخول</button></form>
-  <form id="f-code" hidden><p>أرسلنا رمزاً إلى <b class="en" dir="ltr" id="em-shown"></b>. اكتبه هنا:</p><label for="code">رمز الدخول</label><input id="code" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="10" required><div class="err" id="e2" role="alert"></div><button class="btn gold wide">دخول</button><button type="button" class="btn ghost wide" id="back">تغيير البريد</button></form>
-  <p class="sm mut center">لا كلمات مرور. أول مرة؟ سجّل ببريدك وأنشئ فصلك في خطوة واحدة.</p>`;
+  return `<div class="vmodes" role="tablist" style="display:flex;justify-content:center"><button type="button" data-tm="in" class="on">دخول</button><button type="button" data-tm="new">حساب جديد</button><button type="button" data-tm="otp">رمز على البريد</button></div>
+  <form id="f-in"><label for="em">بريدك الإلكتروني</label><input id="em" type="email" required dir="ltr" autocomplete="username" placeholder="name@example.com">
+    <label for="pw">كلمة المرور</label><input id="pw" type="password" required dir="ltr" autocomplete="current-password" minlength="6"><div class="err" id="ei" role="alert"></div><button class="btn gold wide">دخول</button>
+    <p class="sm mut center">نسيت كلمة المرور أو لم تضعها بعد؟ اختر «رمز على البريد» مرة واحدة، ثم ضعها من زر «كلمة المرور» أعلى الصفحة.</p></form>
+  <form id="f-new" hidden><label for="nn">اسمك كما يراه الطلاب</label><input id="nn" required autocomplete="name" placeholder="مثال: أ. أحمد محمود">
+    <label for="ne">بريدك الإلكتروني</label><input id="ne" type="email" required dir="ltr" autocomplete="username" placeholder="name@example.com">
+    <label for="np">كلمة مرور جديدة (٨ أحرف على الأقل)</label><input id="np" type="password" required dir="ltr" autocomplete="new-password" minlength="8">
+    <div class="err" id="en" role="alert"></div><button class="btn gold wide">إنشاء الحساب والدخول</button><p class="sm mut center">تدخل فوراً بدون انتظار رسالة، ثم تنشئ فصلك.</p></form>
+  <div id="f-otp" hidden><form id="f-email"><label for="em2">بريدك الإلكتروني</label><input id="em2" type="email" required dir="ltr" autocomplete="email" placeholder="name@example.com"><div class="err" id="e1" role="alert"></div><button class="btn gold wide">أرسل رمز الدخول</button></form>
+  <form id="f-code" hidden><p>أرسلنا رمزاً إلى <b class="en" dir="ltr" id="em-shown"></b>. اكتبه هنا، أو اضغط الرابط في الرسالة:</p><label for="code">رمز الدخول</label><input id="code" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="10" required><div class="err" id="e2" role="alert"></div><button class="btn gold wide">دخول</button><button type="button" class="btn ghost wide" id="back">تغيير البريد</button></form></div>`;
 }
 function loginView(title, sub) {
   return `<div class="auth"><div class="card"><div style="text-align:center"><span class="lg">${LOGO}</span><h2 class="ttl">${esc(title)}</h2><p class="mut">${esc(sub)}</p></div>
@@ -109,10 +119,35 @@ function loginView(title, sub) {
   <p class="sm mut center">لا كلمات مرور: يصلك رمز على بريدك. الطلاب يذاكرون من <a href="/" data-link>الصفحة الرئيسية</a> بدون دخول.</p></div></div>`;
 }
 function bindLogin() {
+  const modes = { in: '#f-in', new: '#f-new', otp: '#f-otp' };
+  document.querySelectorAll('[data-tm]').forEach((b) => (b.onclick = () => {
+    document.querySelectorAll('[data-tm]').forEach((x) => x.classList.toggle('on', x === b));
+    Object.entries(modes).forEach(([k, sel]) => { $(sel).hidden = k !== b.dataset.tm; });
+  }));
+  const done = async () => { await loadSession(); route(); };
+  $('#f-in').onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = e.submitter; btn.disabled = true; $('#ei').textContent = '';
+    const { error } = await sb.auth.signInWithPassword({ email: $('#em').value.trim().toLowerCase(), password: $('#pw').value });
+    btn.disabled = false;
+    if (error) { $('#ei').textContent = /invalid login/i.test(error.message) ? 'البريد أو كلمة المرور غير صحيحة.' : errMsg(error); return; }
+    done();
+  };
+  $('#f-new').onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = e.submitter; btn.disabled = true; $('#en').textContent = '';
+    const email = $('#ne').value.trim().toLowerCase(), password = $('#np').value;
+    try {
+      await callFn('teacher-register', { email, password, full_name: $('#nn').value.trim() });
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      done();
+    } catch (err) { btn.disabled = false; $('#en').textContent = err.userMessage || errMsg(err); }
+  };
   let email = '';
   $('#f-email').onsubmit = async (e) => {
     e.preventDefault();
-    email = $('#em').value.trim().toLowerCase();
+    email = $('#em2').value.trim().toLowerCase();
     const btn = e.submitter; btn.disabled = true;
     const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
     btn.disabled = false;
@@ -125,9 +160,26 @@ function bindLogin() {
     const { error } = await sb.auth.verifyOtp({ email, token: toEn($('#code').value).replace(/\D/g, ''), type: 'email' });
     btn.disabled = false;
     if (error) { $('#e2').textContent = errMsg(error); return; }
-    await loadSession(); route();
+    done();
   };
   $('#back').onclick = () => { $('#f-code').hidden = true; $('#f-email').hidden = false; };
+}
+
+// وضع كلمة مرور أو تغييرها (بلا رسالة بريد)
+function passwordForm() {
+  modal('كلمة المرور', `<form id="pwf"><p class="sm mut">ضع كلمة مرور لتدخل بها بعد ذلك فوراً بدون انتظار رسالة على البريد.</p>
+  <label for="p1">كلمة المرور الجديدة (٨ أحرف على الأقل)</label><input id="p1" type="password" dir="ltr" required minlength="8" autocomplete="new-password">
+  <label for="p2">أعد كتابتها</label><input id="p2" type="password" dir="ltr" required minlength="8" autocomplete="new-password">
+  <div class="err" id="pwe" role="alert"></div><button class="btn gold wide">حفظ</button></form>`);
+  $('#pwf').onsubmit = async (e) => {
+    e.preventDefault();
+    if ($('#p1').value !== $('#p2').value) { $('#pwe').textContent = 'الكلمتان غير متطابقتين.'; return; }
+    const btn = e.submitter; btn.disabled = true;
+    const { error } = await sb.auth.updateUser({ password: $('#p1').value });
+    btn.disabled = false;
+    if (error) { $('#pwe').textContent = errMsg(error); return; }
+    closeModal(); toast('تم حفظ كلمة المرور ✓');
+  };
 }
 
 async function redeemCard() {
