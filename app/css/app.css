@@ -116,3 +116,7 @@ html[data-skin]:not([data-skin=royal]){--gg:linear-gradient(180deg,color-mix(in 
 @media (prefers-reduced-motion:reduce){.abg,.abg *{animation-play-state:paused!important}}
 .lookp{max-height:calc(100dvh - 20px);overflow-y:auto}
 .sic{box-shadow:0 0 0 4px var(--bg),0 0 0 6px color-mix(in srgb,var(--gold) 75%,transparent),0 14px 24px -12px var(--c),inset 0 -6px 10px rgba(0,0,0,.2)}
+
+/* السبورة: طبقة الرسم العليا تستقبل القلم */
+.board #bcv{pointer-events:none}
+.board #bov{cursor:crosshair;touch-action:none}

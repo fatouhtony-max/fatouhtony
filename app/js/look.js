@@ -136,6 +136,7 @@ document.addEventListener('change', (e) => {
   };
   document.addEventListener('pointermove', (e) => {
     if (!document.documentElement.classList.contains('aura') || e.pointerType === 'touch') return;
+    if (e.target.closest && e.target.closest('.board,.pslide')) return; // لا شرارات فوق السبورة والعرض
     mx = e.clientX; my = e.clientY;
     au.style.setProperty('--mx', mx + 'px'); au.style.setProperty('--my', my + 'px');
     if (Math.hypot(mx - lx, my - ly) > 14 && P.length < 46) {

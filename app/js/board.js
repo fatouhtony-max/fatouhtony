@@ -1,5 +1,7 @@
 // السبورة التفاعلية كما في المنصة الأصلية: قلم، خط مستقيم، نص، ممحاة، ألوان، سُمك،
 // تراجع وإعادة ومسح، ملء الشاشة، ٧ أنواع خلفيات، وتنزيل السبورة صورة.
+// الأداء: الخطوط المكتملة مرسومة على طبقة ثابتة، والخط الجاري يُرسم جزءاً جزءاً فقط
+// (بدل إعادة رسم كل السبورة مع كل حركة)، مع النقاط المجمّعة من القلم وتجميع الرسم في إطار واحد.
 import { $, toast } from './ui.js';
 
 const BGS = { chalk: ['سبورة خضراء', '#1f4d3a'], navy: ['سبورة كحلية', '#0B1F5C'], white: ['سبورة بيضاء', '#ffffff'], arabic: ['سبورة الخط العربي', '#fffdf5'], english: ['سبورة إنجليزي', '#fffdf5'], grid: ['شبكة مربعات', '#ffffff'], lined: ['كراسة مسطّرة', '#fffdf5'] };
@@ -21,7 +23,7 @@ function toolsHTML() {
 }
 export function boardHTML() {
   return `<div id="bwrap" class="boardwrap"><div class="tools" role="toolbar" aria-label="أدوات السبورة">${toolsHTML()}</div>
-  <div class="board bg-${B.bg}" id="bboard"><canvas id="bgcv" aria-hidden="true"></canvas><canvas id="bcv" aria-label="مساحة الرسم"></canvas><span class="bmark">منصة الامتياز — أ. أبوالفتوح خفاجة</span></div></div>`;
+  <div class="board bg-${B.bg}" id="bboard"><canvas id="bgcv" aria-hidden="true"></canvas><canvas id="bcv" aria-hidden="true"></canvas><canvas id="bov" aria-label="مساحة الرسم"></canvas><span class="bmark">منصة الامتياز — أ. أبوالفتوح خفاجة</span></div></div>`;
 }
 function upd() {
   const w = $('#bwrap'); if (!w) return;
@@ -82,29 +84,72 @@ function textAt(p) {
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } if (e.key === 'Escape') { done = true; inp.remove(); } });
   inp.addEventListener('blur', commit);
 }
+const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+function styleFor(ctx, st, W) {
+  ctx.globalCompositeOperation = st.t === 'eraser' ? 'destination-out' : 'source-over';
+  ctx.strokeStyle = ctx.fillStyle = st.c;
+  ctx.lineWidth = st.w * W / 1000 * (st.t === 'eraser' ? 4 : 1);
+  ctx.lineCap = ctx.lineJoin = 'round';
+}
 export function mountBoard() {
-  const cv = $('#bcv'); if (!cv) return;
+  const cv = $('#bcv'), ov = $('#bov'); if (!cv || !ov) return;
   if (RO) RO.disconnect();
-  const fit = () => { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = Math.max(1, r.width * d); cv.height = Math.max(1, r.height * d); paintBg(); redraw(); };
+  const ink = cv.getContext('2d', { desynchronized: true }) || cv.getContext('2d');
+  const top = ov.getContext('2d', { desynchronized: true }) || ov.getContext('2d');
+  const fit = () => {
+    const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+    for (const c of [cv, ov]) { c.width = Math.max(1, Math.round(r.width * d)); c.height = Math.max(1, Math.round(r.height * d)); }
+    paintBg(); redraw();
+  };
   RO = new ResizeObserver(fit); RO.observe(cv); fit();
-  let cur = null;
-  const pos = (e) => { const r = cv.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
-  cv.addEventListener('pointerdown', (e) => {
-    const p = pos(e);
+  let cur = null, drawn = 0, raf = 0;
+  const pos = (e, r) => [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))];
+  // يرسم فقط الأجزاء الجديدة من الخط الجاري
+  const flush = () => {
+    raf = 0; if (!cur) return;
+    const W = cv.width, H = cv.height, p = cur.p;
+    if (cur.t === 'line') {
+      top.clearRect(0, 0, W, H); top.save(); styleFor(top, cur, W);
+      top.beginPath(); top.moveTo(p[0][0] * W, p[0][1] * H); top.lineTo(p[1][0] * W, p[1][1] * H); top.stroke(); top.restore();
+      return;
+    }
+    ink.save(); styleFor(ink, cur, W); ink.beginPath();
+    if (drawn === 0) { ink.moveTo(p[0][0] * W, p[0][1] * H); ink.lineTo(p[0][0] * W + 0.1, p[0][1] * H); drawn = 1; }
+    for (let k = Math.max(drawn, 1); k < p.length; k++) {
+      const a = k === 1 ? p[0] : mid(p[k - 2], p[k - 1]), b = mid(p[k - 1], p[k]);
+      ink.moveTo(a[0] * W, a[1] * H); ink.quadraticCurveTo(p[k - 1][0] * W, p[k - 1][1] * H, b[0] * W, b[1] * H);
+    }
+    ink.stroke(); ink.restore(); drawn = p.length;
+  };
+  const schedule = () => { if (!raf) raf = requestAnimationFrame(flush); };
+  ov.addEventListener('pointerdown', (e) => {
+    const r = ov.getBoundingClientRect(), p = pos(e, r);
     if (B.tool === 'text') { e.preventDefault(); textAt(p); return; }
-    cv.setPointerCapture(e.pointerId);
+    ov.setPointerCapture(e.pointerId);
     cur = { id: uid(), t: B.tool, c: B.color, w: B.size, p: B.tool === 'line' ? [p, p] : [p] };
-    B.strokes.push(cur); B.redo = []; redraw();
+    drawn = 0; B.strokes.push(cur); B.redo = []; schedule();
   });
-  cv.addEventListener('pointermove', (e) => {
+  ov.addEventListener('pointermove', (e) => {
     if (!cur) return;
-    const p = pos(e);
-    if (cur.t === 'line') cur.p[1] = p;
-    else { const l = cur.p[cur.p.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 0.002) return; cur.p.push(p); }
-    redraw();
+    const r = ov.getBoundingClientRect();
+    if (cur.t === 'line') { cur.p[1] = pos(e, r); schedule(); return; }
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ev of (evs.length ? evs : [e])) {
+      const p = pos(ev, r), l = cur.p[cur.p.length - 1];
+      if (Math.hypot(p[0] - l[0], p[1] - l[1]) >= 0.0015) cur.p.push(p);
+    }
+    schedule();
   });
-  const end = () => { cur = null; };
-  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  const end = () => {
+    if (!cur) return;
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    flush();
+    const W = cv.width, H = cv.height, p = cur.p;
+    if (cur.t === 'line') { top.clearRect(0, 0, W, H); drawStrokes(ink, W, H, [cur]); }
+    else if (p.length > 1) { ink.save(); styleFor(ink, cur, W); ink.beginPath(); const a = mid(p[p.length - 2], p[p.length - 1]); ink.moveTo(a[0] * W, a[1] * H); ink.lineTo(p[p.length - 1][0] * W, p[p.length - 1][1] * H); ink.stroke(); ink.restore(); }
+    cur = null;
+  };
+  ov.addEventListener('pointerup', end); ov.addEventListener('pointercancel', end);
 }
 async function boardPng() {
   const cv = $('#bcv'), out = document.createElement('canvas');
