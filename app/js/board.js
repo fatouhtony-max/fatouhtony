@@ -36,48 +36,76 @@ const TOOLS = [
 let onExit = () => { if (history.length > 1) history.back(); else location.assign('/'); };
 export function setBoardExit(fn) { onExit = fn; }
 let LIVE = null;
-export function setBoardLive(info) { LIVE = info; const w = $('#bwrap'); if (w) w.querySelector('#e-top .ebar').innerHTML = barTop(); }
+export function setBoardLive(info) { LIVE = info; if ($('#toolsfree')) renderTools(); }
+let SESSION = null;
+export function setBoardSession(fn) { SESSION = fn; if ($('#toolsfree')) renderTools(); }
 
-// زر دائري: أيقونة واضحة داخل الدائرة واسم تحتها، ومجموعات متشابهة معاً، ومتغيّر مع الثيمات
-function circ(bd, id, glyph, label, on, cls = '') {
-  return `<button class="cbtn ${on ? 'on' : ''} ${cls}" data-bd="${bd}"${id != null ? ` data-id="${id}"` : ''} title="${esc(label)}" aria-label="${esc(label)}" aria-pressed="${!!on}"><span class="cg">${glyph}</span><span class="cn">${esc(label)}</span></button>`;
-}
-const grp = (label, inner) => `<div class="cgrp"><span class="gl">${label}</span><div class="gi">${inner}</div></div>`;
+// ---------------------------------------------------------------- أدوات حرّة قابلة للسحب (دوائر عمودية، يغيّر المعلم أماكنها)
 const TOOL_ICON = { pen: '✏️', hl: '🖍️', eraser: '🧽', line: '╱', arrow: '↗', rect: '▭', circle: '◯', text: 'أ', select: '✥', hand: '✋' };
-const toolBtn = (k, l) => circ('tool', k, TOOL_ICON[k] || '•', l, B.tool === k);
+const TOOL_LBL = { pen: 'قلم', hl: 'تمييز', eraser: 'ممحاة', line: 'خط', arrow: 'سهم', rect: 'مستطيل', circle: 'دائرة', text: 'نص', select: 'تحريك', hand: 'يد' };
+const POSKEY = 'imt_toolpos_v1';
+const loadPos = () => { try { return JSON.parse(localStorage.getItem(POSKEY) || '{}'); } catch { return {}; } };
+const savePos = (p) => { try { localStorage.setItem(POSKEY, JSON.stringify(p)); } catch { /* لا شيء */ } };
+export function resetToolPos() { try { localStorage.removeItem(POSKEY); } catch { /* لا شيء */ } renderTools(); }
 
-const barTop = () => `${grp('السبورة', `${circ('exit', null, '✕', 'خروج', false, 'danger')}${circ('lesson', null, '📚', 'الدرس' + (LESSONS.items.length ? ' (' + toArNum(LESSONS.items.length) + ')' : ''), false, 'gold')}${LIVE ? circ('live', null, '🔴', 'بث مباشر', false, 'gold') : ''}`)}
-  ${grp('نوع السبورة', Object.entries(BGS).map(([k, v]) => `<button class="bty ${B.bg === k ? 'on' : ''}" data-bd="bg" data-id="${k}" title="${v[0]}" aria-pressed="${B.bg === k}"><i class="bsw bsw-${k}"></i><span class="cn">${v[0].replace('سبورة ', '').replace('كراسة ', '')}</span></button>`).join(''))}`;
-const barBottom = () => `${grp('أقلام', `${toolBtn('pen', 'قلم')}${toolBtn('hl', 'تمييز')}${toolBtn('eraser', 'ممحاة')}`)}
-  ${grp('أشكال', `${toolBtn('line', 'خط')}${toolBtn('arrow', 'سهم')}${toolBtn('rect', 'مستطيل')}${toolBtn('circle', 'دائرة')}`)}
-  ${grp('كتابة وتنقّل', `${toolBtn('text', 'نص')}${toolBtn('select', 'تحريك')}${toolBtn('hand', 'يد')}`)}`;
-const barColors = () => { const cols = darkBg() ? BCOL.dark : BCOL.light;
-  return `${grp('الألوان', cols.map((c) => `<button class="sw ${B.color === c ? 'on' : ''}" style="background:${c}" data-bd="color" data-id="${c}" aria-label="لون"></button>`).join(''))}
-  ${grp('السُمك', `<input id="bsz" type="range" min="1" max="14" value="${B.size}" class="vsz" aria-label="السُمك">`)}`; };
-const barActions = () => `${grp('إدراج', `${circ('note', null, '🗒️', 'ملاحظة')}${circ('img', null, '🖼️', 'صورة')}`)}
-  ${grp('كشف', `${circ('spot', null, '🔦', 'إضاءة', B.reveal === 'spot')}${circ('curtain', null, '🎭', 'ستارة', B.reveal === 'curtain')}`)}
-  ${grp('العرض', `${circ('zoom', '1', '＋', 'تكبير')}${circ('zoom', '0', '<span class="zlbl">' + Math.round(view.k * 100) + '٪</span>', 'الحجم')}${circ('zoom', '-1', '−', 'تصغير')}`)}
-  ${grp('تحكّم', `${circ('undo', null, '↶', 'تراجع')}${circ('redo', null, '↷', 'إعادة')}${circ('clear', null, '🗑️', 'مسح')}`)}
-  ${grp('شاشة', `${circ('full', null, '⛶', 'ملء')}${circ('dl', null, '⬇️', 'تنزيل')}`)}`;
+function toolSet() {
+  const left = [];
+  const tl = (k) => ({ key: 't_' + k, bd: 'tool', id: k, g: TOOL_ICON[k], l: TOOL_LBL[k], on: B.tool === k });
+  left.push({ key: 'exit', bd: 'exit', g: '✕', l: 'خروج', cls: 'danger' });
+  left.push({ key: 'lesson', bd: 'lesson', g: '📚', l: 'الدرس' + (LESSONS.items.length ? ' (' + toArNum(LESSONS.items.length) + ')' : ''), cls: 'gold' });
+  if (LIVE) left.push({ key: 'live', bd: 'live', g: '🔴', l: 'بث مباشر', cls: 'gold' });
+  if (SESSION) left.push({ key: 'students', bd: 'students', g: '🎓', l: 'الطلاب', cls: 'gold' });
+  ['pen', 'hl', 'eraser', 'line', 'arrow', 'rect', 'circle', 'text', 'select', 'hand'].forEach((k) => left.push(tl(k)));
+  left.push({ key: 'note', bd: 'note', g: '🗒️', l: 'ملاحظة' });
+  left.push({ key: 'img', bd: 'img', g: '🖼️', l: 'صورة' });
+  left.push({ key: 'spot', bd: 'spot', g: '🔦', l: 'إضاءة', on: B.reveal === 'spot' });
+  left.push({ key: 'curtain', bd: 'curtain', g: '🎭', l: 'ستارة', on: B.reveal === 'curtain' });
+  left.push({ key: 'zin', bd: 'zoom', id: '1', g: '＋', l: 'تكبير' });
+  left.push({ key: 'zlbl', bd: 'zoom', id: '0', g: '<span class="zlbl">' + Math.round(view.k * 100) + '٪</span>', l: 'الحجم' });
+  left.push({ key: 'zout', bd: 'zoom', id: '-1', g: '−', l: 'تصغير' });
+  left.push({ key: 'undo', bd: 'undo', g: '↶', l: 'تراجع' });
+  left.push({ key: 'redo', bd: 'redo', g: '↷', l: 'إعادة' });
+  left.push({ key: 'clear', bd: 'clear', g: '🗑️', l: 'مسح' });
+  left.push({ key: 'full', bd: 'full', g: '⛶', l: 'ملء' });
+  left.push({ key: 'dl', bd: 'dl', g: '⬇️', l: 'تنزيل' });
+  const right = [];
+  (darkBg() ? BCOL.dark : BCOL.light).forEach((c, i) => right.push({ key: 'c' + i, kind: 'color', c, on: B.color === c }));
+  right.push({ key: 'size', kind: 'size' });
+  Object.entries(BGS).forEach(([k, v]) => right.push({ key: 'bg_' + k, kind: 'bg', id: k, v, on: B.bg === k }));
+  return { left, right };
+}
+function itemInner(it) {
+  if (it.kind === 'color') return `<button class="sw ${it.on ? 'on' : ''}" data-bd="color" data-id="${it.c}" style="background:${it.c}" aria-label="لون"></button>`;
+  if (it.kind === 'bg') return `<button class="bty ${it.on ? 'on' : ''}" data-bd="bg" data-id="${it.id}" title="${it.v[0]}"><i class="bsw bsw-${it.id}"></i><span class="cn">${it.v[0].replace('سبورة ', '').replace('كراسة ', '')}</span></button>`;
+  if (it.kind === 'size') return `<div class="sizef"><span class="fgrip" title="اسحب">⠿ سُمك</span><input id="bsz" type="range" min="1" max="14" value="${B.size}" class="vsz" aria-label="السُمك"></div>`;
+  return `<button class="cbtn ${it.on ? 'on' : ''} ${it.cls || ''}" data-bd="${it.bd}"${it.id != null ? ` data-id="${it.id}"` : ''} title="${esc(it.l)}" aria-label="${esc(it.l)}" aria-pressed="${!!it.on}"><span class="cg">${it.g}</span><span class="cn">${esc(it.l)}</span></button>`;
+}
+function renderTools() {
+  const host = $('#toolsfree'); if (!host) return;
+  const { left, right } = toolSet(), saved = loadPos();
+  const place = (arr, baseX, dir) => arr.map((it, i) => {
+    const col = Math.floor(i / 9), row = i % 9;
+    const p = saved[it.key];
+    const x = p ? p.x : baseX + dir * col * 7.6;
+    const y = p ? p.y : 4 + row * 9.6;
+    return `<div class="ftool${it.kind === 'size' ? ' fsize' : ''}" data-tk="${it.key}" style="left:${x}%;top:${y}%">${itemInner(it)}</div>`;
+  }).join('');
+  host.innerHTML = place(left, 3, 1) + place(right, 95, -1);
+}
 export function boardHTML() {
   return `<div id="bwrap" class="boardwrap imm freetools">
   <div class="board bg-${B.bg}" id="bboard"><div class="bstage" id="bstage"><canvas id="bgcv" aria-hidden="true"></canvas><canvas id="bcv" aria-hidden="true"></canvas><canvas id="bov" aria-label="مساحة الرسم"></canvas><div class="bnotes" id="bnotes" aria-hidden="true"></div></div><div class="breveal" id="breveal" aria-hidden="true"></div><span class="bmark">منصة الامتياز — أ. أبوالفتوح خفاجة</span></div>
-  <div class="edge e-top" id="e-top"><div class="ebar">${barTop()}</div></div>
-  <div class="edge e-bottom" id="e-bottom"><div class="ebar">${barBottom()}</div></div>
-  <div class="edge e-right" id="e-right"><div class="ebar col">${barColors()}</div></div>
-  <div class="edge e-left" id="e-left"><div class="ebar col">${barActions()}</div></div>
-  <div class="ehint" id="ehint">حرّك المؤشر نحو حواف الشاشة لإظهار الأدوات</div></div>`;
+  <div class="tools-free" id="toolsfree"></div>
+  <button class="freset" data-bd="resetpos" title="إعادة ترتيب الأدوات لوضعها الأصلي">⟲ ترتيب</button>
+  <div class="ehint" id="ehint">اسحب أي أداة لتضعها في المكان الذي يناسبك</div></div>`;
 }
 function applyView() {
   const st = $('#bstage'); if (st) st.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.k})`;
   document.querySelectorAll('.zlbl').forEach((z) => (z.textContent = Math.round(view.k * 100) + '٪'));
 }
 function upd() {
-  const w = $('#bwrap'); if (!w) return;
-  w.querySelector('#e-top .ebar').innerHTML = barTop();
-  w.querySelector('#e-bottom .ebar').innerHTML = barBottom();
-  w.querySelector('#e-right .ebar').innerHTML = barColors();
-  w.querySelector('#e-left .ebar').innerHTML = barActions();
+  if (!$('#bwrap')) return;
+  renderTools();
   $('#bboard').className = 'board bg-' + B.bg + (B.tool === 'hand' ? ' pan' : '');
   paintBg(); applyView();
 }
@@ -203,8 +231,8 @@ export function mountBoard() {
     paintBg(); redraw();
   };
   RO = new ResizeObserver(fit); RO.observe($('#bboard')); fit();
-  renderNotes(); renderReveal(); applyView();
-  setupEdges();
+  renderTools(); renderNotes(); renderReveal(); applyView();
+  setupTools();
 
   let cur = null, drawn = 0, raf = 0, panning = null, movingImg = null;
   const pos = (e) => { const r = ov.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
@@ -260,31 +288,37 @@ export function mountBoard() {
 }
 
 // ---------------------------------------------------------------- الأدوات المحيطة التي تظهر/تختفي مع المؤشر
-function setupEdges() {
-  const wrap = $('#bwrap'); if (!wrap) return;
+// سحب الأدوات لإعادة ترتيبها، مع تمييز السحب عن النقر
+function setupTools() {
+  const host = $('#toolsfree'), wrap = $('#bwrap'); if (!host || !wrap) return;
   document.documentElement.classList.add('boarding');
-  const edges = { top: $('#e-top'), bottom: $('#e-bottom'), left: $('#e-left'), right: $('#e-right') };
-  const shown = { top: false, bottom: false, left: false, right: false };
-  const set = (k, v) => { if (shown[k] === v) return; shown[k] = v; edges[k].classList.toggle('show', v); };
-  // على الأجهزة اللمسية: الأدوات ثابتة ظاهرة (لا يوجد مؤشر يقترب)
-  if (matchMedia('(pointer:coarse)').matches || matchMedia('(hover:none)').matches) {
-    wrap.classList.add('pin'); return;
-  }
-  const SHOW = 80, HIDE = 150;
-  let hideT = 0;
-  const update = (x, y) => {
+  let d = null;
+  host.addEventListener('pointerdown', (e) => {
+    const ft = e.target.closest('.ftool'); if (!ft || e.target.closest('input')) return;
+    ft._moved = false;
     const r = wrap.getBoundingClientRect();
-    const d = { top: y - r.top, bottom: r.bottom - y, left: x - r.left, right: r.right - x };
-    for (const k of Object.keys(edges)) { if (d[k] < SHOW) set(k, true); else if (d[k] > HIDE) set(k, false); }
+    d = { ft, key: ft.dataset.tk, sx: e.clientX, sy: e.clientY, rl: r.left, rt: r.top, rw: r.width, rh: r.height };
+    ft.setPointerCapture?.(e.pointerId);
+  });
+  host.addEventListener('pointermove', (e) => {
+    if (!d) return;
+    if (!d.ft._moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 6) return;
+    d.ft._moved = true; d.ft.classList.add('dragging');
+    const x = Math.max(0, Math.min(95, ((e.clientX - d.rl) / d.rw) * 100));
+    const y = Math.max(0, Math.min(93, ((e.clientY - d.rt) / d.rh) * 100));
+    d.ft.style.left = x + '%'; d.ft.style.top = y + '%';
+  });
+  const end = () => {
+    if (!d) return;
+    if (d.ft._moved) { const p = loadPos(); p[d.key] = { x: parseFloat(d.ft.style.left), y: parseFloat(d.ft.style.top) }; savePos(p); d.ft.classList.remove('dragging'); }
+    d = null;
   };
-  wrap.addEventListener('pointermove', (e) => { clearTimeout(hideT); update(e.clientX, e.clientY); }, { passive: true });
-  wrap.addEventListener('pointerleave', () => { hideT = setTimeout(() => Object.keys(edges).forEach((k) => set(k, false)), 300); });
-  // إبقاء الشريط ظاهراً أثناء استخدامه
-  for (const k of Object.keys(edges)) { edges[k].addEventListener('pointerenter', () => { clearTimeout(hideT); set(k, true); }); }
-  // لمحة ترحيبية: تظهر كل الأشرطة لحظة عند الفتح ثم تختفي
-  Object.keys(edges).forEach((k) => set(k, true));
+  host.addEventListener('pointerup', end); host.addEventListener('pointercancel', end);
+  // إلغاء النقر إذا كان سحباً
+  host.addEventListener('click', (e) => { const ft = e.target.closest('.ftool'); if (ft && ft._moved) { e.stopImmediatePropagation(); e.preventDefault(); ft._moved = false; } }, true);
+  // لمحة ترحيبية قصيرة
   wrap.classList.add('peek');
-  setTimeout(() => { wrap.classList.remove('peek'); Object.keys(edges).forEach((k) => set(k, false)); }, 1800);
+  setTimeout(() => wrap.classList.remove('peek'), 2600);
 }
 function exitBoard() {
   document.documentElement.classList.remove('boarding');
@@ -335,7 +369,9 @@ document.addEventListener('click', async (e) => {
   else if (k === 'redo') { if (B.redo.length) { B.strokes.push(B.redo.pop()); redraw(); } }
   else if (k === 'clear') { if (B.strokes.length) { B.strokes.push({ t: 'clear' }); B.redo = []; redraw(); toast('تم مسح السبورة — اضغط «تراجع» لاستعادتها'); } }
   else if (k === 'exit') exitBoard();
+  else if (k === 'resetpos') resetToolPos();
   else if (k === 'live') { if (LIVE) openLive(LIVE); else toast('البث متاح داخل الفصل فقط', 1); }
+  else if (k === 'students') { if (SESSION) SESSION(); else toast('لوحة الطلاب متاحة داخل الفصل', 1); }
   else if (k === 'note') addNote();
   else if (k === 'lesson') openLessonPicker();
   else if (k === 'img') pickImage();

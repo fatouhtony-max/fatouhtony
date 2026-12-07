@@ -11,8 +11,9 @@
 import './look.js';
 import { sb, configured, callFn } from './sb.js';
 import { setDock } from './dock.js';
-import { boardHTML, mountBoard, setBoardLessons, setBoardExit, setBoardLive } from './board.js';
+import { boardHTML, mountBoard, setBoardLessons, setBoardExit, setBoardLive, setBoardSession } from './board.js';
 import { openLive } from './live.js';
+import { openSession } from './session.js';
 import { openPresentation } from './present.js';
 import { HERO_ART, WA_SVG } from './art.js';
 import { $, esc, ico, LOGO, toAr, toEn, fmtDate, toast, modal, closeModal, ph, empty, download, csv, randomToken, sha256, errMsg } from './ui.js';
@@ -365,6 +366,20 @@ function liveInfo() {
   if (!S.tenant) return null;
   return { tenantId: S.tenant.id, tenantName: S.tenant.name, displayName: S.profile?.full_name || '', host: isStaff() };
 }
+// لوحة الطلاب والمكافآت: تحمّل طلاب الفصل، وتحفظ النقاط في لوحة الشرف
+async function openClassSession() {
+  if (!S.tenant) return;
+  const { data } = await sb.from('memberships').select('user_id, profiles(full_name)').eq('tenant_id', S.tenant.id).eq('role', 'student').eq('status', 'active');
+  const students = (data || []).map((m) => ({ id: m.user_id, name: m.profiles?.full_name || 'طالب' }));
+  openSession({
+    tenantKey: S.tenant.id, students, canSave: isStaff(),
+    onSave: async (entries) => {
+      const rows = entries.map((e) => ({ tenant_id: S.tenant.id, student_id: e.id, amount: e.points, reason: 'مكافآت الحصة', created_by: S.session.user.id }));
+      const { error } = await sb.from('points_ledger').insert(rows);
+      if (error) throw error;
+    },
+  });
+}
 function liveTab(sec) {
   const host = isStaff();
   sec.innerHTML = ph('الحصة المباشرة', host ? 'ابدأ حصة بالفيديو والصوت ومشاركة الشاشة. شارك الرابط أو اطلب من طلابك فتح نفس التبويب.' : 'ادخل حصة معلمك المباشرة بالفيديو والصوت.')
@@ -488,7 +503,7 @@ async function dashboard(tab) {
     if (cur === 'lessons') return lessonsTab(sec, T);
     if (cur === 'quizzes') return quizzesTab(sec, T);
     if (cur === 'honor') return honorTab(sec, T);
-    if (cur === 'board') { sec.innerHTML = boardHTML(); setBoardExit(() => go('/' + S.tenant.slug)); setBoardLive(liveInfo()); mountBoard(); loadBoardLessons(); return; }
+    if (cur === 'board') { sec.innerHTML = boardHTML(); setBoardExit(() => go('/' + S.tenant.slug)); setBoardLive(liveInfo()); setBoardSession(openClassSession); mountBoard(); loadBoardLessons(); return; }
     if (cur === 'live') return liveTab(sec);
     if (cur === 'audit') return auditTab(sec, T);
     if (cur === 'settings') return settingsTab(sec, T);
