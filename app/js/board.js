@@ -83,14 +83,16 @@ function itemInner(it) {
 function renderTools() {
   const host = $('#toolsfree'); if (!host) return;
   const { left, right } = toolSet(), saved = loadPos();
-  const place = (arr, baseX, dir) => arr.map((it, i) => {
-    const col = Math.floor(i / 9), row = i % 9;
-    const p = saved[it.key];
-    const x = p ? p.x : baseX + dir * col * 7.6;
-    const y = p ? p.y : 4 + row * 9.6;
+  // الترتيب الافتراضي على شكل L على اليمين: ذراع رأسي على الحافة اليمنى، وقاعدة أفقية بالأسفل
+  const items = left.concat(right);
+  const V = 9, PER = 13;
+  host.innerHTML = items.map((it, idx) => {
+    let x, y; const p = saved[it.key];
+    if (p) { x = p.x; y = p.y; }
+    else if (idx < V) { x = 94; y = 4 + idx * 9.4; }
+    else { const j = idx - V, row = Math.floor(j / PER), col = j % PER; x = 88 - col * 6.4; y = 90 - row * 9; }
     return `<div class="ftool${it.kind === 'size' ? ' fsize' : ''}" data-tk="${it.key}" style="left:${x}%;top:${y}%">${itemInner(it)}</div>`;
   }).join('');
-  host.innerHTML = place(left, 3, 1) + place(right, 95, -1);
 }
 export function boardHTML() {
   return `<div id="bwrap" class="boardwrap imm freetools">
