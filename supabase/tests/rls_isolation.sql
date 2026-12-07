@@ -329,4 +329,24 @@ commit;
 select t_ok((select max_students from tenants where slug like 't-%') = 200 and (select status from tenants where slug like 't-%') = 'active'
   and (select name from tenants where slug like 't-%') = 'فصل معدّل', 'المعلم يعدّل اسم فصله فقط، لا حالته ولا حدّه');
 
+-- ---------------------------------------------------------------- حذف عضو (0009)
+begin;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', true);
+set local role authenticated;
+select t_fails($$select remove_member('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000d')$$,
+  'المعلم لا يحذف طالباً (مدير الجهة فقط)');
+commit;
+begin;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+set local role authenticated;
+select t_fails($$select remove_member('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000a')$$,
+  'مدير الجهة لا يحذف نفسه');
+select t_fails($$select remove_member('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000000b2')$$,
+  'لا يُحذف من ليس عضواً في الجهة');
+select t_ok((remove_member('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000d') ->> 'remaining')::int = 0,
+  'مدير الجهة يحذف طالباً، ولم يَعُد له جهات');
+select t_ok((select count(*) from memberships where tenant_id = 'aaaaaaaa-0000-0000-0000-000000000000' and user_id = '00000000-0000-0000-0000-00000000000d') = 0,
+  'عضوية الطالب المحذوف اختفت');
+commit;
+
 select 'ALL TESTS PASSED' as result;
