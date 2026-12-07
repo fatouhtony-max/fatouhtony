@@ -307,4 +307,26 @@ set local role authenticated;
 select t_ok((select count(*) from lessons where tenant_id = 'aaaaaaaa-0000-0000-0000-000000000000') = 0, 'بعد 0007: طالب ب ما زال لا يرى دروس الجهة أ');
 commit;
 
+-- ---------------------------------------------------------------- تسجيل المعلم بنفسه (0008)
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000f1', 'newteacher@x.sa', '{"full_name":"معلم جديد"}');
+begin;
+select set_config('request.jwt.claim.sub', '', true);
+set local role anon;
+select t_fails($$select teacher_signup('فصل الزائر')$$, 'الزائر لا ينشئ فصلاً');
+commit;
+begin;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000f1', true);
+set local role authenticated;
+select t_fails($$select teacher_signup('x')$$, 'اسم الفصل قصير جداً يُرفض');
+select t_ok((teacher_signup('فصل الأستاذ الجديد') ->> 'existed')::boolean = false, 'المعلم ينشئ فصله');
+select t_ok((teacher_signup('فصل ثانٍ') ->> 'existed')::boolean = true, 'فصل واحد فقط لكل معلم');
+select t_ok((select count(*) from tenants) = 1, 'المعلم الجديد يرى فصله فقط');
+select t_ok(has_role((select id from tenants limit 1), array['tenant_admin']::member_role[]), 'المعلم صار مدير فصله');
+select t_ok((select count(*) from lessons where tenant_id = 'aaaaaaaa-0000-0000-0000-000000000000') = 0, 'المعلم الجديد لا يرى دروس جهة أخرى');
+update tenants set status = 'suspended', max_students = 99999, name = 'فصل معدّل' where slug like 't-%';
+commit;
+select t_ok((select max_students from tenants where slug like 't-%') = 200 and (select status from tenants where slug like 't-%') = 'active'
+  and (select name from tenants where slug like 't-%') = 'فصل معدّل', 'المعلم يعدّل اسم فصله فقط، لا حالته ولا حدّه');
+
 select 'ALL TESTS PASSED' as result;

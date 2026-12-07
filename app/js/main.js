@@ -59,6 +59,48 @@ function footer() {
 }
 
 // ---------------------------------------------------------------- الدخول
+// الدخول: اختياران فقط — معلم (بالبريد) أو طالب (بالكود التعريفي)
+function loginChoice(title) {
+  return `<div class="auth"><div class="card"><div style="text-align:center"><span class="lg">${LOGO}</span><h2 class="ttl">${esc(title || 'الدخول إلى المنصة')}</h2><p class="mut">اختر طريقة الدخول</p></div>
+  <div class="who2"><button class="whob" id="as-t"><span class="sic" style="--c:var(--royal)">${ico('user')}</span><b>أنا معلم</b><small>أدخل ببريدي وأضيف طلابي</small></button>
+  <button class="whob" id="as-s"><span class="sic" style="--c:#0f7b5f">${ico('star')}</span><b>أنا طالب</b><small>أدخل بالكود من معلمي</small></button></div>
+  <div id="lbody"></div>
+  <p class="sm mut center" style="margin-top:14px">أو <a href="/" data-link>ذاكر بدون تسجيل</a></p></div></div>`;
+}
+function bindChoice() {
+  const pick = (t) => {
+    $('#as-t').classList.toggle('on', t); $('#as-s').classList.toggle('on', !t);
+    $('#lbody').innerHTML = t ? teacherForms() : studentForm();
+    if (t) bindLogin(); else bindStudent();
+  };
+  $('#as-t').onclick = () => pick(true);
+  $('#as-s').onclick = () => pick(false);
+}
+function studentForm() {
+  return `<form id="f-kid"><label for="kc">الكود التعريفي من معلمك</label><input id="kc" required dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX" maxlength="14" style="font:800 24px/1 monospace;letter-spacing:3px;text-align:center"><div class="err" id="ke" role="alert"></div><button class="btn gold wide">دخول</button></form>`;
+}
+function bindStudent() {
+  $('#kc').focus();
+  $('#f-kid').onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = e.submitter; btn.disabled = true; $('#ke').textContent = '';
+    try { await enterWithToken(toEn($('#kc').value)); }
+    catch (err) { btn.disabled = false; $('#ke').textContent = err.userMessage || 'الكود غير صحيح أو أُلغي. اطلب كوداً جديداً من معلمك.'; }
+  };
+}
+async function enterWithToken(token) {
+  const r = await callFn('redeem-card', { token });
+  const { error } = await sb.auth.verifyOtp({ token_hash: r.token_hash, type: 'magiclink' });
+  if (error) throw error;
+  await loadSession();
+  toast('أهلاً بك! 👋');
+  go('/' + r.slug);
+}
+function teacherForms() {
+  return `<form id="f-email"><label for="em">بريدك الإلكتروني</label><input id="em" type="email" required dir="ltr" autocomplete="email" placeholder="name@example.com"><div class="err" id="e1" role="alert"></div><button class="btn gold wide">أرسل رمز الدخول</button></form>
+  <form id="f-code" hidden><p>أرسلنا رمزاً إلى <b class="en" dir="ltr" id="em-shown"></b>. اكتبه هنا:</p><label for="code">رمز الدخول</label><input id="code" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="10" required><div class="err" id="e2" role="alert"></div><button class="btn gold wide">دخول</button><button type="button" class="btn ghost wide" id="back">تغيير البريد</button></form>
+  <p class="sm mut center">لا كلمات مرور. أول مرة؟ سجّل ببريدك وأنشئ فصلك في خطوة واحدة.</p>`;
+}
 function loginView(title, sub) {
   return `<div class="auth"><div class="card"><div style="text-align:center"><span class="lg">${LOGO}</span><h2 class="ttl">${esc(title)}</h2><p class="mut">${esc(sub)}</p></div>
   <form id="f-email"><label for="em">البريد الإلكتروني</label><input id="em" type="email" required dir="ltr" autocomplete="email" placeholder="name@example.com"><div class="err" id="e1" role="alert"></div><button class="btn gold wide">أرسل رمز الدخول</button></form>
@@ -88,16 +130,11 @@ function bindLogin() {
 }
 
 async function redeemCard() {
-  const token = location.hash.slice(1).toLowerCase();
+  const token = location.hash.slice(1);
   history.replaceState(null, '', '/k'); // لا يبقى الرمز في شريط العنوان
   app.innerHTML = '<div class="load">جارٍ التحقق من الكرت…</div>';
   try {
-    const r = await callFn('redeem-card', { token });
-    const { error } = await sb.auth.verifyOtp({ token_hash: r.token_hash, type: 'magiclink' });
-    if (error) throw error;
-    await loadSession();
-    toast('أهلاً بك! 👋');
-    go('/' + r.slug);
+    await enterWithToken(token);
   } catch (e) {
     app.innerHTML = `<div class="auth"><div class="card center"><span class="lg">${LOGO}</span><h2>تعذّر الدخول بالكرت</h2><p>${esc(e.userMessage || 'هذا الكرت غير صالح أو أُلغي. اطلب كرتاً جديداً من الأستاذ.')}</p><a class="btn ghost" href="/" data-link>الصفحة الرئيسية</a></div></div>`;
   }
@@ -140,7 +177,7 @@ async function route() {
   if (parts[0] === 'login') {
     header(); publicDock('login');
     if (S.session) return go('/');
-    app.innerHTML = loginView('دخول المعلمين والإدارة', 'سجّل الدخول ببريدك الإلكتروني'); return bindLogin();
+    app.innerHTML = loginChoice(); return bindChoice();
   }
   if ((parts[0] === 'lesson' || parts[0] === 'quiz') && parts[1]) {
     header(); await sections(); publicDock();
@@ -164,7 +201,7 @@ async function route() {
   const mem = S.mems.find((m) => m.tenant_id === S.tenant.id);
   S.roles = mem ? mem.roles : [];
   header(); publicDock('login');
-  if (!S.session) { app.innerHTML = loginView(S.tenant.name, 'سجّل الدخول ببريدك الإلكتروني'); return bindLogin(); }
+  if (!S.session) { app.innerHTML = loginChoice(S.tenant.name); return bindChoice(); }
   if (!mem && !S.profile?.is_super_admin) return notMember();
   if (S.profile?.is_super_admin && !mem) S.roles = ['tenant_admin'];
   await sections();
@@ -255,8 +292,26 @@ function boardPage() {
 }
 
 function chooser() {
+  if (!S.mems.length && !S.profile?.is_super_admin) return createClass();
   const items = S.mems.map((m) => `<a class="item" href="/${esc(m.slug)}" data-link><span class="aic">${ico('home')}</span><div><h4>${esc(m.name)}</h4><p>${m.roles.map((r) => ROLE_AR[r]).join('، ')}</p></div></a>`).join('');
   app.innerHTML = `<div class="auth"><div class="card"><h2>اختر الجهة</h2><div class="list">${items || empty('حسابك غير مضاف لأي جهة بعد. اطلب من إدارة مدرستك إضافتك ببريدك.')}</div>${S.profile?.is_super_admin ? `<a class="btn gold wide" href="/admin" data-link>لوحة المدير العام</a>` : ''}</div></div>`;
+}
+
+function createClass() {
+  app.innerHTML = `<div class="auth"><form class="card" id="ccf"><div style="text-align:center"><span class="lg">${LOGO}</span><h2 class="ttl">أنشئ فصلك</h2><p class="mut">خطوة واحدة، ثم تضيف طلابك بأسمائهم وتعطي كل طالب كوده.</p></div>
+  <label for="myn">اسمك كما يراه الطلاب</label><input id="myn" required value="${esc(S.profile?.full_name || '')}" placeholder="مثال: أ. أحمد محمود">
+  <label for="cln">اسم الفصل</label><input id="cln" required placeholder="مثال: فصل التأسيس — الصف الثاني">
+  <div class="err" id="cce" role="alert"></div><button class="btn gold wide">إنشاء الفصل</button>
+  <p class="sm mut center">لو أضافتك مدرسة كعضو فيها، ستظهر هنا تلقائياً بعد إضافتك.</p></form></div>`;
+  $('#ccf').onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = e.submitter; btn.disabled = true;
+    const myName = $('#myn').value.trim();
+    if (myName && myName !== S.profile?.full_name) await sb.from('profiles').update({ full_name: myName }).eq('id', S.session.user.id);
+    const { data, error } = await sb.rpc('teacher_signup', { p_name: $('#cln').value.trim() });
+    if (error) { btn.disabled = false; $('#cce').textContent = errMsg(error); return; }
+    await loadSession(); toast('تم إنشاء فصلك 🎉'); go('/' + data.slug + '/members');
+  };
 }
 
 // ---------------------------------------------------------------- لوحة المدير العام
@@ -401,14 +456,16 @@ async function guardianHome(sec, T) {
 }
 
 // ---------------------------------------------------------------- الأعضاء وكروت الدخول
+const realEmail = (e) => (e && !e.endsWith('@students.fatouhtony.workers.dev') ? e : '—');
 async function membersTab(sec, T) {
   const { data, error } = await sb.from('memberships').select('id, role, status, user_id, profiles(full_name, email)').eq('tenant_id', T).order('role');
   if (error) throw error;
   const M = data || [];
   const admin = has('tenant_admin');
-  sec.innerHTML = `${ph('الأعضاء', toAr(M.filter((m) => m.role === 'student').length) + ' طالب', `<button class="btn gold" id="inv">${ico('users')} إضافة عضو</button>`)}
-  <div class="card">${M.length ? `<div class="tw"><table class="stack"><thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>${M.map((m) => `<tr><td><b>${esc(m.profiles?.full_name || '—')}</b></td><td class="en" dir="ltr">${esc(m.profiles?.email || '')}</td><td>${ROLE_AR[m.role]}</td><td><span class="pill ${m.status === 'active' ? 'ok' : 'off'}">${m.status === 'active' ? 'نشط' : 'موقوف'}</span></td><td>${m.role === 'student' && canTeach() ? `<button class="btn sm ghost" data-card="${m.user_id}" data-name="${esc(m.profiles?.full_name || '')}">▦ كرت الدخول</button> ` : ''}${admin && m.user_id !== S.session.user.id ? `<button class="btn sm ghost" data-st="${m.id}" data-s="${m.status}">${m.status === 'active' ? 'إيقاف' : 'تفعيل'}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : empty('لا يوجد أعضاء بعد.')}</div>`;
-  $('#inv').onclick = () => inviteForm(T, M);
+  sec.innerHTML = `${ph('الأعضاء', toAr(M.filter((m) => m.role === 'student').length) + ' طالب', `<div class="row"><button class="btn gold" id="invS">${ico('users')} إضافة طالب</button>${has('tenant_admin') ? `<button class="btn ghost" id="inv">إضافة معلم أو مشرف</button>` : ''}</div>`)}
+  <div class="card">${M.length ? `<div class="tw"><table class="stack"><thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>${M.map((m) => `<tr><td><b>${esc(m.profiles?.full_name || '—')}</b></td><td class="en" dir="ltr">${esc(realEmail(m.profiles?.email))}</td><td>${ROLE_AR[m.role]}</td><td><span class="pill ${m.status === 'active' ? 'ok' : 'off'}">${m.status === 'active' ? 'نشط' : 'موقوف'}</span></td><td>${m.role === 'student' && canTeach() ? `<button class="btn sm ghost" data-card="${m.user_id}" data-name="${esc(m.profiles?.full_name || '')}">🔑 كود الدخول</button> ` : ''}${admin && m.user_id !== S.session.user.id ? `<button class="btn sm ghost" data-st="${m.id}" data-s="${m.status}">${m.status === 'active' ? 'إيقاف' : 'تفعيل'}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : empty('لا يوجد أعضاء بعد.')}</div>`;
+  $('#invS').onclick = () => studentAddForm(T);
+  if ($('#inv')) $('#inv').onclick = () => inviteForm(T, M);
   sec.querySelectorAll('[data-card]').forEach((b) => (b.onclick = () => issueCard(T, b.dataset.card, b.dataset.name)));
   sec.querySelectorAll('[data-st]').forEach((b) => (b.onclick = async () => {
     if (b.dataset.c !== '1') { b.dataset.c = '1'; b.textContent = 'تأكيد؟'; return; }
@@ -417,8 +474,24 @@ async function membersTab(sec, T) {
     toast('تم التحديث'); membersTab(sec, T);
   }));
 }
+// إضافة طالب بالاسم فقط، ثم يظهر كوده مباشرة
+function studentAddForm(T) {
+  modal('إضافة طالب', `<form id="saf"><label for="sn1">اسم الطالب</label><input id="sn1" required autocomplete="off" placeholder="الاسم الثلاثي">
+  <p class="sm mut">لا يحتاج الطالب بريداً ولا كلمة مرور: سيظهر لك كود تعريفي ترسله له أو لولي أمره.</p><div class="err" id="sae" role="alert"></div><button class="btn gold wide">إضافة وإظهار الكود</button></form>`);
+  $('#sn1').focus();
+  $('#saf').onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = e.submitter; btn.disabled = true;
+    const name = $('#sn1').value.trim();
+    try {
+      const r = await callFn('invite-member', { tenant_id: T, full_name: name, email: '', role: 'student' });
+      membersTab($('#sec'), T);
+      issueCard(T, r.user_id, name);
+    } catch (err) { btn.disabled = false; $('#sae').textContent = err.userMessage || errMsg(err); }
+  };
+}
 function inviteForm(T, M) {
-  const roles = has('tenant_admin') ? ['student', 'teacher', 'supervisor', 'guardian', 'tenant_admin'] : ['student'];
+  const roles = ['teacher', 'supervisor', 'guardian', 'tenant_admin'];
   const students = M.filter((m) => m.role === 'student');
   modal('إضافة عضو', `<form id="ivf"><label for="iname">الاسم بالكامل</label><input id="iname" required autocomplete="off"><label for="imail">البريد الإلكتروني</label><input id="imail" type="email" required dir="ltr" autocomplete="off">
   <label for="irole">الدور</label><select id="irole">${roles.map((r) => `<option value="${r}">${ROLE_AR[r]}</option>`).join('')}</select>
@@ -440,20 +513,26 @@ function inviteForm(T, M) {
   };
 }
 async function issueCard(T, studentId, name) {
-  // رمز جديد يلغي الكروت السابقة للطالب؛ الخام يظهر مرة واحدة ولا يُخزَّن
-  const token = randomToken();
+  // كود جديد يلغي السابق؛ الكود يظهر مرة واحدة ولا يُخزَّن إلا بصمته
+  const token = studentCode();
   const now = new Date().toISOString();
   const r1 = await sb.from('login_cards').update({ revoked_at: now }).eq('tenant_id', T).eq('student_id', studentId).is('revoked_at', null);
   if (r1.error) return toast(errMsg(r1.error), 1);
   const r2 = await sb.from('login_cards').insert({ tenant_id: T, student_id: studentId, token_hash: await sha256(token), created_by: S.session.user.id });
   if (r2.error) return toast(errMsg(r2.error), 1);
   const link = `${location.origin}/k#${token}`;
-  modal('كرت دخول ' + name, `<div class="qrcard" id="qrcard"><div class="qrhead">${esc(S.tenant.name)}</div><div id="qr" class="qrbox"></div><h3>${esc(name)}</h3><p class="sm">صوّر الرمز بكاميرا الجوال فتدخل مباشرة</p></div>
-  <div class="row center" style="gap:8px;margin-top:12px"><button class="btn sm gold" id="cp">نسخ الرابط</button><a class="btn sm" style="background:#25D366;color:#fff" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('رابط دخول ' + name + ' إلى ' + S.tenant.name + ' (خاص بالطالب، لا تنشره):\n' + link)}">إرسال لولي الأمر</a><button class="btn sm ghost" id="pr">طباعة</button></div>
+  const shown = token.slice(0, 5) + '-' + token.slice(5);
+  modal('كود دخول ' + name, `<div class="qrcard" id="qrcard"><div class="qrhead">${esc(S.tenant.name)}</div><div class="kcode" dir="ltr">${shown}</div><div id="qr" class="qrbox"></div><h3>${esc(name)}</h3><p class="sm">يكتب الطالب الكود في «أنا طالب»، أو يصوّر الرمز فيدخل مباشرة</p></div>
+  <div class="row center" style="gap:8px;margin-top:12px"><button class="btn sm gold" id="cp">نسخ الرابط</button><a class="btn sm" style="background:#25D366;color:#fff" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('كود دخول ' + name + ' إلى ' + S.tenant.name + ': ' + shown + '\nأو ادخل مباشرة من الرابط (خاص بالطالب، لا تنشره):\n' + link)}">إرسال لولي الأمر</a><button class="btn sm ghost" id="pr">طباعة</button></div>
   <p class="sm mut">هذا الكرت خاص بالطالب. إصدار كرت جديد يُلغي القديم فوراً.</p>`);
   await drawQR($('#qr'), link);
   $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('تم النسخ'); } catch { toast('انسخ الرابط يدوياً', 1); } };
   $('#pr').onclick = () => window.print();
+}
+// ١٠ خانات من ٣٠ رمزاً واضحاً (بلا 0 O 1 I L U) ≈ ٤٩ بت
+function studentCode() {
+  const A = '23456789ABCDEFGHJKMNPQRSTVWXYZ', b = crypto.getRandomValues(new Uint8Array(10));
+  return [...b].map((x) => A[x % 30]).join('');
 }
 async function drawQR(el, text) {
   if (!window.QRCode) {

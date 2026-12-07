@@ -11,6 +11,8 @@ const admin = createClient(URL_, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'), {
 });
 const ROLES = ['tenant_admin', 'supervisor', 'teacher', 'student', 'guardian'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// نطاق البريد الداخلي للطلاب المضافين بالاسم فقط (لا تُرسل إليه رسائل أبداً)
+const STUDENT_DOMAIN = 'students.fatouhtony.workers.dev';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -26,10 +28,13 @@ Deno.serve(async (req) => {
 
   const b = await readJson(req);
   const tenantId = b?.tenant_id;
-  const email = String(b?.email ?? '').trim().toLowerCase();
+  let email = String(b?.email ?? '').trim().toLowerCase();
   const fullName = String(b?.full_name ?? '').trim();
   const role = String(b?.role ?? '');
   const studentId = b?.student_id ?? null; // لولي الأمر: الطالب المرتبط به
+  // الطالب يُضاف بالاسم فقط: بريد داخلي لا يُرسل إليه شيء، ويدخل بالكود التعريفي
+  const noEmail = role === 'student' && !email;
+  if (noEmail) email = `s-${crypto.randomUUID().slice(0, 12)}@${STUDENT_DOMAIN}`;
   if (!tenantId || !EMAIL.test(email) || fullName.length < 2 || !ROLES.includes(role)) {
     return fail('invalid_input', 'اكتب الاسم والبريد الإلكتروني الصحيح والدور.');
   }
@@ -54,7 +59,7 @@ Deno.serve(async (req) => {
 
   // إيجاد الحساب أو إنشاؤه
   let userId;
-  const { data: existing } = await admin.from('profiles').select('id, full_name').eq('email', email).maybeSingle();
+  const { data: existing } = noEmail ? { data: null } : await admin.from('profiles').select('id, full_name').eq('email', email).maybeSingle();
   if (existing) {
     userId = existing.id;
     if (!existing.full_name) await admin.from('profiles').update({ full_name: fullName }).eq('id', userId);

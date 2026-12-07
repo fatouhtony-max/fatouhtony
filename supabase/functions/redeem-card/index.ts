@@ -1,4 +1,4 @@
-// الدخول بكرت الباركود: يستقبل الرمز الخام من الرابط، ويطابق بصمته مع login_cards،
+// الدخول بكرت الباركود أو بالكود التعريفي: يستقبل الرمز الخام من الرابط، ويطابق بصمته مع login_cards،
 // ثم يصدر رابط دخول لمرة واحدة يستخدمه المتصفح عبر verifyOtp({ type: 'magiclink', token_hash }).
 // الرمز الخام لا يُخزَّن في القاعدة أبداً.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -13,10 +13,13 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return fail('method_not_allowed', 'POST only', 405);
 
   const body = await readJson(req);
-  const token = body && typeof body.token === 'string' ? body.token.trim().toLowerCase() : '';
+  // نوعان: رمز الباركود (32 خانة hex) أو الكود التعريفي الذي يكتبه الطالب (10 خانات، مثل K7M2Q-9TXAB)
+  const raw = body && typeof body.token === 'string' ? body.token.trim() : '';
+  const code = raw.toUpperCase().replace(/[\s-]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+  const token = /^[A-Z0-9]{10}$/.test(code) && !/^[a-f0-9]{32}$/i.test(raw) ? code : raw.toLowerCase();
   // رسالة واحدة لكل حالات الرفض حتى لا يُعرف أي جزء كان خاطئاً
   const invalid = () => fail('invalid_card', 'هذا الكرت غير صالح أو أُلغي. اطلب كرتاً جديداً من الأستاذ.', 404);
-  if (!/^[a-f0-9]{32}$/.test(token)) return invalid();
+  if (!/^[a-f0-9]{32}$/.test(token) && !/^[A-Z0-9]{10}$/.test(token)) return invalid();
 
   const hash = await sha256Hex(token);
   const { data: card, error } = await admin

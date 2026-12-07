@@ -67,3 +67,10 @@ html.dockon .page{padding-inline-end:max(84px,4vw)}
 @media(min-width:761px){.tabsbar{display:none}}
 @media(max-width:760px){html.dockon .page{padding-inline-end:62px}}
 .stile{text-decoration:none}
+
+/* الدخول: اختياران */
+.who2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 10px}
+.whob{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px;border-radius:20px;border:2px solid var(--line);background:var(--surf2);cursor:pointer;color:var(--ink);font:inherit;transition:transform .2s,border-color .2s,box-shadow .2s}
+.whob:hover{transform:translateY(-2px)}.whob.on{border-color:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 25%,transparent)}
+.whob b{font-size:18px}.whob small{color:var(--mut);font-size:12.5px;text-align:center}.whob .sic{width:58px;height:58px}
+.kcode{font:900 34px/1.2 ui-monospace,Menlo,monospace;letter-spacing:4px;color:var(--navy);background:#fff;border:3px dashed var(--gold);border-radius:14px;padding:10px 6px;margin:8px 0 12px;text-align:center}
