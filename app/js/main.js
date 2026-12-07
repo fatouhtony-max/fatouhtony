@@ -12,6 +12,7 @@ import './look.js';
 import { sb, configured, callFn } from './sb.js';
 import { setDock } from './dock.js';
 import { boardHTML, mountBoard } from './board.js';
+import { openPresentation } from './present.js';
 import { HERO_ART, WA_SVG } from './art.js';
 import { $, esc, ico, LOGO, toAr, toEn, fmtDate, toast, modal, closeModal, ph, empty, download, csv, randomToken, sha256, errMsg } from './ui.js';
 import { quizView, bindQuiz } from './quiz.js';
@@ -548,7 +549,7 @@ async function lessonsTab(sec, T) {
   if (error) throw error;
   const L = data || [];
   const groups = S.sections.map((s) => [s, L.filter((l) => l.section === s.id)]).filter(([, l]) => l.length);
-  sec.innerHTML = ph('الدروس', toAr(L.length) + ' درساً') + (groups.length ? groups.map(([s, ls]) => `<h3 class="qgh"><span style="--c:${esc(s.color)}">${ico(s.icon)}</span>${esc(s.title)}</h3><div class="stiles">${ls.map((l) => `<a class="stile" style="--c:${esc(s.color)}" href="/${esc(S.tenant.slug)}/lesson/${l.id}" data-link><span class="sic">${ico(s.icon)}</span><b>${esc(l.title)}</b>${l.tenant_id ? '<small>درس الجهة</small>' : ''}</a>`).join('')}</div>`).join('') : empty('لا توجد دروس.'));
+  sec.innerHTML = ph('الدروس', toAr(L.length) + ' درساً' + (isStaff() ? ' — افتح أي درس واضغط «اشرح الدرس على الشاشة»' : '')) + (groups.length ? groups.map(([s, ls]) => `<h3 class="qgh"><span style="--c:${esc(s.color)}">${ico(s.icon)}</span>${esc(s.title)}</h3><div class="stiles">${ls.map((l) => `<a class="stile" style="--c:${esc(s.color)}" href="/${esc(S.tenant.slug)}/lesson/${l.id}" data-link><span class="sic">${ico(s.icon)}</span><b>${esc(l.title)}</b>${l.tenant_id ? '<small>درس الجهة</small>' : ''}</a>`).join('')}</div>`).join('') : empty('لا توجد دروس.'));
 }
 async function lessonPage(id) {
   app.innerHTML = '<div class="load">جارٍ تحميل الدرس…</div>';
@@ -558,10 +559,31 @@ async function lessonPage(id) {
   const paras = String(l.body || '').split('\n').filter((p) => p.trim());
   const { data: qz } = await sb.from('quizzes').select('id, title').eq('lesson_id', l.id).limit(1);
   const base = S.tenant ? '/' + esc(S.tenant.slug) : '';
-  app.innerHTML = `<div class="page lessonpage"><a class="btn sm ghost" href="${base || '/'}${S.tenant ? '/lessons' : ''}" data-link>→ العودة إلى الدروس</a>
+  const teach = S.tenant && isStaff();
+  app.innerHTML = `<div class="page lessonpage"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><a class="btn sm ghost" href="${base || '/'}${S.tenant ? '/lessons' : ''}" data-link>→ العودة إلى الدروس</a>
+  <button class="btn ${teach ? 'gold' : 'ghost'}" id="presBtn">📽 ${teach ? 'اشرح الدرس على الشاشة' : 'عرض بشرائح كبيرة'}</button></div>
   <article class="card"><span class="chip" style="--c:${esc(s.color)}">${esc(s.title)}</span><h1>${esc(l.title)}</h1>
-  <ol class="lparas">${paras.map((p) => `<li>${esc(p)}</li>`).join('')}</ol>
+  <div class="vmodes" role="tablist" aria-label="طريقة العرض"><button data-vm="read" class="on" role="tab">📖 قراءة</button><button data-vm="cards" role="tab">🃏 بطاقات</button><button data-vm="hide" role="tab">🙈 بطاقات مخفية</button><button data-vm="steps" role="tab">👣 خطوة بخطوة</button></div>
+  <div id="lview"></div>
   ${qz && qz.length ? `<a class="btn gold" href="${base}/quiz/${qz[0].id}" data-link>${ico('quiz')} اختبر نفسك في هذا الدرس</a>` : ''}</article></div>`;
+  let step = 0;
+  const views = {
+    read: () => `<ol class="lparas">${paras.map((p) => `<li>${esc(p)}</li>`).join('')}</ol>`,
+    cards: (shut) => `<ul class="lcards">${paras.map((p, k) => `<li class="lcard${shut ? ' shut' : ''}" style="--c:${esc(s.color)}" data-k="${k}"><span class="ln">${toAr(k + 1)}</span><span class="lt">${esc(p)}</span></li>`).join('')}</ul>`,
+    steps: () => `<div class="lsteps card" style="--c:${esc(s.color)}"><p class="mut sm">الفقرة ${toAr(step + 1)} من ${toAr(paras.length)}</p><div class="ltx">${esc(paras[step] || '')}</div>
+      <div class="row"><button class="btn ghost" data-st="-1" ${step === 0 ? 'disabled' : ''}>→ السابقة</button><button class="btn gold" data-st="1" ${step >= paras.length - 1 ? 'disabled' : ''}>التالية ←</button></div></div>`,
+  };
+  const show = (m) => {
+    app.querySelectorAll('[data-vm]').forEach((b) => b.classList.toggle('on', b.dataset.vm === m));
+    $('#lview').innerHTML = m === 'hide' ? views.cards(true) : views[m]();
+    $('#lview').querySelectorAll('.lcard.shut').forEach((c) => (c.onclick = () => c.classList.remove('shut')));
+    $('#lview').querySelectorAll('[data-st]').forEach((b) => (b.onclick = () => { step = Math.max(0, Math.min(paras.length - 1, step + Number(b.dataset.st))); show('steps'); }));
+    try { localStorage.setItem('imt_vm', m); } catch { /* لا شيء */ }
+  };
+  app.querySelectorAll('[data-vm]').forEach((b) => (b.onclick = () => show(b.dataset.vm)));
+  let vm = 'read'; try { vm = localStorage.getItem('imt_vm') || 'read'; } catch { /* لا شيء */ }
+  show(views[vm] || vm === 'hide' ? vm : 'read');
+  $("#presBtn").onclick = () => openPresentation({ title: l.title, section: s.title, paras });
   if (S.tenant && has('student')) {
     sb.from('progress').upsert({ tenant_id: S.tenant.id, student_id: S.session.user.id, lesson_id: l.id, done: true }).then(() => null);
   }
