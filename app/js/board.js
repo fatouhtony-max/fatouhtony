@@ -13,7 +13,7 @@ const NOTE_COLORS = ['#fff7a8', '#bbf7d0', '#bfdbfe', '#fecaca', '#e9d5ff'];
 const NASKH = "'Noto Naskh Arabic', 'Amiri', serif";
 const SHAPES = new Set(['line', 'arrow', 'rect', 'circle']);
 const FREE = new Set(['pen', 'hl', 'eraser']);
-const B = { tool: 'pen', color: '#ffffff', size: 4, bg: 'chalk', strokes: [], redo: [], notes: [], reveal: null };
+const B = { tool: 'pen', color: '#0B1F5C', size: 4, bg: 'white', strokes: [], redo: [], notes: [], reveal: null };
 const view = { k: 1, x: 0, y: 0 };
 const imgCache = new Map();
 const LESSONS = { sections: [], items: [] };
@@ -60,7 +60,7 @@ const barActions = () => `${grp('إدراج', `${circ('note', null, '🗒️', '
   ${grp('تحكّم', `${circ('undo', null, '↶', 'تراجع')}${circ('redo', null, '↷', 'إعادة')}${circ('clear', null, '🗑️', 'مسح')}`)}
   ${grp('شاشة', `${circ('full', null, '⛶', 'ملء')}${circ('dl', null, '⬇️', 'تنزيل')}`)}`;
 export function boardHTML() {
-  return `<div id="bwrap" class="boardwrap imm">
+  return `<div id="bwrap" class="boardwrap imm freetools">
   <div class="board bg-${B.bg}" id="bboard"><div class="bstage" id="bstage"><canvas id="bgcv" aria-hidden="true"></canvas><canvas id="bcv" aria-hidden="true"></canvas><canvas id="bov" aria-label="مساحة الرسم"></canvas><div class="bnotes" id="bnotes" aria-hidden="true"></div></div><div class="breveal" id="breveal" aria-hidden="true"></div><span class="bmark">منصة الامتياز — أ. أبوالفتوح خفاجة</span></div>
   <div class="edge e-top" id="e-top"><div class="ebar">${barTop()}</div></div>
   <div class="edge e-bottom" id="e-bottom"><div class="ebar">${barBottom()}</div></div>
