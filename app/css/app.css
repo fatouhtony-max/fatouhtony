@@ -241,3 +241,12 @@ html.boarding #hdr,html.boarding #ftr,html.boarding #dock,html.boarding #lookp{d
 .ehint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(9,20,54,.82);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;z-index:5;pointer-events:none;opacity:0;transition:opacity .4s;border:1px solid rgba(246,211,101,.3)}
 .boardwrap.imm.peek .ehint{opacity:1}
 @media(max-width:760px){.edge .ebar{gap:4px;padding:6px 8px}.edge .tool{min-height:36px;padding:5px 9px;font-size:13px}}
+
+/* ---------------- وضع العرض: وحدة الحرف/الكلمة، المدّ، وألوان المعلم ---------------- */
+.pgroup{display:inline-flex;gap:2px;background:rgba(255,255,255,.08);border-radius:10px;padding:2px}
+.pmadd{color:var(--madd,#e11d48)}
+.ptext.unit{font-size:clamp(70px,16vw,220px)!important;font-weight:900;letter-spacing:2px}
+.pcell .pmadd{color:var(--madd,#e11d48)}
+.pclr{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:2px 6px;cursor:pointer;height:40px}
+.pclr span{font-size:12px;font-weight:700}
+.pclr input[type=color]{width:26px;height:26px;min-height:0;padding:0;border:0;background:none;border-radius:6px;cursor:pointer}
