@@ -746,3 +746,15 @@ html.dashmode, html.dashmode body{background:
 .dglyph::after{content:"✦";position:absolute;top:14px;right:16px;font-size:11px;color:#ffffffcc;text-shadow:0 0 6px #fff}
 .dglyph svg{width:42px;height:42px;filter:drop-shadow(0 2px 6px #00000066) drop-shadow(0 0 8px color-mix(in srgb,var(--c) 70%,transparent))}
 .dglyph svg,.dglyph{color:#fff}
+
+/* ======================= الهيكل الموحّد الثابت (شريط علوي/سفلي) على كل الصفحات العامة ======================= */
+#ntop, #nnav{display:none}
+html.dashmode #ntop{display:flex;position:fixed;top:0;left:0;right:0;z-index:46;align-items:center;gap:16px;
+  padding:8px clamp(12px,3vw,30px);background:color-mix(in srgb,var(--deep) 90%,transparent);backdrop-filter:blur(9px);
+  border-bottom:1px solid var(--line)}
+html.dashmode #nnav{display:flex}
+html.dashmode #app{padding-top:74px}
+html.dashmode #app .dashpage{padding-top:0;padding-bottom:20px}
+/* الصفحات الداخلية (قسم/درس/اختبار) تأخذ عرضاً مريحاً وخلفية داكنة متناسقة */
+html.dashmode #app > .band,html.dashmode #app .band{background:transparent!important}
+html.dashmode #app .wrap{color:var(--ink)}
