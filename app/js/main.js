@@ -233,6 +233,7 @@ const secOf = (id) => S.sections.find((s) => s.id === id) || { title: id, color:
 async function route() {
   closeModal();
   document.documentElement.classList.remove('boarding'); // تنظيف وضع السبورة الغامر عند أي تنقّل
+  document.documentElement.classList.remove('dashmode'); // تنظيف وضع اللوحة الرئيسية الكاملة
   if (!configured) {
     header(); app.innerHTML = `<div class="auth"><div class="card"><h2>المنصة غير مهيّأة بعد</h2><p>ضع متغيرات البيئة <code>VITE_SUPABASE_URL</code> و <code>VITE_SUPABASE_ANON_KEY</code> في إعدادات Cloudflare Pages ثم أعد النشر.</p></div></div>`;
     return;
@@ -317,14 +318,23 @@ async function publicHome() {
   const { L, Q } = await centralContent();
   const scrollTo = location.hash.slice(1);
   const prof = S.profile?.full_name || '';
-  app.innerHTML = `<section class="dashhome">
-  <div class="dsearch"><span class="dsic">🔍</span><input id="dq" type="search" placeholder="ابحث عن درس، حرف، أو موضوع…" aria-label="بحث في الدروس"></div>
+  document.documentElement.classList.add('dashmode'); // وضع اللوحة الكامل: يخفي الهيدر والدوك القديمين
+  app.innerHTML = `<div class="dashpage"><div class="dashin">
+
+  <header class="dtop">
+    <div class="dbrand"><span class="dbk">📖</span><div><b>منصة الامتياز</b><span>لتعليم اللغة العربية</span></div></div>
+    <div class="dsearch"><span class="dsic">🔍</span><input id="dq" type="search" placeholder="ابحث عن درس، حرف، أو موضوع…" aria-label="بحث في الدروس"></div>
+    <a class="dtbtn" href="${WA}" target="_blank" rel="noopener" aria-label="تواصل واتساب">${WA_SVG}</a>
+    ${S.session
+    ? `<span class="dteacher"><span class="dav">🧑‍🏫</span><span class="dtinfo"><b>${esc(prof || 'المعلّم')}</b><i>متصل</i></span></span>`
+    : `<a class="dlogin2" href="/login" data-link>${ico('user')} دخول المعلمين</a>`}
+  </header>
 
   <div class="dwelcome">
     <div class="dwtx">
       <h1>أهلًا${prof ? ' يا ' + esc(prof.split(' ')[0]) : ' بك'} في رحلة التعلّم! 👋</h1>
       <p>أكمل دروسك اليوم واكتشف جمال اللغة العربية.</p>
-      <div class="dcta"><a class="dstart" href="#learn">▶ ابدأ التعلّم الآن</a>${S.session ? '' : `<a class="dlogin" href="/login" data-link>${ico('user')} دخول المعلمين</a>`}</div>
+      <div class="dcta"><a class="dstart" href="#learn">▶ ابدأ التعلّم الآن</a></div>
       <div class="dchips"><span>${ico('check')} ${toAr(S.sections.length)} أقسام</span><span>${ico('book')} ${toAr(L.length)} درساً</span><span>${ico('quiz')} ${toAr(Q.length)} اختباراً</span></div>
     </div>
     <div class="dprog" title="تقدّم تجريبي — يُفعَّل بالمتابعة الفعلية لاحقاً">
@@ -339,22 +349,24 @@ async function publicHome() {
       <a class="dsec dboard" style="--c:#f6c343" href="/board" data-link data-k="السبورة التفاعلية الذكية أدوات الشرح"><span class="dglyph">${ico('pen')}</span><span class="dbody"><b>السبورة التفاعلية</b><span class="dd">الشرح والكتابة بأدوات المعلم الذكية.</span><span class="dfoot"><span class="dtag">✍️ أدوات المعلم</span><span class="dtag">👥 مشاركة الطلاب</span></span></span></a>
     </div>
   </div>
-  </section>
 
-  <section class="band navy" id="about"><div class="wrap g2" style="align-items:center"><div><h2 class="sh gtxt">عن منصة الامتياز</h2><div class="rule"></div>
-  <p>منصة تعليمية متكاملة لتأسيس الطلاب في اللغة العربية خطوة بخطوة: دروس مبسّطة، واختبارات تفاعلية بتصحيح فوري، وسبورة للشرح والتدريب.</p>
-  <div class="list" style="margin-top:14px">${['تأسيس صحيح من الحروف حتى القراءة الطليقة', 'اختبارات بأنواع متعددة مع تصحيح فوري وإظهار الإجابة الصحيحة', 'سبورة تفاعلية للشرح والتدريب على الكتابة', 'لوحة للمعلم ومتابعة لولي الأمر'].map((t) => `<div class="feat"><span class="tick">✓</span><span>${t}</span></div>`).join('')}</div></div></div></section>
+  <div class="dlearn" id="learn"><h2 class="dsh">ذاكر الآن بدون تسجيل</h2>
+    ${L.length ? tilesOf(L, 'lesson') : '<p class="dmutp">لا توجد دروس بعد.</p>'}
+    ${Q.length ? `<h3 class="dsh sub">${ico('quiz')} الاختبارات</h3>${tilesOf(Q, 'quiz')}` : ''}
+  </div>
 
-  <section class="band" id="learn" style="background:var(--surf2)"><div class="wrap"><h2 class="sh">ذاكر الآن بدون تسجيل</h2><div class="rule"></div><p class="lead">اختر درساً واقرأه، ثم اختبر نفسك. الدرجة تظهر لك فوراً مع الإجابات الصحيحة.</p>
-  ${L.length ? `<h2 style="font-size:24px">${ico('book')} الدروس</h2>${tilesOf(L, 'lesson')}` : empty('لا توجد دروس بعد.')}
-  ${Q.length ? `<h2 style="font-size:24px;margin-top:28px">${ico('quiz')} الاختبارات</h2>${tilesOf(Q, 'quiz')}` : ''}</div></section>
-
-  <section class="band"><div class="wrap"><h2 class="sh">أنواع الاختبارات التفاعلية</h2><div class="rule"></div><p class="lead">تصحيح تلقائي ونتيجة فورية مع شرح للإجابة الصحيحة.</p>
-  <div class="g3">${[['اختيار من متعدد', 'اختر الإجابة الصحيحة من بين البدائل.'], ['صح أو خطأ', 'احكم على العبارة.'], ['أكمل الفراغ', 'اكتب الكلمة الناقصة بنفسك.'], ['ترتيب الكلمات', 'رتّب الكلمات لتكوّن جملة مفيدة.'], ['التوصيل', 'صِل كل سؤال بإجابته المناسبة.'], ['القراءة والفهم', 'نص قصير تتبعه أسئلة فهم.']].map((x) => `<div class="card"><div class="row"><span class="tick">✓</span><h3 style="margin:0;font-size:18px">${x[0]}</h3></div><p class="mut" style="margin:6px 0 0">${x[1]}</p></div>`).join('')}</div></div></section>
-
-  <section class="band navy" id="contact"><div class="wrap" style="text-align:center"><h2 class="sh gtxt">تواصل مباشر مع الأستاذ</h2><p style="margin:6px auto 18px;max-width:560px">للاستفسار عن الاشتراك أو متابعة مستوى طفلك، تواصل عبر واتساب.</p>
-  <div class="row" style="justify-content:center"><a class="wa" href="${WA}" target="_blank" rel="noopener"><i>${WA_SVG}</i><span class="en" dir="ltr">0566633920</span></a></div></div></section>`;
+  </div>
+  <nav class="dnav" id="dnav">
+    <a href="#top" class="on" data-top><span class="ni">🏠</span>الرئيسية</a>
+    <a href="#learn"><span class="ni">📚</span>الدروس</a>
+    <a href="#learn"><span class="ni">⚡</span>اختبارات</a>
+    <a href="/board" data-link><span class="ni">🖊️</span>السبورة</a>
+    <a href="/login" data-link><span class="ni">👤</span>${S.session ? 'حسابي' : 'دخول'}</a>
+    <a href="${WA}" target="_blank" rel="noopener"><span class="ni">💬</span>تواصل</a>
+  </nav>
+  </div>`;
   if (scrollTo) document.getElementById(scrollTo)?.scrollIntoView();
+  document.querySelector('.dnav [data-top]')?.addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   // بحث حيّ يفلتر بطاقات الأقسام
   const dq = document.getElementById('dq');
   if (dq) dq.addEventListener('input', () => {
