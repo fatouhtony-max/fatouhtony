@@ -45,7 +45,10 @@ export let auraColor = '#38bdf8'; // لون طيف الماوس يتبع الث�
 export function lookNow() {
   let L = {};
   try { L = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { /* المتصفح يمنع التخزين */ }
-  return { ...LOOK0, ...L };
+  L = { ...LOOK0, ...L };
+  // الهوية الجديدة فقط: أي ثيم قديم محفوظ يتحوّل تلقائياً للثيم الداكن الافتراضي
+  if (!SKINS3.some((s) => s[0] === L.skin)) L.skin = LOOK0.skin;
+  return L;
 }
 export function applyLook() {
   const L = lookNow(), r = document.documentElement;
@@ -86,9 +89,7 @@ export function lookPanel(keep) {
   const host = el || document.createElement('div');
   host.id = 'lookp'; host.className = 'lookp'; host.setAttribute('role', 'dialog'); host.setAttribute('aria-label', 'الخط والمظهر');
   host.innerHTML = `<div class="row" style="gap:8px"><b style="font-size:16px">الخط والمظهر</b><button class="btn sm ghost sp" data-look="x" style="min-height:32px;padding:0 12px">إخفاء ×</button></div>
-  <div class="lk">ثيمات داكنة فاخرة</div><div class="sws">${SKINS3.map(sw(L)).join('')}</div>
-  <div class="lk">ثيمات راقية</div><div class="sws">${SKINS2.map(sw(L)).join('')}</div>
-  <div class="lk">الثيمات الكلاسيكية</div><div class="sws">${SKINS.map(sw(L)).join('')}</div>
+  <div class="lk">الثيمات</div><div class="sws">${SKINS3.map(sw(L)).join('')}</div>
   <div class="lk">خلفية متحركة</div><div class="fws">${BGFX.map(([k, n]) => `<button class="fw ${(L.bgfx || 'none') === k ? 'on' : ''}" data-look="bgfx" data-id="${k}">${n}</button>`).join('')}</div>
   <div class="lk">خط المنصة</div><select data-look="font" aria-label="خط المنصة" style="min-height:40px;font-family:'${L.font}'">${FONTS.map(([f, n]) => `<option value="${f}" ${L.font === f ? 'selected' : ''} style="font-family:'${f}'">${n}</option>`).join('')}</select>
   <div class="lrow"><span class="lk" style="margin:0">حجم الخط</span><button class="nc2 sm2" data-look="z" data-id="-5" aria-label="تصغير الخط">−</button><b>${toAr(L.z)}٪</b><button class="nc2 sm2" data-look="z" data-id="5" aria-label="تكبير الخط">+</button></div>
