@@ -786,3 +786,18 @@ if (configured) {
   route();
 }
 export { S };
+
+// Parallax: توهّج خلفية اللوحة يتبع المؤشر بنعومة (إحساس العمق) — يعمل في الوضع الداكن الكامل فقط
+let _plRaf = 0, _plx = 0.5, _ply = 0.4;
+addEventListener('pointermove', (e) => {
+  if (!document.documentElement.classList.contains('dashmode')) return;
+  _plx = e.clientX / innerWidth; _ply = e.clientY / innerHeight;
+  if (_plRaf) return;
+  _plRaf = requestAnimationFrame(() => {
+    _plRaf = 0; const r = document.documentElement.style;
+    r.setProperty('--px', (82 + (_plx - 0.5) * 14).toFixed(1) + '%');
+    r.setProperty('--py', (-8 + (_ply - 0.5) * 12).toFixed(1) + '%');
+    r.setProperty('--qx', (2 - (_plx - 0.5) * 14).toFixed(1) + '%');
+    r.setProperty('--qy', (4 - (_ply - 0.5) * 10).toFixed(1) + '%');
+  });
+}, { passive: true });
