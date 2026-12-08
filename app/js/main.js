@@ -324,6 +324,7 @@ async function publicHome() {
   <header class="dtop">
     <div class="dbrand"><span class="dbk">📖</span><div><b>منصة الامتياز</b><span>لتعليم اللغة العربية</span></div></div>
     <div class="dsearch"><span class="dsic">🔍</span><input id="dq" type="search" placeholder="ابحث عن درس، حرف، أو موضوع…" aria-label="بحث في الدروس"></div>
+    <div class="dthemes" role="group" aria-label="تبديل الثيم">${['midnight', 'amberdark', 'emab', 'cviolet'].map((t) => `<button class="tdot t-${t}${(document.documentElement.dataset.skin === t) ? ' on' : ''}" data-look="skin" data-id="${t}" aria-label="ثيم ${t}"></button>`).join('')}<button class="dtpal" data-look="x" title="المزيد من المظهر">🎨</button></div>
     <a class="dtbtn" href="${WA}" target="_blank" rel="noopener" aria-label="تواصل واتساب">${WA_SVG}</a>
     ${S.session
     ? `<span class="dteacher"><span class="dav">🧑‍🏫</span><span class="dtinfo"><b>${esc(prof || 'المعلّم')}</b><i>متصل</i></span></span>`
@@ -339,7 +340,7 @@ async function publicHome() {
     </div>
     <div class="dprog" title="تقدّم تجريبي — يُفعَّل بالمتابعة الفعلية لاحقاً">
       <div class="dpi"><div class="dpt">التقدّم اليومي: ٧٥٪</div><div class="dmed">🥇🥈🥉</div><div class="dstreak">🔥 ٥ أيام متتالية</div></div>
-      <div class="dring"><svg width="128" height="128" viewBox="0 0 128 128"><circle cx="64" cy="64" r="54" fill="none" stroke="#1c2a55" stroke-width="12"/><circle cx="64" cy="64" r="54" fill="none" stroke="url(#dgr)" stroke-width="12" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="85" transform="rotate(-90 64 64)"/><defs><linearGradient id="dgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#4f7cff"/></linearGradient></defs></svg><span class="drpct">٧٥٪</span></div>
+      <div class="dring"><svg width="128" height="128" viewBox="0 0 128 128"><circle class="rbg" cx="64" cy="64" r="54" fill="none" stroke="#1c2a55" stroke-width="12"/><circle class="rfg" cx="64" cy="64" r="54" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="85" transform="rotate(-90 64 64)"/><defs><linearGradient id="dgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#4f7cff"/></linearGradient></defs></svg><span class="drpct">٧٥٪</span></div>
     </div>
   </div>
 
