@@ -6,6 +6,7 @@
 import { $, toast, modal, closeModal, esc, ico } from './ui.js';
 import { openPresentation } from './present.js';
 import { openLive } from './live.js';
+import { openTeacherCard, pinTeacherCard, mountTeacherPin } from './teacher.js';
 
 const BGS = { chalk: ['سبورة خضراء', '#1f4d3a'], navy: ['سبورة كحلية', '#0B1F5C'], white: ['سبورة بيضاء', '#ffffff'], arabic: ['سبورة الخط العربي', '#fffdf5'], english: ['سبورة إنجليزي', '#fffdf5'], grid: ['شبكة مربعات', '#ffffff'], lined: ['كراسة مسطّرة', '#fffdf5'] };
 const BCOL = { dark: ['#ffffff', '#F6D365', '#ff6b6b', '#7dd3fc', '#86efac'], light: ['#0B1F5C', '#D62828', '#0f7b5f', '#C9971C', '#111111'] };
@@ -39,6 +40,11 @@ let LIVE = null;
 export function setBoardLive(info) { LIVE = info; if ($('#toolsfree')) renderTools(); }
 let SESSION = null;
 export function setBoardSession(fn) { SESSION = fn; if ($('#toolsfree')) renderTools(); }
+// معلومات بطاقة المعلم: { key, name, canEdit }؛ إن لم تُضبط تُستخدم بطاقة عامة على الجهاز
+let TEACHER = null;
+export function setBoardTeacher(info) { TEACHER = info; if ($('#toolsfree')) renderTools(); if ($('#bwrap')) mountTeacherPin($('#bwrap'), teacherKey()); }
+const teacherKey = () => (TEACHER && TEACHER.key) || 'global';
+const teacherCanEdit = () => (TEACHER ? TEACHER.canEdit !== false : true);
 
 // ---------------------------------------------------------------- أدوات حرّة قابلة للسحب (دوائر عمودية، يغيّر المعلم أماكنها)
 const TOOL_ICON = { pen: '✏️', hl: '🖍️', eraser: '🧽', line: '╱', arrow: '↗', rect: '▭', circle: '◯', text: 'أ', select: '✥', hand: '✋' };
@@ -55,6 +61,7 @@ function toolSet() {
   left.push({ key: 'lesson', bd: 'lesson', g: '📚', l: 'الدرس' + (LESSONS.items.length ? ' (' + toArNum(LESSONS.items.length) + ')' : ''), cls: 'gold' });
   if (LIVE) left.push({ key: 'live', bd: 'live', g: '🔴', l: 'بث مباشر', cls: 'gold' });
   if (SESSION) left.push({ key: 'students', bd: 'students', g: '🎓', l: 'الطلاب', cls: 'gold' });
+  left.push({ key: 'teacher', bd: 'teacher', g: '🧑‍🏫', l: 'بطاقة المعلم', cls: 'gold' });
   ['pen', 'hl', 'eraser', 'line', 'arrow', 'rect', 'circle', 'text', 'select', 'hand'].forEach((k) => left.push(tl(k)));
   left.push({ key: 'note', bd: 'note', g: '🗒️', l: 'ملاحظة' });
   left.push({ key: 'img', bd: 'img', g: '🖼️', l: 'صورة' });
@@ -93,13 +100,14 @@ function renderTools() {
     else { const j = idx - V, row = Math.floor(j / PER), col = j % PER; x = 88 - col * 6.4; y = 90 - row * 9; }
     return `<div class="ftool${it.kind === 'size' ? ' fsize' : ''}" data-tk="${it.key}" style="left:${x}%;top:${y}%">${itemInner(it)}</div>`;
   }).join('');
+  scheduleReveal();
 }
 export function boardHTML() {
   return `<div id="bwrap" class="boardwrap imm freetools">
   <div class="board bg-${B.bg}" id="bboard"><div class="bstage" id="bstage"><canvas id="bgcv" aria-hidden="true"></canvas><canvas id="bcv" aria-hidden="true"></canvas><canvas id="bov" aria-label="مساحة الرسم"></canvas><div class="bnotes" id="bnotes" aria-hidden="true"></div></div><div class="breveal" id="breveal" aria-hidden="true"></div><span class="bmark">منصة الامتياز — أ. أبوالفتوح خفاجة</span></div>
   <div class="tools-free" id="toolsfree"></div>
   <button class="freset" data-bd="resetpos" title="إعادة ترتيب الأدوات لوضعها الأصلي">⟲ ترتيب</button>
-  <div class="ehint" id="ehint">اسحب أي أداة لتضعها في المكان الذي يناسبك</div></div>`;
+  <div class="ehint" id="ehint">قرّب المؤشر من حافة السبورة (اليمين أو الأسفل) لتظهر الأدوات — واسحب أيّها لتغيّر مكانه</div></div>`;
 }
 function applyView() {
   const st = $('#bstage'); if (st) st.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.k})`;
@@ -235,6 +243,8 @@ export function mountBoard() {
   RO = new ResizeObserver(fit); RO.observe($('#bboard')); fit();
   renderTools(); renderNotes(); renderReveal(); applyView();
   setupTools();
+  setupReveal();
+  mountTeacherPin($('#bwrap'), teacherKey());
 
   let cur = null, drawn = 0, raf = 0, panning = null, movingImg = null;
   const pos = (e) => { const r = ov.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
@@ -289,7 +299,41 @@ export function mountBoard() {
   });
 }
 
-// ---------------------------------------------------------------- الأدوات المحيطة التي تظهر/تختفي مع المؤشر
+// ---------------------------------------------------------------- الظهور السينمائي: الأدوات مدسوسة في حواف السبورة، تطلع «من العدم» قرب المؤشر فقط
+let revRAF = 0, mX = -99999, mY = -99999;
+function scheduleReveal() { if (revRAF) return; revRAF = requestAnimationFrame(() => { revRAF = 0; paintReveal(); }); }
+function paintReveal() {
+  const host = $('#toolsfree'), wrap = $('#bwrap'); if (!host || !wrap) return;
+  const r = host.getBoundingClientRect();
+  const peek = wrap.classList.contains('allpeek');
+  const Rn = 72, Rf = 250; // نصف قطر الظهور الكامل والظهور الجزئي (بكسل)
+  host.querySelectorAll('.ftool').forEach((ft) => {
+    if (ft.classList.contains('dragging')) return;
+    const x = parseFloat(ft.style.left) || 0, y = parseFloat(ft.style.top) || 0;
+    let t;
+    if (peek) t = 1;
+    else {
+      const cx = r.width * x / 100 + 26, cy = r.height * y / 100 + 26;
+      const dist = Math.hypot(mX - cx, mY - cy);
+      t = Math.max(0, Math.min(1, (Rf - dist) / (Rf - Rn)));
+      t = t * t * (3 - 2 * t); // تنعيم (smoothstep) ليبدو الظهور سينمائياً
+    }
+    // اتجاه الاختباء: نحو أقرب حافة (اليمين أو الأسفل)
+    const toRight = (100 - x) <= (100 - y);
+    ft.style.setProperty('--t', t.toFixed(3));
+    ft.style.setProperty('--rx', (toRight ? 175 : 0) + 'px');
+    ft.style.setProperty('--ry', (toRight ? 0 : 175) + 'px');
+    ft.style.pointerEvents = t > 0.45 ? 'auto' : 'none';
+  });
+}
+function setupReveal() {
+  const wrap = $('#bwrap'), host = $('#toolsfree'); if (!wrap || !host) return;
+  wrap.addEventListener('pointermove', (e) => { const r = host.getBoundingClientRect(); mX = e.clientX - r.left; mY = e.clientY - r.top; scheduleReveal(); });
+  wrap.addEventListener('pointerleave', () => { mX = -99999; mY = -99999; scheduleReveal(); });
+  // مقدّمة: تظهر كل الأدوات لحظةً ثم تختبئ في الحواف
+  wrap.classList.add('allpeek'); scheduleReveal();
+  setTimeout(() => { wrap.classList.remove('allpeek'); scheduleReveal(); }, 2400);
+}
 // سحب الأدوات لإعادة ترتيبها، مع تمييز السحب عن النقر
 function setupTools() {
   const host = $('#toolsfree'), wrap = $('#bwrap'); if (!host || !wrap) return;
@@ -313,7 +357,7 @@ function setupTools() {
   const end = () => {
     if (!d) return;
     if (d.ft._moved) { const p = loadPos(); p[d.key] = { x: parseFloat(d.ft.style.left), y: parseFloat(d.ft.style.top) }; savePos(p); d.ft.classList.remove('dragging'); }
-    d = null;
+    d = null; scheduleReveal();
   };
   host.addEventListener('pointerup', end); host.addEventListener('pointercancel', end);
   // إلغاء النقر إذا كان سحباً
@@ -374,6 +418,7 @@ document.addEventListener('click', async (e) => {
   else if (k === 'resetpos') resetToolPos();
   else if (k === 'live') { if (LIVE) openLive(LIVE); else toast('البث متاح داخل الفصل فقط', 1); }
   else if (k === 'students') { if (SESSION) SESSION(); else toast('لوحة الطلاب متاحة داخل الفصل', 1); }
+  else if (k === 'teacher') openTeacherCard({ key: teacherKey(), name: (TEACHER && TEACHER.name) || '', canEdit: teacherCanEdit(), onPin: () => pinTeacherCard($('#bwrap'), teacherKey()) });
   else if (k === 'note') addNote();
   else if (k === 'lesson') openLessonPicker();
   else if (k === 'img') pickImage();

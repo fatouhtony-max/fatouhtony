@@ -387,3 +387,58 @@ html.living{overflow:hidden}
 @keyframes celin{from{transform:scale(.5);opacity:0}}
 .celebrate.out{animation:celout .5s ease forwards}@keyframes celout{to{opacity:0;transform:scale(1.1)}}
 .conf{position:fixed;inset:0;z-index:149;pointer-events:none}
+
+/* ---------- بطاقة المعلم: نافذة العرض + المحرّر + التثبيت على السبورة ---------- */
+.btn.danger{background:var(--red,#D62828);color:#fff}
+.fld{display:block;text-align:right;margin:8px 0}
+.fld>span{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:4px}
+.teachcard{text-align:center;padding:6px 4px 2px}
+.teachedit{text-align:center}
+.tc-ph{width:128px;height:128px;margin:0 auto 10px;border-radius:50%;overflow:hidden;display:grid;place-items:center;
+  background:linear-gradient(145deg,var(--navy),var(--deep));color:var(--gold2);
+  border:4px solid transparent;background-origin:border-box;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 55%,transparent),0 10px 26px -10px rgba(0,0,0,.6)}
+.tc-ph img{width:100%;height:100%;object-fit:cover}
+.tc-ini{font:900 46px/1 'Reem Kufi',serif;color:var(--gold2)}
+.tc-edit{cursor:default;width:120px;height:120px}
+.tc-name{font:800 22px/1.3 'Reem Kufi',serif;color:var(--navy);margin:4px 0 6px}
+:root[data-theme=dark] .tc-name{color:var(--gold2)}
+.tc-sub{display:inline-block;background:var(--gg);color:var(--deep);font-weight:800;font-size:14px;
+  padding:4px 16px;border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5);margin-bottom:8px}
+.tc-desc{color:var(--ink);font-size:15px;line-height:1.7;max-width:360px;margin:6px auto 0}
+/* البطاقة المصغّرة المثبّتة على السبورة */
+.teachpin{position:absolute;z-index:40;display:flex;align-items:center;gap:9px;cursor:grab;touch-action:none;
+  background:linear-gradient(145deg,var(--navy),var(--deep));color:#fff;border:2px solid var(--gold);
+  border-radius:16px;padding:7px 14px 7px 8px;box-shadow:0 10px 24px -10px rgba(0,0,0,.65);max-width:230px;user-select:none}
+.teachpin:active{cursor:grabbing}
+.teachpin .tp-ph{width:48px;height:48px;border-radius:50%;overflow:hidden;flex:0 0 auto;display:grid;place-items:center;
+  background:var(--deep);border:2px solid var(--gold2)}
+.teachpin .tp-ph img{width:100%;height:100%;object-fit:cover}
+.teachpin .tp-ph .tc-ini{font-size:20px}
+.teachpin .tp-tx{display:flex;flex-direction:column;line-height:1.3;overflow:hidden}
+.teachpin .tp-tx b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.teachpin .tp-tx span{font-size:12px;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.teachpin .tp-x{position:absolute;top:-9px;left:-9px;width:22px;height:22px;border-radius:50%;border:0;cursor:pointer;
+  background:var(--red,#D62828);color:#fff;font-size:15px;line-height:1;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+
+/* ---------- ظهور سينمائي للأدوات: مدسوسة في حواف السبورة، تطلع «من العدم» قرب المؤشر ---------- */
+.freetools .ftool{--t:0;--rx:0px;--ry:0px;opacity:var(--t);
+  transform:translate(calc(var(--rx) * (1 - var(--t))),calc(var(--ry) * (1 - var(--t)))) scale(calc(.16 + .84 * var(--t)));
+  transition:transform .34s cubic-bezier(.2,.9,.25,1),opacity .26s ease;will-change:transform,opacity}
+.freetools .ftool.dragging{--t:1;opacity:1;transform:none;transition:none;z-index:30}
+.boardwrap.allpeek .ftool{--t:1;opacity:1}
+/* البطاقات الداخلية مصمتة دائماً — الظهور يتحكّم به الغلاف .ftool فقط (مش شفاف) */
+.freetools .ftool .cbtn,.freetools .ftool .sw,.freetools .ftool .bty,.freetools .ftool .vsz,.freetools .ftool .sizef{opacity:1!important}
+.freetools .ftool:hover{z-index:20}
+/* دوائر مودرن راقية: تدرّج كروي كحلي، حلقة ذهبية، عمق داخلي */
+.freetools .cbtn .cg{width:54px;height:54px;font-size:24px;border:0;
+  background:radial-gradient(130% 130% at 32% 24%,#2d4490 0%,var(--navy) 56%,var(--deep) 100%);color:#fff;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 62%,transparent),0 11px 22px -7px rgba(0,0,0,.72),
+    inset 0 2px 6px rgba(255,255,255,.2),inset 0 -7px 13px rgba(0,0,0,.4)}
+.freetools .cbtn.on .cg,.freetools .cbtn.gold .cg{
+  background:radial-gradient(130% 130% at 32% 24%,#ffeaa6 0%,var(--gold) 68%,var(--gold3) 100%);color:var(--deep);
+  box-shadow:0 0 0 2px var(--gold2),0 11px 24px -7px color-mix(in srgb,var(--gold) 72%,transparent),inset 0 2px 6px rgba(255,255,255,.55)}
+.freetools .cbtn.danger .cg{
+  background:radial-gradient(130% 130% at 32% 24%,#ff8585 0%,var(--red,#D62828) 68%,#8f1d1d 100%);
+  box-shadow:0 0 0 2px rgba(255,120,120,.55),0 11px 22px -7px rgba(0,0,0,.6),inset 0 2px 6px rgba(255,255,255,.28)}
+.freetools .cbtn:hover .cg{filter:brightness(1.08)}
