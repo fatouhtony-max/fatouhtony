@@ -7,6 +7,7 @@ import { $, toast, modal, closeModal, esc, ico } from './ui.js';
 import { openPresentation } from './present.js';
 import { openLive } from './live.js';
 import { openTeacherCard, pinTeacherCard, mountTeacherPin } from './teacher.js';
+import { openRuleBoard } from './rules.js';
 
 const BGS = { chalk: ['سبورة خضراء', '#1f4d3a'], navy: ['سبورة كحلية', '#0B1F5C'], white: ['سبورة بيضاء', '#ffffff'], arabic: ['سبورة الخط العربي', '#fffdf5'], english: ['سبورة إنجليزي', '#fffdf5'], grid: ['شبكة مربعات', '#ffffff'], lined: ['كراسة مسطّرة', '#fffdf5'] };
 const BCOL = { dark: ['#ffffff', '#F6D365', '#ff6b6b', '#7dd3fc', '#86efac'], light: ['#0B1F5C', '#D62828', '#0f7b5f', '#C9971C', '#111111'] };
@@ -65,6 +66,7 @@ function toolSet() {
   if (LIVE) left.push({ key: 'live', bd: 'live', g: '🔴', l: 'بث مباشر', cls: 'gold' });
   if (SESSION) left.push({ key: 'students', bd: 'students', g: '🎓', l: 'الطلاب', cls: 'gold' });
   left.push({ key: 'teacher', bd: 'teacher', g: '🧑‍🏫', l: 'بطاقة المعلم', cls: 'gold' });
+  left.push({ key: 'rule', bd: 'rule', g: '📋', l: 'لوحة القاعدة', cls: 'gold' });
   ['pen', 'hl', 'eraser', 'line', 'arrow', 'rect', 'circle', 'text', 'select', 'hand'].forEach((k) => left.push(tl(k)));
   left.push({ key: 'note', bd: 'note', g: '🗒️', l: 'ملاحظة' });
   left.push({ key: 'img', bd: 'img', g: '🖼️', l: 'صورة' });
@@ -454,6 +456,7 @@ document.addEventListener('click', async (e) => {
   else if (k === 'live') { if (LIVE) openLive(LIVE); else toast('البث متاح داخل الفصل فقط', 1); }
   else if (k === 'students') { if (SESSION) SESSION(); else toast('لوحة الطلاب متاحة داخل الفصل', 1); }
   else if (k === 'teacher') openTeacherCard({ key: teacherKey(), name: (TEACHER && TEACHER.name) || '', canEdit: teacherCanEdit(), onPin: () => pinTeacherCard($('#bwrap'), teacherKey()) });
+  else if (k === 'rule') openRuleBoard('madd');
   else if (k === 'note') addNote();
   else if (k === 'lesson') openLessonPicker();
   else if (k === 'img') pickImage();
