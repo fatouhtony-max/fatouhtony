@@ -758,3 +758,7 @@ html.dashmode #app .dashpage{padding-top:0;padding-bottom:20px}
 /* الصفحات الداخلية (قسم/درس/اختبار) تأخذ عرضاً مريحاً وخلفية داكنة متناسقة */
 html.dashmode #app > .band,html.dashmode #app .band{background:transparent!important}
 html.dashmode #app .wrap{color:var(--ink)}
+
+/* شارة الإصدار (لتأكيد وصول النسخة الجديدة) */
+.verbadge{display:inline-block;font-size:10px;font-weight:800;color:#06122e;background:linear-gradient(135deg,var(--gold2,#7dd3fc),var(--gold,#38bdf8));
+  padding:2px 8px;border-radius:999px;margin-inline-start:6px;vertical-align:middle;box-shadow:0 2px 6px -1px rgba(0,0,0,.4)}
