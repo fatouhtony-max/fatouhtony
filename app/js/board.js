@@ -51,7 +51,38 @@ let BTEST = null;
 export function setBoardTest(fn) { BTEST = fn; }
 
 // ---------------------------------------------------------------- أدوات حرّة قابلة للسحب (دوائر عمودية، يغيّر المعلم أماكنها)
-const TOOL_ICON = { pen: '✏️', hl: '🖍️', eraser: '🧽', line: '╱', arrow: '↗', rect: '▭', circle: '◯', text: 'أ', select: '✥', hand: '✋' };
+// أيقونات SVG خطّية نظيفة (بدل الإيموجي) — تأخذ لون النص تلقائياً
+const I = (p) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICONS = {
+  pen: I('<path d="M16.5 3.5l4 4L8 20l-5 1 1-5z"/><path d="M14 6l4 4"/>'),
+  hl: I('<path d="M4 20h5l9-9-5-5-9 9z"/><path d="M13 6l5 5"/><path d="M3 20h6"/>'),
+  eraser: I('<path d="M7 18l-4-4 8-8 8 8-4 4z"/><path d="M7 18h12"/>'),
+  line: I('<path d="M5 19L19 5"/>'),
+  arrow: I('<path d="M5 19L19 5"/><path d="M11 5h8v8"/>'),
+  rect: I('<rect x="4" y="6" width="16" height="12" rx="2"/>'),
+  circle: I('<circle cx="12" cy="12" r="8"/>'),
+  text: I('<path d="M5 6h14"/><path d="M12 6v13"/>'),
+  select: I('<path d="M5 3l6 16 2.3-6.4L20 10z"/>'),
+  hand: I('<path d="M8 11V6a1.5 1.5 0 013 0v5m0-4a1.5 1.5 0 013 0v4m0-2a1.5 1.5 0 013 0v5a6 6 0 01-6 6 6 6 0 01-5-2.6L8.5 15"/>'),
+  exit: I('<path d="M6 6l12 12M18 6L6 18"/>'),
+  lesson: I('<path d="M4 5h7a2 2 0 012 2v12a2 2 0 00-2-2H4z"/><path d="M20 5h-7a2 2 0 00-2 2v12a2 2 0 012-2h7z"/>'),
+  live: I('<circle cx="12" cy="12" r="2.5"/><path d="M6.5 6.5a8 8 0 000 11M17.5 6.5a8 8 0 010 11"/>'),
+  students: I('<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0112 0"/><circle cx="17.5" cy="9" r="2.3"/><path d="M15 20a5 5 0 016-3.5"/>'),
+  teacher: I('<circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0116 0"/>'),
+  rule: I('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>'),
+  note: I('<path d="M5 4h14v10l-5 5H5z"/><path d="M19 14h-5v5"/>'),
+  img: I('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/>'),
+  spot: I('<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),
+  curtain: I('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>'),
+  zin: I('<circle cx="11" cy="11" r="6.5"/><path d="M11 8v6M8 11h6M20 20l-4.5-4.5"/>'),
+  zout: I('<circle cx="11" cy="11" r="6.5"/><path d="M8 11h6M20 20l-4.5-4.5"/>'),
+  undo: I('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12H8"/>'),
+  redo: I('<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h6"/>'),
+  clear: I('<path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/>'),
+  full: I('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+  dl: I('<path d="M12 4v10M8 11l4 4 4-4M5 19h14"/>'),
+};
+const TOOL_ICON = { pen: ICONS.pen, hl: ICONS.hl, eraser: ICONS.eraser, line: ICONS.line, arrow: ICONS.arrow, rect: ICONS.rect, circle: ICONS.circle, text: ICONS.text, select: ICONS.select, hand: ICONS.hand };
 const TOOL_LBL = { pen: 'قلم', hl: 'تمييز', eraser: 'ممحاة', line: 'خط', arrow: 'سهم', rect: 'مستطيل', circle: 'دائرة', text: 'نص', select: 'تحريك', hand: 'يد' };
 const POSKEY = 'imt_toolpos_v1';
 const loadPos = () => { try { return JSON.parse(localStorage.getItem(POSKEY) || '{}'); } catch { return {}; } };
@@ -61,25 +92,25 @@ export function resetToolPos() { try { localStorage.removeItem(POSKEY); } catch 
 function toolSet() {
   const left = [];
   const tl = (k) => ({ key: 't_' + k, bd: 'tool', id: k, g: TOOL_ICON[k], l: TOOL_LBL[k], on: B.tool === k });
-  left.push({ key: 'exit', bd: 'exit', g: '✕', l: 'خروج', cls: 'danger' });
-  left.push({ key: 'lesson', bd: 'lesson', g: '📚', l: 'الدرس' + (LESSONS.items.length ? ' (' + toArNum(LESSONS.items.length) + ')' : ''), cls: 'gold' });
-  if (LIVE) left.push({ key: 'live', bd: 'live', g: '🔴', l: 'بث مباشر', cls: 'gold' });
-  if (SESSION) left.push({ key: 'students', bd: 'students', g: '🎓', l: 'الطلاب', cls: 'gold' });
-  left.push({ key: 'teacher', bd: 'teacher', g: '🧑‍🏫', l: 'بطاقة المعلم', cls: 'gold' });
-  left.push({ key: 'rule', bd: 'rule', g: '📋', l: 'لوحة القاعدة', cls: 'gold' });
+  left.push({ key: 'exit', bd: 'exit', g: ICONS.exit, l: 'خروج', cls: 'danger' });
+  left.push({ key: 'lesson', bd: 'lesson', g: ICONS.lesson, l: 'الدرس' + (LESSONS.items.length ? ' (' + toArNum(LESSONS.items.length) + ')' : ''), cls: 'gold' });
+  if (LIVE) left.push({ key: 'live', bd: 'live', g: ICONS.live, l: 'بث مباشر', cls: 'gold' });
+  if (SESSION) left.push({ key: 'students', bd: 'students', g: ICONS.students, l: 'الطلاب', cls: 'gold' });
+  left.push({ key: 'teacher', bd: 'teacher', g: ICONS.teacher, l: 'بطاقة المعلم', cls: 'gold' });
+  left.push({ key: 'rule', bd: 'rule', g: ICONS.rule, l: 'لوحة القاعدة', cls: 'gold' });
   ['pen', 'hl', 'eraser', 'line', 'arrow', 'rect', 'circle', 'text', 'select', 'hand'].forEach((k) => left.push(tl(k)));
-  left.push({ key: 'note', bd: 'note', g: '🗒️', l: 'ملاحظة' });
-  left.push({ key: 'img', bd: 'img', g: '🖼️', l: 'صورة' });
-  left.push({ key: 'spot', bd: 'spot', g: '🔦', l: 'إضاءة', on: B.reveal === 'spot' });
-  left.push({ key: 'curtain', bd: 'curtain', g: '🎭', l: 'ستارة', on: B.reveal === 'curtain' });
-  left.push({ key: 'zin', bd: 'zoom', id: '1', g: '＋', l: 'تكبير' });
+  left.push({ key: 'note', bd: 'note', g: ICONS.note, l: 'ملاحظة' });
+  left.push({ key: 'img', bd: 'img', g: ICONS.img, l: 'صورة' });
+  left.push({ key: 'spot', bd: 'spot', g: ICONS.spot, l: 'إضاءة', on: B.reveal === 'spot' });
+  left.push({ key: 'curtain', bd: 'curtain', g: ICONS.curtain, l: 'ستارة', on: B.reveal === 'curtain' });
+  left.push({ key: 'zin', bd: 'zoom', id: '1', g: ICONS.zin, l: 'تكبير' });
   left.push({ key: 'zlbl', bd: 'zoom', id: '0', g: '<span class="zlbl">' + Math.round(view.k * 100) + '٪</span>', l: 'الحجم' });
-  left.push({ key: 'zout', bd: 'zoom', id: '-1', g: '−', l: 'تصغير' });
-  left.push({ key: 'undo', bd: 'undo', g: '↶', l: 'تراجع' });
-  left.push({ key: 'redo', bd: 'redo', g: '↷', l: 'إعادة' });
-  left.push({ key: 'clear', bd: 'clear', g: '🗑️', l: 'مسح' });
-  left.push({ key: 'full', bd: 'full', g: '⛶', l: 'ملء' });
-  left.push({ key: 'dl', bd: 'dl', g: '⬇️', l: 'تنزيل' });
+  left.push({ key: 'zout', bd: 'zoom', id: '-1', g: ICONS.zout, l: 'تصغير' });
+  left.push({ key: 'undo', bd: 'undo', g: ICONS.undo, l: 'تراجع' });
+  left.push({ key: 'redo', bd: 'redo', g: ICONS.redo, l: 'إعادة' });
+  left.push({ key: 'clear', bd: 'clear', g: ICONS.clear, l: 'مسح' });
+  left.push({ key: 'full', bd: 'full', g: ICONS.full, l: 'ملء' });
+  left.push({ key: 'dl', bd: 'dl', g: ICONS.dl, l: 'تنزيل' });
   const right = [];
   right.push({ key: 'penset', kind: 'penset' }); // أيقونة واحدة تجمع ألوان الخط وسُمكه
   Object.entries(BGS).forEach(([k, v]) => right.push({ key: 'bg_' + k, kind: 'bg', id: k, v, on: B.bg === k }));

@@ -731,3 +731,7 @@ html.dashmode, html.dashmode body{background:
 .rtcell:hover{background:color-mix(in srgb,var(--c) 22%,#0b1733)}
 .rtcell .rtt b{color:var(--c);font-size:22px}.rtcell .rtw{color:#aebbdc;font-size:15px}
 @media(max-width:820px){.rbgrid{grid-template-columns:1fr;grid-template-areas:'target' 'madd' 'tanwin'}}
+
+/* حجم أيقونات SVG داخل دوائر أدوات السبورة */
+.freetools .cbtn .cg .ic{width:26px;height:26px;display:block}
+.freetools .cbtn.danger .cg .ic,.freetools .cbtn.gold .cg .ic{stroke:currentColor}
