@@ -25,7 +25,7 @@ export function openPresentation({ title, section, paras, start = 0, layout, uni
   const per = letters ? 1 : (layout === 'grid' ? 6 : (pr.per || 1));
   P = {
     title, section, paras, i: start, lettersLesson: letters,
-    fs: pr.fs || (letters ? 200 : 72), font: pr.font ?? 0, bg: pr.bg || 'paper',
+    fs: pr.fs || (letters ? 200 : 72), font: pr.font ?? 0, bg: pr.bg || 'theme',
     per, unit: letters ? 'letter' : (unit || pr.unit || 'word'),
     madd: pr.madd ?? true, cText: pr.cText || '', cMadd: pr.cMadd || '#38bdf8',
     reveal: false, shown: 0, tool: 'none', ink: {}, hl: {}, _units: null,
