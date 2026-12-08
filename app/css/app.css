@@ -151,6 +151,8 @@ html.presenting{overflow:hidden}html.presenting #dock,html.presenting #lookp{dis
 .pslide{position:relative;flex:1;max-width:1200px;height:100%;max-height:78vh;display:grid;place-items:center;background:#fffef8;color:#10183a;border-radius:24px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);border:3px solid var(--gold);overflow:hidden;animation:pin .35s ease}
 .pbg-chalk .pslide{background:#1f4d3a;color:#fff;border-color:#7a4a1f;border-width:10px}
 .pbg-night .pslide{background:#14141c;color:#f5f0e1}
+.pbg-theme .pslide{background:linear-gradient(170deg,var(--surf),var(--surf2));color:var(--ink);border-color:color-mix(in srgb,var(--gold) 55%,transparent);border-width:2px}
+.pbg-theme .ps-tr{color:var(--mut)}
 @keyframes pin{from{opacity:0;transform:translateY(10px) scale(.98)}}
 .ptext{padding:clamp(18px,4vw,60px);line-height:1.9;text-align:center;font-weight:700;max-height:100%;overflow:auto;text-wrap:balance}
 .pw{transition:opacity .25s,background .2s;border-radius:8px;padding:0 3px}
