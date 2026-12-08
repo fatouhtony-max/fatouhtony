@@ -64,7 +64,7 @@ function publicChrome(active = 'home') {
   let top = document.getElementById('ntop');
   if (!top) { top = document.createElement('header'); top.id = 'ntop'; document.body.appendChild(top); }
   top.className = 'dtop';
-  top.innerHTML = `<a class="dbrand" href="/" data-link style="text-decoration:none;color:inherit"><span class="dbk">📖</span><div><b>منصة الامتياز</b><span>لتعليم اللغة العربية</span></div></a>
+  top.innerHTML = `<a class="dbrand" href="/" data-link style="text-decoration:none;color:inherit"><span class="dbk">📖</span><div><b>منصة الامتياز <span class="verbadge">نسخة جديدة ✦</span></b><span>لتعليم اللغة العربية</span></div></a>
     <div class="dsearch"><span class="dsic">🔍</span><input id="dq" type="search" placeholder="ابحث عن درس، حرف، أو موضوع…" aria-label="بحث"></div>
     <div class="dthemes" role="group" aria-label="الثيم">${['midnight', 'amberdark', 'emab', 'cviolet'].map((t) => `<button class="tdot t-${t}${document.documentElement.dataset.skin === t ? ' on' : ''}" data-look="skin" data-id="${t}" aria-label="ثيم ${t}"></button>`).join('')}<button class="dtpal" data-look="x" title="المظهر">🎨</button></div>
     <a class="dtbtn" href="${WA}" target="_blank" rel="noopener" aria-label="واتساب">${WA_SVG}</a>
