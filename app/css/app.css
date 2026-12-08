@@ -650,9 +650,9 @@ html.dashmode[data-skin=cviolet], html.dashmode[data-skin=cviolet] body{backgrou
 
 /* ======================= ربط اللوحة الرئيسية بالثيم النشط (كل الثيمات تغيّر الشكل) ======================= */
 html.dashmode, html.dashmode body{background:
-  radial-gradient(1100px 560px at 82% -8%,color-mix(in srgb,var(--gold) 16%,transparent),transparent),
-  radial-gradient(800px 460px at 0% 0%,color-mix(in srgb,var(--royal) 22%,transparent),transparent),
-  linear-gradient(160deg,var(--bg),var(--deep))!important}
+  radial-gradient(1100px 560px at var(--px,82%) var(--py,-8%),color-mix(in srgb,var(--gold) 16%,transparent),transparent),
+  radial-gradient(800px 460px at var(--qx,2%) var(--qy,4%),color-mix(in srgb,var(--royal) 22%,transparent),transparent),
+  linear-gradient(160deg,var(--bg),var(--deep))!important;transition:background-position .2s ease-out}
 .dwelcome{background:linear-gradient(120deg,var(--navy),var(--deep))!important;border-color:color-mix(in srgb,var(--gold) 26%,var(--line))!important}
 .dwelcome::before{background:radial-gradient(500px 200px at 12% 0%,color-mix(in srgb,var(--gold) 18%,transparent),transparent)!important}
 .dstart{background:linear-gradient(135deg,var(--gold2),var(--gold))!important;color:var(--deep)!important;box-shadow:0 12px 26px -10px color-mix(in srgb,var(--gold) 70%,transparent)!important}
