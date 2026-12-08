@@ -18,7 +18,7 @@ let P = null;
 const pref = () => { try { return JSON.parse(localStorage.getItem('imt_pres') || '{}'); } catch { return {}; } };
 const savePref = () => { try { localStorage.setItem('imt_pres', JSON.stringify({ fs: P.fs, font: P.font, bg: P.bg, per: P.per, unit: P.unit, madd: P.madd, cText: P.cText, cMadd: P.cMadd })); } catch { /* لا شيء */ } };
 
-export function openPresentation({ title, section, paras, start = 0, layout, unit }) {
+export function openPresentation({ title, section, paras, start = 0, layout, unit, onTest }) {
   const pr = pref();
   const letters = isLettersLesson(title, section, unit);
   // درس الحروف: مربع واحد دائماً، حرفاً حرفاً. باقي الدروس: كلمات بعرض سينمائي يختار عدده بالأرقام.
@@ -27,9 +27,9 @@ export function openPresentation({ title, section, paras, start = 0, layout, uni
     title, section, paras, i: start, lettersLesson: letters,
     fs: pr.fs || (letters ? 200 : 72), font: pr.font ?? 0, bg: pr.bg || 'paper',
     per, unit: letters ? 'letter' : (unit || pr.unit || 'word'),
-    madd: pr.madd ?? true, cText: pr.cText || '', cMadd: pr.cMadd || '#e11d48',
+    madd: pr.madd ?? true, cText: pr.cText || '', cMadd: pr.cMadd || '#38bdf8',
     reveal: false, shown: 0, tool: 'none', ink: {}, hl: {}, _units: null,
-    extra: [], _baseLen: 0, editing: null,
+    extra: [], _baseLen: 0, editing: null, onTest: onTest || null,
   };
   let el = document.getElementById('pres');
   if (!el) { el = document.createElement('div'); el.id = 'pres'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'عرض الدرس'); document.body.appendChild(el); }
@@ -64,16 +64,77 @@ function units() { const b = baseUnits(); P._baseLen = b.length; return b.concat
 const U = () => (P._units || (P._units = units()));
 function setUnit(u) { P.unit = u; P._units = null; P.i = 0; P.shown = 0; savePref(); render(); }
 
-// تلوين المدّ والسكون داخل كلمة/حرف (يميّزها المعلم بلون)
+// ---------------------------------------------------------------- التلوين الدلالي للحركات والتنوين والمدّ
+// فتحة/تنوين فتح = ذهبي، كسرة/تنوين كسر = أخضر، ضمة/تنوين ضم ومدّ = أزرق سماوي، سكون = مميّز
+const HARAKA = {
+  'َ': 'fat', 'ً': 'fat', // فتحة، تنوين فتح
+  'ِ': 'kas', 'ٍ': 'kas', // كسرة، تنوين كسر
+  'ُ': 'dam', 'ٌ': 'dam', // ضمة، تنوين ضم
+  'ٰ': 'dam', // ألف خنجرية (مدّ)
+};
+const TANWIN = /[ًٌٍ]/;
+const SHADDA = 'ّ';
+// صنف اللون لمجموعة (حرف + حركاته)
+function segClass(base, marks) {
+  for (const m of marks) if (HARAKA[m]) return 'h' + HARAKA[m];
+  if (MADD.test(base)) return 'hmad';
+  if (marks.includes('ْ')) return 'hsuk';
+  return '';
+}
 function colorChars(txt) {
-  let out = '';
-  for (const ch of txt) {
-    if (P.madd && MADD.test(ch)) out += `<b class="pmadd">${esc(ch)}</b>`;
-    else if (P.madd && SUKOON.test(ch)) out += `<b class="psuk">${esc(ch)}</b>`;
-    else out += esc(ch);
+  if (!P.madd) return esc(txt);
+  const chars = [...txt]; let out = '';
+  for (let k = 0; k < chars.length; k++) {
+    const ch = chars[k];
+    if (/\s/.test(ch)) { out += ch; continue; }
+    let marks = '';
+    while (k + 1 < chars.length && MARKS.test(chars[k + 1])) { marks += chars[k + 1]; k++; }
+    const cls = segClass(ch, marks), seg = esc(ch + marks);
+    out += cls ? `<b class="${cls}">${seg}</b>` : seg;
   }
   return out;
 }
+// اللون الغالب للكلمة (لرأس البطاقة): آخر تنوين، وإلا آخر حركة، وإلا مدّ
+function dominant(txt) {
+  let d = '';
+  for (const ch of txt) if (TANWIN.test(ch)) d = HARAKA[ch];
+  if (!d) for (const ch of txt) if (HARAKA[ch]) d = HARAKA[ch];
+  if (!d && [...txt].some((c) => MADD.test(c))) d = 'mad';
+  return d || 'dam';
+}
+// تفكيك الكلمة إلى حروفها (بَـ + ا + ب = باب)
+function decomp(txt) {
+  const g = splitLetters(txt);
+  if (g.length < 2) return '';
+  return g.map((x) => esc(x)).join(' + ') + ' = ' + esc(txt);
+}
+// نطق لاتيني تقريبي للكلمة المشكّلة
+const TR = { 'ا': 'ā', 'أ': 'a', 'إ': 'i', 'آ': 'ā', 'ء': 'ʾ', 'ؤ': 'ʾ', 'ئ': 'ʾ', 'ب': 'b', 'ت': 't', 'ة': 'h', 'ث': 'th', 'ج': 'j', 'ح': 'ḥ', 'خ': 'kh', 'د': 'd', 'ذ': 'dh', 'ر': 'r', 'ز': 'z', 'س': 's', 'ش': 'sh', 'ص': 'ṣ', 'ض': 'ḍ', 'ط': 'ṭ', 'ظ': 'ẓ', 'ع': 'ʿ', 'غ': 'gh', 'ف': 'f', 'ق': 'q', 'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ه': 'h', 'و': 'w', 'ي': 'y', 'ى': 'ā' };
+const VOW = { 'َ': 'a', 'ُ': 'u', 'ِ': 'i', 'ً': 'an', 'ٌ': 'un', 'ٍ': 'in', 'ٰ': 'ā' };
+function translit(txt) {
+  const chars = [...txt]; let out = '', prevFat = false, prevTanFat = false;
+  for (let k = 0; k < chars.length; k++) {
+    const ch = chars[k];
+    if (/\s/.test(ch)) { out += ' '; prevFat = prevTanFat = false; continue; }
+    let marks = '';
+    while (k + 1 < chars.length && MARKS.test(chars[k + 1])) { marks += chars[k + 1]; k++; }
+    if (ch === 'ا' || ch === 'ى') { // ألف المدّ أو ألف التنوين الصامتة
+      if (prevTanFat) { prevFat = prevTanFat = false; continue; }
+      if (prevFat && out.endsWith('a')) { out = out.slice(0, -1) + 'ā'; } else { out += 'ā'; }
+      prevFat = prevTanFat = false; continue;
+    }
+    let c = TR[ch] ?? '';
+    if (ch === 'و' && !/[َُِ]/.test(marks)) c = 'ū';
+    else if (ch === 'ي' && !/[َُِ]/.test(marks)) c = 'ī';
+    if (marks.includes(SHADDA)) c += c;
+    let v = ''; for (const m of marks) if (VOW[m]) v = VOW[m];
+    out += c + v;
+    prevFat = marks.includes('َ'); prevTanFat = marks.includes('ً');
+  }
+  out = out.trim();
+  return out ? out.charAt(0).toUpperCase() + out.slice(1) : '';
+}
+const BOOK_SVG = '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5 8 4.5 5 4.5v12c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2v-12c-3 0-5.5.5-7 2z"/><path d="M12 6.5v11"/></svg>';
 const words = (t) => t.split(/(\s+)/);
 function slideHTML() {
   const t = U()[P.i] || '';
@@ -87,19 +148,31 @@ function slideHTML() {
   }).join('');
 }
 function wordCount() { return words(U()[P.i] || '').filter((w) => !/^\s+$/.test(w)).length; }
+// الشريحة المنفردة: الكلمة كبيرة + النطق اللاتيني + تفكيك الحروف (لغير الحروف المفردة)
+function singleHTML() {
+  const t = U()[P.i] || '', editing = P.editing === P.i, tr = translit(t), dc = decomp(t);
+  const extras = editing ? '' : `${tr ? `<div class="ps-tr">[ ${esc(tr)} ]</div>` : ''}${P.unit === 'word' && dc ? `<div class="ps-dec">${dc}</div>` : ''}`;
+  return `<div class="pslide dom-${dominant(t)}"><div class="ptext ${P.unit !== 'para' ? 'unit' : ''}" style="${textStyle()}">${slideHTML()}</div>${extras}<canvas class="pink" aria-hidden="true"></canvas><i class="plaser" aria-hidden="true"></i></div>`;
+}
 
 const pages = () => Math.ceil(U().length / P.per);
 const curPage = () => Math.floor(P.i / P.per);
+function cellHTML(k, t) {
+  if (t === undefined) return '<div class="pcell empty" aria-hidden="true"></div>';
+  const dom = dominant(t), tr = translit(t), dc = decomp(t);
+  return `<div class="pcell rich dom-${dom}" data-p="cell" data-id="${k}">
+    <div class="pc-head"><button class="pc-au" data-p="say" data-id="${k}" title="استمع" aria-label="استمع">🔊</button><span class="pcn">${toAr(k + 1)}</span></div>
+    <div class="pc-word" data-p="say" data-id="${k}" style="font-family:${FONTS[P.font][0]}">${colorChars(t)}</div>
+    ${tr ? `<div class="pc-tr">[ ${esc(tr)} ]</div>` : ''}
+    ${dc ? `<div class="pc-dec">${dc}</div>` : ''}
+    <div class="pc-ico" aria-hidden="true">${BOOK_SVG}</div>
+  </div>`;
+}
 function gridHTML() {
   const list = U(), start = curPage() * P.per;
-  const cols = P.per === 4 ? 2 : 3, rows = P.per === 4 ? 2 : 2;
+  const cols = P.per === 4 ? 2 : 3, rows = 2;
   let cells = '';
-  for (let j = 0; j < P.per; j++) {
-    const k = start + j, t = list[k];
-    cells += t === undefined
-      ? '<div class="pcell empty" aria-hidden="true"></div>'
-      : `<button class="pcell" data-p="cell" data-id="${k}"><span class="pcn">${toAr(k + 1)}</span><div class="pctx" style="font-family:${FONTS[P.font][0]}">${colorChars(t)}</div></button>`;
-  }
+  for (let j = 0; j < P.per; j++) cells += cellHTML(start + j, list[start + j]);
   return `<div class="pgrid" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${cells}</div>`;
 }
 function textStyle() { return `font-size:${P.fs}px;font-family:${FONTS[P.font][0]}` + (P.cText ? `;--ptxt:${P.cText};color:${P.cText}` : '') + `;--madd:${P.cMadd}`; }
@@ -135,10 +208,13 @@ function render() {
       <button class="prb" data-p="full" title="ملء الشاشة">⛶</button>
     </div></div>
   <div class="prstage"><button class="prarr" dir="ltr" data-p="prev" aria-label="السابق" ${(grid ? curPage() === 0 : P.i === 0) ? 'disabled' : ''}>›</button>
-    ${grid ? gridHTML() : `<div class="pslide"><div class="ptext ${P.unit !== 'para' ? 'unit' : ''}" style="${textStyle()}">${slideHTML()}</div><canvas class="pink" aria-hidden="true"></canvas><i class="plaser" aria-hidden="true"></i></div>`}
+    ${grid ? gridHTML() : singleHTML()}
     <button class="prarr" dir="ltr" data-p="next" aria-label="التالي" ${(grid ? curPage() >= pages() - 1 : P.i >= N - 1) ? 'disabled' : ''}>‹</button></div>
   <div class="pbar"><i style="width:${(grid ? (curPage() + 1) / pages() : (P.i + 1) / N) * 100}%"></i></div>
-  <div class="pthumbs">${list.map((t, k) => `<button class="prth ${k === P.i ? 'on' : ''}" data-p="go" data-id="${k}" aria-label="${toAr(k + 1)}"><b>${toAr(k + 1)}</b><span>${esc(t.slice(0, 30))}</span></button>`).join('')}</div>`;
+  <div class="pctrl"><span class="pc-hint">جرّب بنفسك: اضغط على الكلمة للاستماع إلى النطق</span>
+    <button class="prb" data-p="sayall" title="استمع للكل">🔊 استمع للكل</button>
+    ${P.onTest ? '<button class="prb gold" data-p="test" title="اختبر نفسك">✎ اختبر نفسك</button>' : ''}</div>
+  <div class="pthumbs">${list.map((t, k) => `<button class="prth ${k === P.i ? 'on' : ''}" data-p="go" data-id="${k}" aria-label="${toAr(k + 1)}"><b>${toAr(k + 1)}</b><span>${esc((t || '').slice(0, 30))}</span></button>`).join('')}</div>`;
   if (!grid) mountInk();
   el.querySelector('.prth.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   if (P.editing === P.i) { const inp = el.querySelector('.padd'); if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } }
@@ -174,12 +250,25 @@ function mountInk() {
   cv.onpointermove = (e) => { if (!cur) return; const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; (evs.length ? evs : [e]).forEach((v) => cur.push(pos(v))); drawS(cur.slice(-6)); };
   cv.onpointerup = cv.onpointercancel = () => { cur = null; };
 }
-function speak() {
-  const t = U()[P.i]; if (!t || !window.speechSynthesis) return;
+function speakText(t) {
+  if (!t || !window.speechSynthesis) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(t); u.lang = 'ar-SA'; u.rate = P.unit === 'letter' ? 0.7 : 0.85;
   const v = speechSynthesis.getVoices().find((x) => x.lang?.startsWith('ar')); if (v) u.voice = v;
   speechSynthesis.speak(u);
+}
+function speak(k) { speakText(U()[k == null ? P.i : k]); }
+// استمع للكل: ينطق كلمات الصفحة الحالية تباعاً
+function sayAll() {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const list = U(), start = P.per > 1 ? curPage() * P.per : P.i, end = P.per > 1 ? Math.min(list.length, start + P.per) : start + 1;
+  for (let k = start; k < end; k++) {
+    const t = list[k]; if (!t) continue;
+    const u = new SpeechSynthesisUtterance(t); u.lang = 'ar-SA'; u.rate = P.unit === 'letter' ? 0.7 : 0.85;
+    const v = speechSynthesis.getVoices().find((x) => x.lang?.startsWith('ar')); if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  }
 }
 document.addEventListener('click', async (e) => {
   if (!P) return;
@@ -193,6 +282,9 @@ document.addEventListener('click', async (e) => {
   else if (a === 'unit') setUnit(id);
   else if (a === 'per') { P.per = Number(id); P.i = curPage() * P.per; P.shown = 0; P.editing = null; savePref(); render(); }
   else if (a === 'add') { P.extra.push(''); P._units = null; P.per = 1; P.i = U().length - 1; P.editing = P.i; render(); }
+  else if (a === 'say') { e.stopPropagation(); speak(Number(id)); return; }
+  else if (a === 'sayall') { sayAll(); return; }
+  else if (a === 'test') { if (P.onTest) { const fn = P.onTest; close(); fn(); } return; }
   else if (a === 'cell') { P.i = Number(id); P.per = 1; P.shown = 0; savePref(); render(); }
   else if (a === 'madd') { P.madd = !P.madd; savePref(); render(); }
   else if (a === 'go') go(Number(id));

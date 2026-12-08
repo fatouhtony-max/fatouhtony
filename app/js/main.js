@@ -11,7 +11,7 @@
 import './look.js';
 import { sb, configured, callFn } from './sb.js';
 import { setDock } from './dock.js';
-import { boardHTML, mountBoard, setBoardLessons, setBoardExit, setBoardLive, setBoardSession, setBoardTeacher } from './board.js';
+import { boardHTML, mountBoard, setBoardLessons, setBoardExit, setBoardLive, setBoardSession, setBoardTeacher, setBoardTest } from './board.js';
 import { openLive } from './live.js';
 import { openSession } from './session.js';
 import { openPresentation } from './present.js';
@@ -359,6 +359,7 @@ async function boardPage() {
   app.innerHTML = boardHTML();
   setBoardExit(() => go('/'));
   setBoardTeacher(null);
+  setBoardTest((l) => go('/s/' + l.section));
   mountBoard();
   loadBoardLessons();
 }
@@ -504,7 +505,7 @@ async function dashboard(tab) {
     if (cur === 'lessons') return lessonsTab(sec, T);
     if (cur === 'quizzes') return quizzesTab(sec, T);
     if (cur === 'honor') return honorTab(sec, T);
-    if (cur === 'board') { sec.innerHTML = boardHTML(); setBoardExit(() => go('/' + S.tenant.slug)); setBoardLive(liveInfo()); setBoardSession(openClassSession); setBoardTeacher({ key: S.tenant.id, name: isStaff() ? (S.profile?.full_name || '') : '', canEdit: isStaff() }); mountBoard(); loadBoardLessons(); return; }
+    if (cur === 'board') { sec.innerHTML = boardHTML(); setBoardExit(() => go('/' + S.tenant.slug)); setBoardLive(liveInfo()); setBoardSession(openClassSession); setBoardTeacher({ key: S.tenant.id, name: isStaff() ? (S.profile?.full_name || '') : '', canEdit: isStaff() }); setBoardTest((l) => go('/' + S.tenant.slug + '/quizzes')); mountBoard(); loadBoardLessons(); return; }
     if (cur === 'live') return liveTab(sec);
     if (cur === 'audit') return auditTab(sec, T);
     if (cur === 'settings') return settingsTab(sec, T);
