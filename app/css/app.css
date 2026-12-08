@@ -677,3 +677,15 @@ html.dashmode, html.dashmode body{background:
 .qrlink input{flex:1;min-height:40px;background:#0c1733;border:1px solid #28386b;color:#cdd9f5;border-radius:10px;padding:0 12px;font-size:12px;direction:ltr;text-align:left}
 .qrh{color:#9fb3d9;font-size:12.5px;margin:12px 0 0;line-height:1.6}
 .livebar #liveqr{background:#ffffff1a;color:#fff;border:1px solid #ffffff33}
+
+/* ======================= موجة صوتية متحركة أثناء النطق ======================= */
+.pwave{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);display:flex;align-items:flex-end;gap:5px;height:34px;
+  opacity:0;transition:opacity .2s;pointer-events:none;z-index:40}
+.pwave.on{opacity:1}
+.pwave i{width:5px;height:8px;border-radius:3px;background:var(--gold2,#38bdf8);box-shadow:0 0 8px color-mix(in srgb,var(--gold2,#38bdf8) 70%,transparent)}
+.pwave.on i{animation:pw .7s ease-in-out infinite}
+.pwave.on i:nth-child(2){animation-delay:.08s}.pwave.on i:nth-child(3){animation-delay:.16s}.pwave.on i:nth-child(4){animation-delay:.24s}
+.pwave.on i:nth-child(5){animation-delay:.32s}.pwave.on i:nth-child(6){animation-delay:.4s}.pwave.on i:nth-child(7){animation-delay:.3s}
+.pwave.on i:nth-child(8){animation-delay:.2s}.pwave.on i:nth-child(9){animation-delay:.1s}
+@keyframes pw{0%,100%{height:8px}50%{height:32px}}
+@media(prefers-reduced-motion:reduce){.pwave.on i{animation:none;height:20px}}

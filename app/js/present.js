@@ -250,11 +250,21 @@ function mountInk() {
   cv.onpointermove = (e) => { if (!cur) return; const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; (evs.length ? evs : [e]).forEach((v) => cur.push(pos(v))); drawS(cur.slice(-6)); };
   cv.onpointerup = cv.onpointercancel = () => { cur = null; };
 }
+// موجة صوتية متحركة أثناء النطق
+function wave(on) {
+  const host = document.getElementById('pres'); if (!host) return;
+  let w = host.querySelector('.pwave');
+  if (on) {
+    if (!w) { w = document.createElement('div'); w.className = 'pwave'; w.innerHTML = '<i></i>'.repeat(9); host.appendChild(w); }
+    w.classList.add('on');
+  } else if (w) { w.classList.remove('on'); }
+}
 function speakText(t) {
   if (!t || !window.speechSynthesis) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(t); u.lang = 'ar-SA'; u.rate = P.unit === 'letter' ? 0.7 : 0.85;
   const v = speechSynthesis.getVoices().find((x) => x.lang?.startsWith('ar')); if (v) u.voice = v;
+  u.onstart = () => wave(true); u.onend = () => wave(false); u.onerror = () => wave(false);
   speechSynthesis.speak(u);
 }
 function speak(k) { speakText(U()[k == null ? P.i : k]); }
@@ -263,12 +273,14 @@ function sayAll() {
   if (!window.speechSynthesis) return;
   speechSynthesis.cancel();
   const list = U(), start = P.per > 1 ? curPage() * P.per : P.i, end = P.per > 1 ? Math.min(list.length, start + P.per) : start + 1;
+  let last = null;
   for (let k = start; k < end; k++) {
     const t = list[k]; if (!t) continue;
     const u = new SpeechSynthesisUtterance(t); u.lang = 'ar-SA'; u.rate = P.unit === 'letter' ? 0.7 : 0.85;
     const v = speechSynthesis.getVoices().find((x) => x.lang?.startsWith('ar')); if (v) u.voice = v;
-    speechSynthesis.speak(u);
+    u.onerror = () => wave(false); last = u; speechSynthesis.speak(u);
   }
+  if (last) { wave(true); last.onend = () => wave(false); }
 }
 document.addEventListener('click', async (e) => {
   if (!P) return;
