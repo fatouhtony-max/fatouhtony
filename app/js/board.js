@@ -343,13 +343,13 @@ function setupTools() {
     const ft = e.target.closest('.ftool'); if (!ft || e.target.closest('input')) return;
     ft._moved = false;
     const r = wrap.getBoundingClientRect();
-    d = { ft, key: ft.dataset.tk, sx: e.clientX, sy: e.clientY, rl: r.left, rt: r.top, rw: r.width, rh: r.height };
-    ft.setPointerCapture?.(e.pointerId);
+    d = { ft, key: ft.dataset.tk, pid: e.pointerId, sx: e.clientX, sy: e.clientY, rl: r.left, rt: r.top, rw: r.width, rh: r.height };
+    // ملاحظة: لا نلتقط المؤشر هنا — الالتقاط عند بدء السحب فقط، وإلا تحوّلت النقرة إلى الغلاف ولم تُنفَّذ المهمة
   });
   host.addEventListener('pointermove', (e) => {
     if (!d) return;
     if (!d.ft._moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 6) return;
-    d.ft._moved = true; d.ft.classList.add('dragging');
+    if (!d.ft._moved) { d.ft._moved = true; d.ft.classList.add('dragging'); try { d.ft.setPointerCapture(d.pid); } catch { /* لا شيء */ } }
     const x = Math.max(0, Math.min(95, ((e.clientX - d.rl) / d.rw) * 100));
     const y = Math.max(0, Math.min(93, ((e.clientY - d.rt) / d.rh) * 100));
     d.ft.style.left = x + '%'; d.ft.style.top = y + '%';
