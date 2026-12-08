@@ -245,7 +245,7 @@ html.boarding #hdr,html.boarding #ftr,html.boarding #dock,html.boarding #lookp{d
 /* ---------------- وضع العرض: وحدة الحرف/الكلمة، المدّ، وألوان المعلم ---------------- */
 .pgroup{display:inline-flex;gap:2px;background:rgba(255,255,255,.08);border-radius:10px;padding:2px}
 .pmadd{color:var(--madd,#e11d48)}
-.ptext.unit{font-size:clamp(70px,16vw,220px)!important;font-weight:900;letter-spacing:2px}
+.ptext.unit{font-weight:900;letter-spacing:2px}
 .pcell .pmadd{color:var(--madd,#e11d48)}
 .pclr{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:2px 6px;cursor:pointer;height:40px}
 .pclr span{font-size:12px;font-weight:700}
@@ -467,3 +467,9 @@ html.living{overflow:hidden}
 .freetools .ftool .bty:hover{transform:translateY(-3px) scale(1.08);z-index:20}
 .freetools .ftool .bty:hover .cn{opacity:1}
 .freetools .ftool .bty.on .bsw{border-color:var(--gold2);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 50%,transparent),0 7px 16px -5px rgba(0,0,0,.5)}
+
+/* ---------- عرض الدروس: تمييز السكون، إضافة كلمة، وتسمية درس الحروف ---------- */
+.psuk{color:var(--madd,#e11d48);background:color-mix(in srgb,var(--madd,#e11d48) 16%,transparent);border-radius:6px;padding:0 .12em}
+.plabel{font-size:14px;font-weight:800;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(246,211,101,.35);border-radius:999px;padding:6px 14px;white-space:nowrap}
+.padd{width:min(80%,640px);text-align:center;font:900 clamp(40px,9vw,120px)/1.3 'Noto Naskh Arabic',serif;color:inherit;background:transparent;border:0;border-bottom:4px dashed color-mix(in srgb,var(--gold) 60%,transparent);outline:none;padding:10px}
+.pbg-chalk .padd,.pbg-night .padd{color:#fff}
