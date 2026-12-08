@@ -245,7 +245,7 @@ html.boarding #hdr,html.boarding #ftr,html.boarding #dock,html.boarding #lookp{d
 /* ---------------- وضع العرض: وحدة الحرف/الكلمة، المدّ، وألوان المعلم ---------------- */
 .pgroup{display:inline-flex;gap:2px;background:rgba(255,255,255,.08);border-radius:10px;padding:2px}
 .pmadd{color:var(--madd,#e11d48)}
-.ptext.unit{font-size:clamp(70px,16vw,220px)!important;font-weight:900;letter-spacing:2px}
+.ptext.unit{font-weight:900;letter-spacing:2px}
 .pcell .pmadd{color:var(--madd,#e11d48)}
 .pclr{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:2px 6px;cursor:pointer;height:40px}
 .pclr span{font-size:12px;font-weight:700}
@@ -442,3 +442,69 @@ html.living{overflow:hidden}
   background:radial-gradient(130% 130% at 32% 24%,#ff8585 0%,var(--red,#D62828) 68%,#8f1d1d 100%);
   box-shadow:0 0 0 2px rgba(255,120,120,.55),0 11px 22px -7px rgba(0,0,0,.6),inset 0 2px 6px rgba(255,255,255,.28)}
 .freetools .cbtn:hover .cg{filter:brightness(1.08)}
+
+/* ---------- أيقونة «لون وسُمك» الموحّدة + لوحتها ---------- */
+.freetools .cbtn.penset .cg{display:grid;place-items:center}
+.freetools .cbtn.penset .psc{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25),inset 0 1px 2px rgba(255,255,255,.4)}
+.penpop{position:absolute;z-index:45;background:linear-gradient(160deg,var(--navy),var(--deep));border:2px solid color-mix(in srgb,var(--gold) 55%,transparent);
+  border-radius:18px;padding:12px 14px;box-shadow:0 16px 36px -12px rgba(0,0,0,.7);width:236px;display:flex;flex-direction:column;gap:10px;animation:ppin .18s ease}
+@keyframes ppin{from{opacity:0;transform:translateY(6px) scale(.96)}}
+.penpop .pp-cols{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.penpop .sw{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0;box-shadow:0 3px 8px -2px rgba(0,0,0,.5);transition:transform .12s}
+.penpop .sw:hover{transform:scale(1.12)}
+.penpop .sw.on{border-color:var(--gold2);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 50%,transparent)}
+.penpop .pp-size{display:flex;align-items:center;gap:10px}
+.penpop .pp-lbl{font-size:13px;font-weight:800;color:#fff;white-space:nowrap}
+.penpop .vsz{flex:1;accent-color:var(--gold);min-height:auto}
+.penpop .pp-dot{display:inline-block;border-radius:50%;border:1px solid #fff;flex:0 0 auto}
+
+/* ---------- توحيد أيقونات الخلفية كدوائر (منع التراكب) والاسم عند المرور فقط ---------- */
+.freetools .ftool .bty{width:54px;position:relative;display:grid;place-items:center}
+.freetools .ftool .bty .bsw{width:46px;height:46px;border-radius:50%;border:2px solid color-mix(in srgb,var(--gold) 45%,transparent);box-shadow:0 7px 16px -5px rgba(0,0,0,.6),inset 0 2px 5px rgba(255,255,255,.15)}
+.freetools .ftool .bty .cn{position:absolute;top:118%;left:50%;transform:translateX(-50%);opacity:0;background:#0b1f5c;color:#fff;
+  border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;
+  white-space:nowrap;pointer-events:none;transition:opacity .15s;box-shadow:0 5px 12px -3px rgba(0,0,0,.6);text-shadow:none;z-index:6}
+.freetools .ftool .bty:hover{transform:translateY(-3px) scale(1.08);z-index:20}
+.freetools .ftool .bty:hover .cn{opacity:1}
+.freetools .ftool .bty.on .bsw{border-color:var(--gold2);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 50%,transparent),0 7px 16px -5px rgba(0,0,0,.5)}
+
+/* ---------- عرض الدروس: تمييز السكون، إضافة كلمة، وتسمية درس الحروف ---------- */
+.psuk{color:var(--madd,#e11d48);background:color-mix(in srgb,var(--madd,#e11d48) 16%,transparent);border-radius:6px;padding:0 .12em}
+.plabel{font-size:14px;font-weight:800;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(246,211,101,.35);border-radius:999px;padding:6px 14px;white-space:nowrap}
+.padd{width:min(80%,640px);text-align:center;font:900 clamp(40px,9vw,120px)/1.3 'Noto Naskh Arabic',serif;color:inherit;background:transparent;border:0;border-bottom:4px dashed color-mix(in srgb,var(--gold) 60%,transparent);outline:none;padding:10px}
+.pbg-chalk .padd,.pbg-night .padd{color:#fff}
+
+/* ---------- كروت الدرس الغنية (نمط الوضع الداكن المرجعي): تلوين دلالي + نطق + تفكيك + معنى + صوت ---------- */
+/* ألوان الحركات الدلالية */
+.hfat{color:#f6b73c;text-shadow:0 0 14px rgba(246,183,60,.55)}
+.hkas{color:#2ecc71;text-shadow:0 0 14px rgba(46,204,113,.5)}
+.hdam{color:#38bdf8;text-shadow:0 0 14px rgba(56,189,248,.55)}
+.hmad{color:var(--madd,#38bdf8);text-shadow:0 0 14px color-mix(in srgb,var(--madd,#38bdf8) 55%,transparent)}
+.hsuk{color:#cbd5e1;text-shadow:0 0 10px rgba(203,213,225,.4)}
+/* ألوان البطاقة الغالبة */
+.dom-fat{--dc:#f6b73c}.dom-kas{--dc:#2ecc71}.dom-dam{--dc:#38bdf8}.dom-mad{--dc:#38bdf8}
+/* البطاقة الغنية */
+.pcell.rich{display:flex;flex-direction:column;align-items:center;gap:5px;background:linear-gradient(170deg,#12204e,#0b1733);
+  border:2px solid color-mix(in srgb,var(--dc,#38bdf8) 45%,transparent);border-radius:20px;padding:0 0 10px;overflow:hidden;
+  box-shadow:0 20px 44px -22px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.03) inset;color:#eaf0ff}
+.pcell.rich:hover{transform:translateY(-2px);box-shadow:0 26px 52px -22px rgba(0,0,0,.85)}
+.pc-head{width:100%;display:flex;align-items:center;justify-content:space-between;padding:7px 14px;
+  background:color-mix(in srgb,var(--dc) 20%,transparent);border-bottom:2px solid color-mix(in srgb,var(--dc) 45%,transparent)}
+.pc-au{width:34px;height:34px;border-radius:10px;border:0;cursor:pointer;font-size:15px;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--dc) 35%,#0b1733);color:#fff;box-shadow:0 4px 10px -3px rgba(0,0,0,.6)}
+.pc-au:hover{background:var(--dc);color:#0b1733}
+.pcell.rich .pcn{width:28px;height:28px;border-radius:50%;background:var(--dc);color:#0b1733;font-weight:900;display:grid;place-items:center;font-size:14px}
+.pc-word{font-weight:900;font-size:clamp(30px,4.6vw,66px);line-height:1.45;margin-top:4px;cursor:pointer}
+.pc-tr{font-size:14px;color:#9fb3d9;font-weight:700;direction:ltr}
+.pc-dec{font-size:13.5px;color:#c9d6f0;background:rgba(255,255,255,.05);border-radius:999px;padding:3px 12px}
+.pc-ico{color:var(--dc);margin-top:2px;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--dc) 60%,transparent))}
+.pc-ico svg{width:30px;height:30px}
+/* الشريحة المنفردة: نطق وتفكيك أسفل الكلمة */
+.ps-tr{font-size:clamp(16px,2.4vw,24px);color:#64748b;font-weight:700;direction:ltr;margin-top:4px}
+.pbg-chalk .ps-tr,.pbg-night .ps-tr{color:#9fb3d9}
+.ps-dec{font-size:clamp(15px,2.2vw,22px);font-weight:700;margin-top:8px;background:rgba(127,127,127,.12);border-radius:999px;padding:5px 16px}
+/* شريط التحكم السفلي: استمع للكل / اختبر نفسك */
+.pctrl{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:8px 14px}
+.pc-hint{font-size:13px;color:#8aa0c8;font-weight:700}
+.pctrl .prb{min-height:40px}
+.pctrl .prb.gold{background:var(--gg);color:var(--deep)}
