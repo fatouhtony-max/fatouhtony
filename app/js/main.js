@@ -11,7 +11,9 @@
 import './look.js';
 import { sb, configured, callFn } from './sb.js';
 import { setDock } from './dock.js';
-import { boardHTML, mountBoard, setBoardLessons, setBoardExit } from './board.js';
+import { boardHTML, mountBoard, setBoardLessons, setBoardExit, setBoardLive, setBoardSession, setBoardTeacher } from './board.js';
+import { openLive } from './live.js';
+import { openSession } from './session.js';
 import { openPresentation } from './present.js';
 import { HERO_ART, WA_SVG } from './art.js';
 import { $, esc, ico, LOGO, toAr, toEn, fmtDate, toast, modal, closeModal, ph, empty, download, csv, randomToken, sha256, errMsg } from './ui.js';
@@ -356,8 +358,36 @@ async function boardPage() {
   await sections();
   app.innerHTML = boardHTML();
   setBoardExit(() => go('/'));
+  setBoardTeacher(null);
   mountBoard();
   loadBoardLessons();
+}
+// معلومات الحصة المباشرة للجهة الحالية
+function liveInfo() {
+  if (!S.tenant) return null;
+  return { tenantId: S.tenant.id, tenantName: S.tenant.name, displayName: S.profile?.full_name || '', host: isStaff() };
+}
+// لوحة الطلاب والمكافآت: تحمّل طلاب الفصل، وتحفظ النقاط في لوحة الشرف
+async function openClassSession() {
+  if (!S.tenant) return;
+  const { data } = await sb.from('memberships').select('user_id, profiles(full_name)').eq('tenant_id', S.tenant.id).eq('role', 'student').eq('status', 'active');
+  const students = (data || []).map((m) => ({ id: m.user_id, name: m.profiles?.full_name || 'طالب' }));
+  openSession({
+    tenantKey: S.tenant.id, students, canSave: isStaff(),
+    onSave: async (entries) => {
+      const rows = entries.map((e) => ({ tenant_id: S.tenant.id, student_id: e.id, amount: e.points, reason: 'مكافآت الحصة', created_by: S.session.user.id }));
+      const { error } = await sb.from('points_ledger').insert(rows);
+      if (error) throw error;
+    },
+  });
+}
+function liveTab(sec) {
+  const host = isStaff();
+  sec.innerHTML = ph('الحصة المباشرة', host ? 'ابدأ حصة بالفيديو والصوت ومشاركة الشاشة. شارك الرابط أو اطلب من طلابك فتح نفس التبويب.' : 'ادخل حصة معلمك المباشرة بالفيديو والصوت.')
+    + `<div class="card center"><p class="sm mut">${host ? 'أنت المضيف. عند بدء الحصة يمكنك مشاركة شاشتك أو السبورة، وتظهر كاميرات الطلاب وأصواتهم.' : 'فعّل الكاميرا والمايك عند دخولك. إن لم تبدأ الحصة بعد، انتظر معلمك.'}</p>
+    <button class="btn gold" id="livego">${ico('video')} ${host ? 'ابدأ الحصة المباشرة' : 'ادخل الحصة'}</button>
+    <p class="sm mut" style="margin-top:10px">تعمل الحصة عبر خدمة Jitsi Meet المجانية داخل المنصة.</p></div>`;
+  $('#livego').onclick = () => openLive(liveInfo());
 }
 // يحمّل الدروس المتاحة (مركزية + دروس الجهة إن وُجدت) إلى السبورة
 async function loadBoardLessons() {
@@ -454,10 +484,10 @@ function auditTable(rows, withTenant) {
 // ---------------------------------------------------------------- لوحة الجهة
 function tabsFor() {
   if (isStaff()) {
-    return [['home', 'نظرة عامة', 'grid'], ['members', 'الأعضاء', 'users'], ['lessons', 'الدروس', 'book'], ['board', 'السبورة', 'pen'], ['quizzes', 'الاختبارات والنتائج', 'quiz'],
+    return [['home', 'نظرة عامة', 'grid'], ['members', 'الأعضاء', 'users'], ['lessons', 'الدروس', 'book'], ['board', 'السبورة', 'pen'], ['live', 'حصة مباشرة', 'video'], ['quizzes', 'الاختبارات والنتائج', 'quiz'],
       ...(has('tenant_admin') ? [['audit', 'سجل العمليات', 'chart'], ['settings', 'إعدادات الجهة', 'gear']] : [])];
   }
-  if (has('student')) return [['home', 'صفحتي', 'home'], ['lessons', 'الدروس', 'book'], ['quizzes', 'الاختبارات', 'quiz'], ['board', 'كراسة التدريب', 'pen'], ['honor', 'لوحة الشرف', 'trophy']];
+  if (has('student')) return [['home', 'صفحتي', 'home'], ['lessons', 'الدروس', 'book'], ['quizzes', 'الاختبارات', 'quiz'], ['board', 'كراسة التدريب', 'pen'], ['live', 'حصة مباشرة', 'video'], ['honor', 'لوحة الشرف', 'trophy']];
   return [['home', 'أبنائي', 'users']];
 }
 async function dashboard(tab) {
@@ -474,7 +504,8 @@ async function dashboard(tab) {
     if (cur === 'lessons') return lessonsTab(sec, T);
     if (cur === 'quizzes') return quizzesTab(sec, T);
     if (cur === 'honor') return honorTab(sec, T);
-    if (cur === 'board') { sec.innerHTML = boardHTML(); setBoardExit(() => go('/' + S.tenant.slug)); mountBoard(); loadBoardLessons(); return; }
+    if (cur === 'board') { sec.innerHTML = boardHTML(); setBoardExit(() => go('/' + S.tenant.slug)); setBoardLive(liveInfo()); setBoardSession(openClassSession); setBoardTeacher({ key: S.tenant.id, name: isStaff() ? (S.profile?.full_name || '') : '', canEdit: isStaff() }); mountBoard(); loadBoardLessons(); return; }
+    if (cur === 'live') return liveTab(sec);
     if (cur === 'audit') return auditTab(sec, T);
     if (cur === 'settings') return settingsTab(sec, T);
   } catch (e) {
