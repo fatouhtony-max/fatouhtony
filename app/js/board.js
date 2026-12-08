@@ -76,8 +76,7 @@ function toolSet() {
   left.push({ key: 'full', bd: 'full', g: '⛶', l: 'ملء' });
   left.push({ key: 'dl', bd: 'dl', g: '⬇️', l: 'تنزيل' });
   const right = [];
-  (darkBg() ? BCOL.dark : BCOL.light).forEach((c, i) => right.push({ key: 'c' + i, kind: 'color', c, on: B.color === c }));
-  right.push({ key: 'size', kind: 'size' });
+  right.push({ key: 'penset', kind: 'penset' }); // أيقونة واحدة تجمع ألوان الخط وسُمكه
   Object.entries(BGS).forEach(([k, v]) => right.push({ key: 'bg_' + k, kind: 'bg', id: k, v, on: B.bg === k }));
   return { left, right };
 }
@@ -85,6 +84,7 @@ function itemInner(it) {
   if (it.kind === 'color') return `<button class="sw ${it.on ? 'on' : ''}" data-bd="color" data-id="${it.c}" style="background:${it.c}" aria-label="لون"></button>`;
   if (it.kind === 'bg') return `<button class="bty ${it.on ? 'on' : ''}" data-bd="bg" data-id="${it.id}" title="${it.v[0]}"><i class="bsw bsw-${it.id}"></i><span class="cn">${it.v[0].replace('سبورة ', '').replace('كراسة ', '')}</span></button>`;
   if (it.kind === 'size') return `<div class="sizef"><span class="fgrip" title="اسحب">⠿ سُمك</span><input id="bsz" type="range" min="1" max="14" value="${B.size}" class="vsz" aria-label="السُمك"></div>`;
+  if (it.kind === 'penset') return `<button class="cbtn penset" data-bd="penset" title="لون الخط وسُمكه" aria-label="لون الخط وسُمكه"><span class="cg"><i class="psc" style="background:${B.color}"></i></span><span class="cn">لون وسُمك</span></button>`;
   return `<button class="cbtn ${it.on ? 'on' : ''} ${it.cls || ''}" data-bd="${it.bd}"${it.id != null ? ` data-id="${it.id}"` : ''} title="${esc(it.l)}" aria-label="${esc(it.l)}" aria-pressed="${!!it.on}"><span class="cg">${it.g}</span><span class="cn">${esc(it.l)}</span></button>`;
 }
 function renderTools() {
@@ -299,6 +299,34 @@ export function mountBoard() {
   });
 }
 
+// ---------------------------------------------------------------- لوحة «لون وسُمك»: ألوان الخط + السُمك في أيقونة واحدة
+let penPop = null;
+function renderPenPop() {
+  if (!penPop) return;
+  const cols = darkBg() ? BCOL.dark : BCOL.light;
+  penPop.innerHTML = `<div class="pp-cols">${cols.map((c) => `<button class="sw ${B.color === c ? 'on' : ''}" data-bd="color" data-id="${c}" style="background:${c}" aria-label="لون"></button>`).join('')}</div>
+    <div class="pp-size"><span class="pp-lbl">سُمك الخط</span><input id="bsz" type="range" min="1" max="14" value="${B.size}" class="vsz" aria-label="السُمك"><i class="pp-dot" style="width:${B.size + 4}px;height:${B.size + 4}px;background:${B.color}"></i></div>`;
+}
+function positionPenPop(anchor) {
+  if (!penPop) return;
+  const wrap = $('#bwrap'); if (!wrap) return;
+  const wr = wrap.getBoundingClientRect(), W = 236, H = 92;
+  let left = wr.width - W - 16, top = wr.height - H - 16;
+  if (anchor) {
+    const a = anchor.getBoundingClientRect();
+    left = (a.left - wr.left) + a.width / 2 - W / 2;
+    top = (a.top - wr.top) - H - 12; // فوق الأيقونة
+  }
+  penPop.style.left = Math.max(8, Math.min(wr.width - W - 8, left)) + 'px';
+  penPop.style.top = Math.max(8, Math.min(wr.height - H - 8, top)) + 'px';
+}
+function togglePenPop(anchor) {
+  if (penPop) { penPop.remove(); penPop = null; return; }
+  const wrap = $('#bwrap'); if (!wrap) return;
+  penPop = document.createElement('div'); penPop.className = 'penpop';
+  renderPenPop(); wrap.appendChild(penPop); positionPenPop(anchor);
+}
+export function closePenPop() { if (penPop) { penPop.remove(); penPop = null; } }
 // ---------------------------------------------------------------- الظهور السينمائي: الأدوات مدسوسة في حواف السبورة، تطلع «من العدم» قرب المؤشر فقط
 let revRAF = 0, mX = -99999, mY = -99999;
 function scheduleReveal() { if (revRAF) return; revRAF = requestAnimationFrame(() => { revRAF = 0; paintReveal(); }); }
@@ -367,6 +395,7 @@ function setupTools() {
   setTimeout(() => wrap.classList.remove('peek'), 2600);
 }
 function exitBoard() {
+  closePenPop();
   document.documentElement.classList.remove('boarding');
   if (document.fullscreenElement) document.exitFullscreen().catch(() => null);
   onExit();
@@ -406,11 +435,14 @@ document.addEventListener('click', async (e) => {
   if (les) { const id = les.dataset.id; if (les.dataset.les === 'insert') insertLesson(id); else presentLesson(id, les.dataset.les); return; }
   const rm = e.target.closest('[data-noterm]');
   if (rm) { B.notes = B.notes.filter((n) => n.id !== rm.dataset.noterm); renderNotes(); return; }
+  // إغلاق لوحة «لون وسُمك» عند النقر خارجها (مع إبقائها عند اختيار لون بداخلها)
+  if (penPop && !e.target.closest('.penpop') && !e.target.closest('[data-bd="penset"]')) closePenPop();
   const b = e.target.closest('[data-bd]'); if (!b) return;
   const k = b.dataset.bd, id = b.dataset.id;
   if (k === 'tool') { B.tool = id; if (B.reveal && (FREE.has(id) || SHAPES.has(id) || id === 'text')) { B.reveal = null; renderReveal(); } upd(); }
-  else if (k === 'color') { B.color = id; if (B.tool === 'eraser') B.tool = 'pen'; upd(); }
-  else if (k === 'bg') { const was = darkBg(); B.bg = id; if (was !== darkBg()) B.color = darkBg() ? '#ffffff' : '#0B1F5C'; upd(); }
+  else if (k === 'color') { B.color = id; if (B.tool === 'eraser') B.tool = 'pen'; upd(); renderPenPop(); }
+  else if (k === 'bg') { const was = darkBg(); B.bg = id; if (was !== darkBg()) B.color = darkBg() ? '#ffffff' : '#0B1F5C'; upd(); renderPenPop(); }
+  else if (k === 'penset') { togglePenPop(b.closest('.ftool') || b); }
   else if (k === 'undo') { if (B.strokes.length) { B.redo.push(B.strokes.pop()); redraw(); } }
   else if (k === 'redo') { if (B.redo.length) { B.strokes.push(B.redo.pop()); redraw(); } }
   else if (k === 'clear') { if (B.strokes.length) { B.strokes.push({ t: 'clear' }); B.redo = []; redraw(); toast('تم مسح السبورة — اضغط «تراجع» لاستعادتها'); } }
@@ -494,7 +526,7 @@ document.addEventListener('pointerdown', (e) => {
 });
 // حفظ نص الملاحظة
 document.addEventListener('input', (e) => {
-  if (e.target.id === 'bsz') { B.size = Number(e.target.value); return; }
+  if (e.target.id === 'bsz') { B.size = Number(e.target.value); const dot = penPop && penPop.querySelector('.pp-dot'); if (dot) { dot.style.width = dot.style.height = (B.size + 4) + 'px'; } return; }
   if (e.target.classList.contains('bnt')) { const id = e.target.closest('.bnote')?.dataset.note, n = B.notes.find((x) => x.id === id); if (n) n.text = e.target.textContent; }
 });
 // سحب الستارة للكشف
