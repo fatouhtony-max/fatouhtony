@@ -9,6 +9,13 @@ export const SKINS = [
   ['lav', 'الخزامى', '#f4f1fb', '#3b2d73', '#C9971C'], ['sun', 'الشروق', '#fff6ee', '#9a3412', '#d97706'],
   ['night', 'الليلي', '#0b1020', '#111827', '#C9971C'], ['coal', 'الفحمي الذهبي', '#121212', '#1f1c16', '#d4a72c'],
 ];
+// ثيمات داكنة فاخرة (زجاجية) — الهوية الجديدة
+export const SKINS3 = [
+  ['midnight', 'الليل الفيروزي', '#0b1222', '#0f2747', '#38bdf8'],
+  ['amberdark', 'الكهرمان الذهبي', '#140f08', '#2a2112', '#f59e0b'],
+  ['emab', 'الزمرد الليلي', '#07140f', '#0e2a22', '#10b981'],
+  ['cviolet', 'السديم البنفسجي', '#0d0a18', '#201634', '#a855f7'],
+];
 // ثيمات راقية جديدة بألوان مستقلة عن الذهبي والأزرق
 export const SKINS2 = [
   ['marble', 'الرخام', '#f6f5f2', '#2b2f36', '#b76e79'],
@@ -31,8 +38,9 @@ const BGFX = [['none', 'بدون'], ['aurora', 'شفق'], ['waves', 'أمواج'
 const FONTS = [['Cairo', 'القاهرة'], ['Tajawal', 'تجوال'], ['Almarai', 'المراعي'], ['IBM Plex Sans Arabic', 'بلكس'], ['El Messiri', 'المسيري'],
   ['Changa', 'شانجا'], ['Noto Naskh Arabic', 'النسخ'], ['Amiri', 'أميري'], ['Scheherazade New', 'نسخ تقليدي'], ['Aref Ruqaa', 'الرقعة'],
   ['Marhey', 'مرهي'], ['Lemonada', 'ليموناضة'], ['Baloo Bhaijaan 2', 'بالو']];
-const LOOK0 = { skin: 'royal', font: 'Cairo', z: 100, aura: true, lg: 130, bgfx: 'none' };
+const LOOK0 = { skin: 'midnight', font: 'Cairo', z: 100, aura: true, lg: 130, bgfx: 'none' };
 const KEY = 'imt_look';
+export let auraColor = '#38bdf8'; // لون طيف الماوس يتبع الثيم النشط
 
 export function lookNow() {
   let L = {};
@@ -42,6 +50,7 @@ export function lookNow() {
 export function applyLook() {
   const L = lookNow(), r = document.documentElement;
   r.dataset.skin = L.skin;
+  auraColor = (getComputedStyle(r).getPropertyValue('--gold2') || '').trim() || '#38bdf8';
   r.style.setProperty('--font', `'${L.font}', Cairo, Tahoma, sans-serif`);
   r.style.setProperty('--z', String(L.z / 100));
   r.style.setProperty('--lg', String((L.lg || 130) / 100));
@@ -77,6 +86,7 @@ export function lookPanel(keep) {
   const host = el || document.createElement('div');
   host.id = 'lookp'; host.className = 'lookp'; host.setAttribute('role', 'dialog'); host.setAttribute('aria-label', 'الخط والمظهر');
   host.innerHTML = `<div class="row" style="gap:8px"><b style="font-size:16px">الخط والمظهر</b><button class="btn sm ghost sp" data-look="x" style="min-height:32px;padding:0 12px">إخفاء ×</button></div>
+  <div class="lk">ثيمات داكنة فاخرة</div><div class="sws">${SKINS3.map(sw(L)).join('')}</div>
   <div class="lk">ثيمات راقية</div><div class="sws">${SKINS2.map(sw(L)).join('')}</div>
   <div class="lk">الثيمات الكلاسيكية</div><div class="sws">${SKINS.map(sw(L)).join('')}</div>
   <div class="lk">خلفية متحركة</div><div class="fws">${BGFX.map(([k, n]) => `<button class="fw ${(L.bgfx || 'none') === k ? 'on' : ''}" data-look="bgfx" data-id="${k}">${n}</button>`).join('')}</div>
@@ -129,7 +139,7 @@ document.addEventListener('change', (e) => {
     for (let i = P.length - 1; i >= 0; i--) {
       const p = P[i]; p.x += p.vx; p.y += p.vy; p.l -= 0.022;
       if (p.l <= 0) { P.splice(i, 1); continue; }
-      x.globalAlpha = p.l * 0.9; x.fillStyle = p.h ? '#F6D365' : '#ffffff';
+      x.globalAlpha = p.l * 0.9; x.fillStyle = p.h ? auraColor : '#ffffff';
       x.beginPath(); x.arc(p.x, p.y, p.r * p.l + 0.4, 0, 7); x.fill();
     }
     raf = P.length ? requestAnimationFrame(tick) : 0;

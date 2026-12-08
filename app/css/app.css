@@ -510,14 +510,14 @@ html.living{overflow:hidden}
 .pctrl .prb.gold{background:var(--gg);color:var(--deep)}
 
 /* ======================= اللوحة الرئيسية (Dashboard Home) ======================= */
-.dashhome{max-width:1240px;margin:0 auto;padding:6px 4px 20px;
+.dashin{max-width:1240px;margin:0 auto;padding:6px 4px 20px;
   --dink:#eaf0ff;--dmut:#93a4cc;--dcard:linear-gradient(170deg,#13224e,#0c1733)}
-.dashhome .dsearch{position:relative;max-width:620px;margin:4px auto 20px}
-.dashhome .dsearch input{width:100%;height:50px;border-radius:15px;border:1px solid #28386b;background:#0c1733;color:#eaf0ff;
+.dashin .dsearch{position:relative;max-width:620px;margin:4px auto 20px}
+.dashin .dsearch input{width:100%;height:50px;border-radius:15px;border:1px solid #28386b;background:#0c1733;color:#eaf0ff;
   padding:0 50px 0 18px;font:inherit;font-size:15px;outline:none}
-.dashhome .dsearch input::placeholder{color:#7c8db5}
-.dashhome .dsearch input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f6c34333}
-.dashhome .dsic{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:18px;color:#7c8db5}
+.dashin .dsearch input::placeholder{color:#7c8db5}
+.dashin .dsearch input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f6c34333}
+.dashin .dsic{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:18px;color:#7c8db5}
 /* بطاقة الترحيب */
 .dwelcome{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;
   background:linear-gradient(120deg,#13245a,#0c1836);border:1px solid #2a3c74;border-radius:26px;
