@@ -58,6 +58,25 @@ function header() {
   if (lo) lo.onclick = async () => { await sb.auth.signOut(); S.cache = {}; go('/'); };
   const sp = $('#setpw'); if (sp) sp.onclick = passwordForm;
 }
+// الهيكل الجديد الموحّد (شريط علوي + سفلي) لكل الصفحات العامة — يخفي الهيدر والدوك القديمين
+function publicChrome(active = 'home') {
+  document.documentElement.classList.add('dashmode');
+  let top = document.getElementById('ntop');
+  if (!top) { top = document.createElement('header'); top.id = 'ntop'; document.body.appendChild(top); }
+  top.className = 'dtop';
+  top.innerHTML = `<a class="dbrand" href="/" data-link style="text-decoration:none;color:inherit"><span class="dbk">📖</span><div><b>منصة الامتياز</b><span>لتعليم اللغة العربية</span></div></a>
+    <div class="dsearch"><span class="dsic">🔍</span><input id="dq" type="search" placeholder="ابحث عن درس، حرف، أو موضوع…" aria-label="بحث"></div>
+    <div class="dthemes" role="group" aria-label="الثيم">${['midnight', 'amberdark', 'emab', 'cviolet'].map((t) => `<button class="tdot t-${t}${document.documentElement.dataset.skin === t ? ' on' : ''}" data-look="skin" data-id="${t}" aria-label="ثيم ${t}"></button>`).join('')}<button class="dtpal" data-look="x" title="المظهر">🎨</button></div>
+    <a class="dtbtn" href="${WA}" target="_blank" rel="noopener" aria-label="واتساب">${WA_SVG}</a>
+    <a class="dlogin2" href="/login" data-link>${ico('user')} ${S.session ? 'حسابي' : 'دخول'}</a>`;
+  let nav = document.getElementById('nnav');
+  if (!nav) { nav = document.createElement('nav'); nav.id = 'nnav'; document.body.appendChild(nav); }
+  nav.className = 'dnav';
+  const it = (k, href, emj, lbl, link) => `<a href="${href}"${link ? ' data-link' : ''} class="${active === k ? 'on' : ''}"><span class="ni">${emj}</span>${lbl}</a>`;
+  nav.innerHTML = it('home', '/', '🏠', 'الرئيسية', true) + it('learn', '/#learn', '📚', 'الدروس', false) + it('quiz', '/#learn', '⚡', 'اختبارات', false) + it('board', '/board', '🖊️', 'السبورة', true) + it('acct', '/login', '👤', S.session ? 'حسابي' : 'دخول', true) + `<a href="${WA}" target="_blank" rel="noopener"><span class="ni">💬</span>تواصل</a>`;
+  const dq = document.getElementById('dq');
+  if (dq) dq.addEventListener('keydown', (e) => { if (e.key === 'Enter' && location.pathname !== '/') go('/#learn'); });
+}
 function footer() {
   $('#ftr').innerHTML = `<div class="fwrap"><span>${LOGO}</span><p>منصة الامتياز لتعليم اللغة العربية والتأسيس — بإشراف أ. أبوالفتوح خفاجة</p></div>`;
 }
@@ -249,15 +268,15 @@ async function route() {
     app.innerHTML = loginChoice(); return bindChoice();
   }
   if ((parts[0] === 'lesson' || parts[0] === 'quiz') && parts[1]) {
-    header(); await sections(); publicDock();
+    publicChrome('learn'); await sections();
     return parts[0] === 'lesson' ? lessonPage(parts[1]) : quizPage(parts[1]);
   }
-  if (parts[0] === 's' && parts[1]) { header(); await sections(); publicDock('sections'); return sectionPage(parts[1]); }
+  if (parts[0] === 's' && parts[1]) { publicChrome('learn'); await sections(); return sectionPage(parts[1]); }
   if (parts[0] === 'board') { header(); publicDock('board'); return boardPage(); }
 
   if (!parts.length) {
+    if (!S.session) { publicChrome('home'); return publicHome(); }
     header(); publicDock('home');
-    if (!S.session) return publicHome();
     if (S.mems.length === 1 && !S.profile?.is_super_admin) return go('/' + S.mems[0].slug);
     return chooser();
   }
@@ -321,16 +340,6 @@ async function publicHome() {
   document.documentElement.classList.add('dashmode'); // وضع اللوحة الكامل: يخفي الهيدر والدوك القديمين
   app.innerHTML = `<div class="dashpage"><div class="dashin">
 
-  <header class="dtop">
-    <div class="dbrand"><span class="dbk">📖</span><div><b>منصة الامتياز</b><span>لتعليم اللغة العربية</span></div></div>
-    <div class="dsearch"><span class="dsic">🔍</span><input id="dq" type="search" placeholder="ابحث عن درس، حرف، أو موضوع…" aria-label="بحث في الدروس"></div>
-    <div class="dthemes" role="group" aria-label="تبديل الثيم">${['midnight', 'amberdark', 'emab', 'cviolet'].map((t) => `<button class="tdot t-${t}${(document.documentElement.dataset.skin === t) ? ' on' : ''}" data-look="skin" data-id="${t}" aria-label="ثيم ${t}"></button>`).join('')}<button class="dtpal" data-look="x" title="المزيد من المظهر">🎨</button></div>
-    <a class="dtbtn" href="${WA}" target="_blank" rel="noopener" aria-label="تواصل واتساب">${WA_SVG}</a>
-    ${S.session
-    ? `<span class="dteacher"><span class="dav">🧑‍🏫</span><span class="dtinfo"><b>${esc(prof || 'المعلّم')}</b><i>متصل</i></span></span>`
-    : `<a class="dlogin2" href="/login" data-link>${ico('user')} دخول المعلمين</a>`}
-  </header>
-
   <div class="dwelcome">
     <div class="dwtx">
       <h1>أهلًا${prof ? ' يا ' + esc(prof.split(' ')[0]) : ' بك'} في رحلة التعلّم! 👋</h1>
@@ -357,17 +366,8 @@ async function publicHome() {
   </div>
 
   </div>
-  <nav class="dnav" id="dnav">
-    <a href="#top" class="on" data-top><span class="ni">🏠</span>الرئيسية</a>
-    <a href="#learn"><span class="ni">📚</span>الدروس</a>
-    <a href="#learn"><span class="ni">⚡</span>اختبارات</a>
-    <a href="/board" data-link><span class="ni">🖊️</span>السبورة</a>
-    <a href="/login" data-link><span class="ni">👤</span>${S.session ? 'حسابي' : 'دخول'}</a>
-    <a href="${WA}" target="_blank" rel="noopener"><span class="ni">💬</span>تواصل</a>
-  </nav>
   </div>`;
   if (scrollTo) document.getElementById(scrollTo)?.scrollIntoView();
-  document.querySelector('.dnav [data-top]')?.addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   // بحث حيّ يفلتر بطاقات الأقسام
   const dq = document.getElementById('dq');
   if (dq) dq.addEventListener('input', () => {
