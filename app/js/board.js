@@ -45,6 +45,9 @@ let TEACHER = null;
 export function setBoardTeacher(info) { TEACHER = info; if ($('#toolsfree')) renderTools(); if ($('#bwrap')) mountTeacherPin($('#bwrap'), teacherKey()); }
 const teacherKey = () => (TEACHER && TEACHER.key) || 'global';
 const teacherCanEdit = () => (TEACHER ? TEACHER.canEdit !== false : true);
+// ربط زر «اختبر نفسك» في العرض بالاختبارات (يحدّده main.js)
+let BTEST = null;
+export function setBoardTest(fn) { BTEST = fn; }
 
 // ---------------------------------------------------------------- أدوات حرّة قابلة للسحب (دوائر عمودية، يغيّر المعلم أماكنها)
 const TOOL_ICON = { pen: '✏️', hl: '🖍️', eraser: '🧽', line: '╱', arrow: '↗', rect: '▭', circle: '◯', text: 'أ', select: '✥', hand: '✋' };
@@ -481,7 +484,7 @@ function presentLesson(id, layout) {
   const paras = parasOf(l);
   if (!paras.length) { toast('هذا الدرس لا يحتوي نصاً للعرض', 1); return; }
   closeModal();
-  openPresentation({ title: l.title, section: secTitle(l), paras, layout });
+  openPresentation({ title: l.title, section: secTitle(l), paras, layout, onTest: BTEST ? () => BTEST(l) : null });
 }
 function insertLesson(id) {
   const l = lessonById(id); if (!l) return;
