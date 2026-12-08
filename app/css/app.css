@@ -508,3 +508,59 @@ html.living{overflow:hidden}
 .pc-hint{font-size:13px;color:#8aa0c8;font-weight:700}
 .pctrl .prb{min-height:40px}
 .pctrl .prb.gold{background:var(--gg);color:var(--deep)}
+
+/* ======================= اللوحة الرئيسية (Dashboard Home) ======================= */
+.dashhome{max-width:1240px;margin:0 auto;padding:6px 4px 20px;
+  --dink:#eaf0ff;--dmut:#93a4cc;--dcard:linear-gradient(170deg,#13224e,#0c1733)}
+.dashhome .dsearch{position:relative;max-width:620px;margin:4px auto 20px}
+.dashhome .dsearch input{width:100%;height:50px;border-radius:15px;border:1px solid #28386b;background:#0c1733;color:#eaf0ff;
+  padding:0 50px 0 18px;font:inherit;font-size:15px;outline:none}
+.dashhome .dsearch input::placeholder{color:#7c8db5}
+.dashhome .dsearch input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f6c34333}
+.dashhome .dsic{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:18px;color:#7c8db5}
+/* بطاقة الترحيب */
+.dwelcome{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;
+  background:linear-gradient(120deg,#13245a,#0c1836);border:1px solid #2a3c74;border-radius:26px;
+  padding:24px 28px;box-shadow:0 24px 50px -28px #000;position:relative;overflow:hidden;color:#eaf0ff}
+.dwelcome::before{content:"";position:absolute;inset:0;background:radial-gradient(500px 200px at 12% 0%,#38bdf81f,transparent);pointer-events:none}
+.dwtx{position:relative;z-index:1;min-width:260px;flex:1}
+.dwtx h1{font-family:'Reem Kufi',serif;font-size:clamp(22px,3vw,30px);margin:0 0 6px;color:#fff}
+.dwtx p{color:#c3d0ee;margin:0 0 16px;font-size:15px}
+.dcta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.dstart{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#38bdf8,#4f7cff);color:#06122e;
+  font-weight:800;border-radius:13px;padding:12px 22px;font-size:15px;text-decoration:none;box-shadow:0 12px 26px -10px #38bdf8aa}
+.dstart:hover{filter:brightness(1.07)}
+.dlogin{display:inline-flex;align-items:center;gap:7px;color:#cdd9f5;text-decoration:none;font-weight:700;border:1px solid #33457d;border-radius:13px;padding:11px 18px;font-size:14px}
+.dlogin:hover{border-color:var(--gold);color:#fff}
+.dchips{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;color:#9fb3d9;font-size:13px;font-weight:700}
+.dchips span{display:inline-flex;align-items:center;gap:6px}
+.dchips svg{width:15px;height:15px}
+.dprog{position:relative;z-index:1;display:flex;align-items:center;gap:18px}
+.dpi{text-align:center}
+.dpt{font-size:14px;color:#c3d0ee;font-weight:700;margin-bottom:8px}
+.dmed{font-size:24px;letter-spacing:2px;margin-bottom:6px}
+.dstreak{color:var(--gold2,#ffe39a);font-weight:800;font-size:14px}
+.dring{position:relative;width:128px;height:128px;display:grid;place-items:center;flex:0 0 auto}
+.drpct{position:absolute;font-family:'Reem Kufi',serif;font-size:24px;font-weight:800;color:#fff}
+/* شبكة الأقسام */
+.dsecwrap{margin-top:26px}
+.dsh{font-family:'Reem Kufi',serif;font-size:22px;margin:0 0 14px;color:var(--navy)}
+:root[data-theme=dark] .dsh{color:#eaf0ff}
+.dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.dsec{--c:#38bdf8;display:flex;align-items:center;gap:15px;text-decoration:none;color:#eaf0ff;
+  background:linear-gradient(170deg,#13224e,#0c1733);border:1px solid color-mix(in srgb,var(--c) 34%,#2a3a6a);
+  border-radius:20px;padding:16px;min-height:112px;transition:transform .15s,box-shadow .2s,border-color .2s}
+.dsec:hover{transform:translateY(-4px);box-shadow:0 26px 46px -24px #000;border-color:color-mix(in srgb,var(--c) 70%,transparent)}
+.dglyph{width:84px;height:84px;flex:0 0 auto;border-radius:18px;display:grid;place-items:center;
+  background:radial-gradient(90% 90% at 30% 25%,color-mix(in srgb,var(--c) 26%,#0b1733),#0a1430);
+  border:1px solid color-mix(in srgb,var(--c) 45%,transparent);color:var(--c);box-shadow:inset 0 2px 8px #ffffff12}
+.dglyph svg{width:40px;height:40px}
+.dbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.dbody b{font-family:'Reem Kufi',serif;font-size:19px;color:#fff}
+.dbody .dd{color:#9fb3d9;font-size:13px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dfoot{display:flex;gap:7px;flex-wrap:wrap;margin-top:5px}
+.dpill{font-size:12px;font-weight:800;padding:3px 11px;border-radius:999px;color:#06122e;background:color-mix(in srgb,var(--c) 85%,#fff)}
+.dtag{font-size:11.5px;color:#9fb0d6;background:#ffffff0d;border:1px solid #ffffff14;border-radius:999px;padding:3px 10px}
+.dboard .dglyph{color:#f6c343}
+@media(max-width:940px){.dgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.dgrid{grid-template-columns:1fr}.dwelcome{flex-direction:column;align-items:stretch}.dprog{justify-content:center}}

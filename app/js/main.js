@@ -316,21 +316,34 @@ async function publicHome() {
   await sections();
   const { L, Q } = await centralContent();
   const scrollTo = location.hash.slice(1);
-  app.innerHTML = `<section class="hero"><div class="hin"><div>
-  <span class="chip">${ico('star')} لتعليم اللغة العربية والتأسيس</span>
-  <h1><span class="gtxt">منصة الامتياز</span></h1>
-  <div class="slogan">لُغتي هُويتي… أتعلّمها بإتقان</div>
-  <p>تأسيس صحيح في القراءة والكتابة والإملاء والنحو وتحفيظ القرآن الكريم، بإشراف أ. أبوالفتوح خفاجة. ذاكر الآن بدون تسجيل.</p>
-  <div class="cta"><a class="btn gold" href="#learn">ابدأ التعلّم الآن</a><a class="btn ghost" href="/login" data-link>${ico('user')} دخول المعلمين</a></div>
-  <div class="chips"><span class="chip">${ico('check')} ${toAr(S.sections.length)} أقسام تعليمية</span><span class="chip">${ico('book')} ${toAr(L.length)} درساً</span><span class="chip">${ico('quiz')} ${toAr(Q.length)} اختباراً تفاعلياً</span></div>
-  </div><div class="heroart">${HERO_ART}</div></div></section>
+  const prof = S.profile?.full_name || '';
+  app.innerHTML = `<section class="dashhome">
+  <div class="dsearch"><span class="dsic">🔍</span><input id="dq" type="search" placeholder="ابحث عن درس، حرف، أو موضوع…" aria-label="بحث في الدروس"></div>
+
+  <div class="dwelcome">
+    <div class="dwtx">
+      <h1>أهلًا${prof ? ' يا ' + esc(prof.split(' ')[0]) : ' بك'} في رحلة التعلّم! 👋</h1>
+      <p>أكمل دروسك اليوم واكتشف جمال اللغة العربية.</p>
+      <div class="dcta"><a class="dstart" href="#learn">▶ ابدأ التعلّم الآن</a>${S.session ? '' : `<a class="dlogin" href="/login" data-link>${ico('user')} دخول المعلمين</a>`}</div>
+      <div class="dchips"><span>${ico('check')} ${toAr(S.sections.length)} أقسام</span><span>${ico('book')} ${toAr(L.length)} درساً</span><span>${ico('quiz')} ${toAr(Q.length)} اختباراً</span></div>
+    </div>
+    <div class="dprog" title="تقدّم تجريبي — يُفعَّل بالمتابعة الفعلية لاحقاً">
+      <div class="dpi"><div class="dpt">التقدّم اليومي: ٧٥٪</div><div class="dmed">🥇🥈🥉</div><div class="dstreak">🔥 ٥ أيام متتالية</div></div>
+      <div class="dring"><svg width="128" height="128" viewBox="0 0 128 128"><circle cx="64" cy="64" r="54" fill="none" stroke="#1c2a55" stroke-width="12"/><circle cx="64" cy="64" r="54" fill="none" stroke="url(#dgr)" stroke-width="12" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="85" transform="rotate(-90 64 64)"/><defs><linearGradient id="dgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#4f7cff"/></linearGradient></defs></svg><span class="drpct">٧٥٪</span></div>
+    </div>
+  </div>
+
+  <div class="dsecwrap" id="sections"><h2 class="dsh">الأقسام التعليمية</h2>
+    <div class="dgrid" id="dgrid">
+      ${S.sections.map((x) => { const nl = L.filter((l) => l.section === x.id).length, nq = Q.filter((q) => q.section === x.id).length; return `<a class="dsec" style="--c:${esc(x.color)}" href="/s/${esc(x.id)}" data-link data-k="${esc(x.title + ' ' + (x.description || ''))}"><span class="dglyph">${ico(x.icon)}</span><span class="dbody"><b>${esc(x.title)}</b><span class="dd">${esc(x.description || 'ابدأ هذا القسم خطوة بخطوة.')}</span><span class="dfoot"><span class="dpill">${toAr(nl)} دروس${nq ? ' · ' + toAr(nq) + ' اختبار' : ''}</span></span></span></a>`; }).join('')}
+      <a class="dsec dboard" style="--c:#f6c343" href="/board" data-link data-k="السبورة التفاعلية الذكية أدوات الشرح"><span class="dglyph">${ico('pen')}</span><span class="dbody"><b>السبورة التفاعلية</b><span class="dd">الشرح والكتابة بأدوات المعلم الذكية.</span><span class="dfoot"><span class="dtag">✍️ أدوات المعلم</span><span class="dtag">👥 مشاركة الطلاب</span></span></span></a>
+    </div>
+  </div>
+  </section>
 
   <section class="band navy" id="about"><div class="wrap g2" style="align-items:center"><div><h2 class="sh gtxt">عن منصة الامتياز</h2><div class="rule"></div>
   <p>منصة تعليمية متكاملة لتأسيس الطلاب في اللغة العربية خطوة بخطوة: دروس مبسّطة، واختبارات تفاعلية بتصحيح فوري، وسبورة للشرح والتدريب.</p>
   <div class="list" style="margin-top:14px">${['تأسيس صحيح من الحروف حتى القراءة الطليقة', 'اختبارات بأنواع متعددة مع تصحيح فوري وإظهار الإجابة الصحيحة', 'سبورة تفاعلية للشرح والتدريب على الكتابة', 'لوحة للمعلم ومتابعة لولي الأمر'].map((t) => `<div class="feat"><span class="tick">✓</span><span>${t}</span></div>`).join('')}</div></div></div></section>
-
-  <section class="band" id="sections"><div class="wrap"><h2 class="sh">الأقسام التعليمية</h2><div class="rule"></div><p class="lead">مرّر الماوس على أي قسم لترى شرحه، واضغط عليه لتفتح دروسه.</p>
-  <div class="stiles">${S.sections.map((x) => { const nl = L.filter((l) => l.section === x.id).length, nq = Q.filter((q) => q.section === x.id).length; return `<a class="stile" style="--c:${esc(x.color)}" href="/s/${esc(x.id)}" data-link aria-describedby="sp-${esc(x.id)}"><span class="sic">${ico(x.icon)}</span><span class="snm">${esc(x.title)}</span><span class="spop" id="sp-${esc(x.id)}" role="tooltip"><b>${esc(x.title)}</b>${esc(x.description || '')}<small>${toAr(nl)} دروس${nq ? ' · ' + toAr(nq) + ' اختبار' : ''}</small></span></a>`; }).join('')}</div></div></section>
 
   <section class="band" id="learn" style="background:var(--surf2)"><div class="wrap"><h2 class="sh">ذاكر الآن بدون تسجيل</h2><div class="rule"></div><p class="lead">اختر درساً واقرأه، ثم اختبر نفسك. الدرجة تظهر لك فوراً مع الإجابات الصحيحة.</p>
   ${L.length ? `<h2 style="font-size:24px">${ico('book')} الدروس</h2>${tilesOf(L, 'lesson')}` : empty('لا توجد دروس بعد.')}
@@ -342,6 +355,12 @@ async function publicHome() {
   <section class="band navy" id="contact"><div class="wrap" style="text-align:center"><h2 class="sh gtxt">تواصل مباشر مع الأستاذ</h2><p style="margin:6px auto 18px;max-width:560px">للاستفسار عن الاشتراك أو متابعة مستوى طفلك، تواصل عبر واتساب.</p>
   <div class="row" style="justify-content:center"><a class="wa" href="${WA}" target="_blank" rel="noopener"><i>${WA_SVG}</i><span class="en" dir="ltr">0566633920</span></a></div></div></section>`;
   if (scrollTo) document.getElementById(scrollTo)?.scrollIntoView();
+  // بحث حيّ يفلتر بطاقات الأقسام
+  const dq = document.getElementById('dq');
+  if (dq) dq.addEventListener('input', () => {
+    const v = dq.value.trim();
+    document.querySelectorAll('#dgrid .dsec').forEach((c) => { c.style.display = !v || (c.dataset.k || '').includes(v) || c.textContent.includes(v) ? '' : 'none'; });
+  });
 }
 async function sectionPage(id) {
   app.innerHTML = '<div class="load">جارٍ التحميل…</div>';
