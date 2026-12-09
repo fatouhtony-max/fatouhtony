@@ -3,16 +3,12 @@
 // التخطيط: مربع منفرد (سينمائي) أو ٦ مربعات. تمييز حروف المدّ بلون يختاره المعلم، مع لون للنص.
 // أدوات الشرح: ليزر، قلم فوق الشريحة، إظهار كلمة كلمة، تمييز كلمة بالضغط، قراءة بصوت، ملء الشاشة.
 import { esc, toAr } from './ui.js';
+import { splitLetters, colorChars, dominant, decomp, translit, isLettersLesson } from './tashkeel.js';
 
 const FONTS = [["'Noto Naskh Arabic',serif", 'نسخ'], ["'Amiri',serif", 'أميري'], ["'Aref Ruqaa',serif", 'رقعة'], ["'Cairo',sans-serif", 'القاهرة'], ["'El Messiri',sans-serif", 'المسيري']];
 const BGS = [['paper', 'ورقة'], ['chalk', 'سبورة'], ['night', 'ليلي'], ['theme', 'لون الثيم']];
 const UNITS = [['word', 'كلمة'], ['letter', 'حرف']];
 const PERS = [1, 4, 6]; // عدد المربعات المعروضة (الاختيار بالأرقام)
-// حروف المدّ: الألف والواو والياء وألوانها، والمدّة والألف المقصورة والألف الخنجرية
-const MADD = /[اويآىٰٰۖٱ]/;
-const SUKOON = /ْ/; // السكون
-const MARKS = /[ً-ْٰـۖ-ۭ]/; // حركات وعلامات تلتصق بالحرف قبلها
-const isLettersLesson = (title, section, unit) => unit === 'letter' || /حرف|حروف|هجائ|تهجئة|أبجد/.test((section || '') + ' ' + (title || ''));
 let P = null;
 
 const pref = () => { try { return JSON.parse(localStorage.getItem('imt_pres') || '{}'); } catch { return {}; } };
@@ -46,15 +42,6 @@ function close() {
 }
 
 // ---------------------------------------------------------------- تقسيم المحتوى حسب وحدة العرض
-function splitLetters(t) {
-  const out = [];
-  for (const ch of t) {
-    if (/\s/.test(ch)) continue;
-    if (MARKS.test(ch) && out.length) out[out.length - 1] += ch;
-    else out.push(ch);
-  }
-  return out;
-}
 function baseUnits() {
   if (P.unit === 'word') return P.paras.flatMap((p) => p.split(/\s+/).filter(Boolean));
   if (P.unit === 'letter') return P.paras.flatMap((p) => splitLetters(p));
@@ -64,76 +51,7 @@ function units() { const b = baseUnits(); P._baseLen = b.length; return b.concat
 const U = () => (P._units || (P._units = units()));
 function setUnit(u) { P.unit = u; P._units = null; P.i = 0; P.shown = 0; savePref(); render(); }
 
-// ---------------------------------------------------------------- التلوين الدلالي للحركات والتنوين والمدّ
-// فتحة/تنوين فتح = ذهبي، كسرة/تنوين كسر = أخضر، ضمة/تنوين ضم ومدّ = أزرق سماوي، سكون = مميّز
-const HARAKA = {
-  'َ': 'fat', 'ً': 'fat', // فتحة، تنوين فتح
-  'ِ': 'kas', 'ٍ': 'kas', // كسرة، تنوين كسر
-  'ُ': 'dam', 'ٌ': 'dam', // ضمة، تنوين ضم
-  'ٰ': 'dam', // ألف خنجرية (مدّ)
-};
-const TANWIN = /[ًٌٍ]/;
-const SHADDA = 'ّ';
-// صنف اللون لمجموعة (حرف + حركاته)
-function segClass(base, marks) {
-  for (const m of marks) if (HARAKA[m]) return 'h' + HARAKA[m];
-  if (MADD.test(base)) return 'hmad';
-  if (marks.includes('ْ')) return 'hsuk';
-  return '';
-}
-function colorChars(txt) {
-  if (!P.madd) return esc(txt);
-  const chars = [...txt]; let out = '';
-  for (let k = 0; k < chars.length; k++) {
-    const ch = chars[k];
-    if (/\s/.test(ch)) { out += ch; continue; }
-    let marks = '';
-    while (k + 1 < chars.length && MARKS.test(chars[k + 1])) { marks += chars[k + 1]; k++; }
-    const cls = segClass(ch, marks), seg = esc(ch + marks);
-    out += cls ? `<b class="${cls}">${seg}</b>` : seg;
-  }
-  return out;
-}
-// اللون الغالب للكلمة (لرأس البطاقة): آخر تنوين، وإلا آخر حركة، وإلا مدّ
-function dominant(txt) {
-  let d = '';
-  for (const ch of txt) if (TANWIN.test(ch)) d = HARAKA[ch];
-  if (!d) for (const ch of txt) if (HARAKA[ch]) d = HARAKA[ch];
-  if (!d && [...txt].some((c) => MADD.test(c))) d = 'mad';
-  return d || 'dam';
-}
-// تفكيك الكلمة إلى حروفها (بَـ + ا + ب = باب)
-function decomp(txt) {
-  const g = splitLetters(txt);
-  if (g.length < 2) return '';
-  return g.map((x) => esc(x)).join(' + ') + ' = ' + esc(txt);
-}
-// نطق لاتيني تقريبي للكلمة المشكّلة
-const TR = { 'ا': 'ā', 'أ': 'a', 'إ': 'i', 'آ': 'ā', 'ء': 'ʾ', 'ؤ': 'ʾ', 'ئ': 'ʾ', 'ب': 'b', 'ت': 't', 'ة': 'h', 'ث': 'th', 'ج': 'j', 'ح': 'ḥ', 'خ': 'kh', 'د': 'd', 'ذ': 'dh', 'ر': 'r', 'ز': 'z', 'س': 's', 'ش': 'sh', 'ص': 'ṣ', 'ض': 'ḍ', 'ط': 'ṭ', 'ظ': 'ẓ', 'ع': 'ʿ', 'غ': 'gh', 'ف': 'f', 'ق': 'q', 'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ه': 'h', 'و': 'w', 'ي': 'y', 'ى': 'ā' };
-const VOW = { 'َ': 'a', 'ُ': 'u', 'ِ': 'i', 'ً': 'an', 'ٌ': 'un', 'ٍ': 'in', 'ٰ': 'ā' };
-function translit(txt) {
-  const chars = [...txt]; let out = '', prevFat = false, prevTanFat = false;
-  for (let k = 0; k < chars.length; k++) {
-    const ch = chars[k];
-    if (/\s/.test(ch)) { out += ' '; prevFat = prevTanFat = false; continue; }
-    let marks = '';
-    while (k + 1 < chars.length && MARKS.test(chars[k + 1])) { marks += chars[k + 1]; k++; }
-    if (ch === 'ا' || ch === 'ى') { // ألف المدّ أو ألف التنوين الصامتة
-      if (prevTanFat) { prevFat = prevTanFat = false; continue; }
-      if (prevFat && out.endsWith('a')) { out = out.slice(0, -1) + 'ā'; } else { out += 'ā'; }
-      prevFat = prevTanFat = false; continue;
-    }
-    let c = TR[ch] ?? '';
-    if (ch === 'و' && !/[َُِ]/.test(marks)) c = 'ū';
-    else if (ch === 'ي' && !/[َُِ]/.test(marks)) c = 'ī';
-    if (marks.includes(SHADDA)) c += c;
-    let v = ''; for (const m of marks) if (VOW[m]) v = VOW[m];
-    out += c + v;
-    prevFat = marks.includes('َ'); prevTanFat = marks.includes('ً');
-  }
-  out = out.trim();
-  return out ? out.charAt(0).toUpperCase() + out.slice(1) : '';
-}
+// التلوين الدلالي والتفكيك والنطق اللاتيني: من tashkeel.js (مصدر واحد مشترك مع عرض الدرس)
 const BOOK_SVG = '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5 8 4.5 5 4.5v12c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2v-12c-3 0-5.5.5-7 2z"/><path d="M12 6.5v11"/></svg>';
 const words = (t) => t.split(/(\s+)/);
 function slideHTML() {
@@ -144,7 +62,7 @@ function slideHTML() {
     if (/^\s+$/.test(w)) return w;
     const idx = n++;
     const hide = P.reveal && idx >= P.shown;
-    return `<span class="pw${P.hl[P.i + ':' + k] ? ' hl' : ''}${hide ? ' hid' : ''}" data-w="${k}">${colorChars(w)}</span>`;
+    return `<span class="pw${P.hl[P.i + ':' + k] ? ' hl' : ''}${hide ? ' hid' : ''}" data-w="${k}">${colorChars(w, P.madd)}</span>`;
   }).join('');
 }
 function wordCount() { return words(U()[P.i] || '').filter((w) => !/^\s+$/.test(w)).length; }
@@ -162,7 +80,7 @@ function cellHTML(k, t) {
   const dom = dominant(t), tr = translit(t), dc = decomp(t);
   return `<div class="pcell rich dom-${dom}" data-p="cell" data-id="${k}">
     <div class="pc-head"><button class="pc-au" data-p="say" data-id="${k}" title="استمع" aria-label="استمع">🔊</button><span class="pcn">${toAr(k + 1)}</span></div>
-    <div class="pc-word" data-p="say" data-id="${k}" style="font-family:${FONTS[P.font][0]}">${colorChars(t)}</div>
+    <div class="pc-word" data-p="say" data-id="${k}" style="font-family:${FONTS[P.font][0]}">${colorChars(t, P.madd)}</div>
     ${tr ? `<div class="pc-tr">[ ${esc(tr)} ]</div>` : ''}
     ${dc ? `<div class="pc-dec">${dc}</div>` : ''}
     <div class="pc-ico" aria-hidden="true">${BOOK_SVG}</div>
