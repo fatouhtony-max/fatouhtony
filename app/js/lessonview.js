@@ -1,8 +1,9 @@
 // عرض الدرس بالهوية الجديدة (داخل الصفحة، بلا تبويبات قديمة):
-//   • بطل الدرس: العنوان + القسم + زر الشرح على الشاشة.
+//   • بطل الدرس: العنوان + القسم + زر الشرح على الشاشة (كروت).
 //   • أقسام الدرس (مجموعات الأمثلة) قابلة للاختيار — يسار الشاشة كما في التصميم.
 //   • بؤرة تفصيلية: الكلمة/الحرف كبيراً مع موجة صوتية ونطق وتفكيك وتنقل.
 //   • كروت سينمائية لكل كلمات المجموعة مع التلوين والنطق.
+//   • المعلم يقدر يزوّد شرائح يدوياً بنفس شكل الكروت (تُحفظ على جهازه).
 //   • المادة العلمية الأصلية محفوظة أسفل العرض.
 import { esc, toAr } from './ui.js';
 import { colorChars, dominant, decomp, translit, speakAr, parseLesson, isLettersLesson } from './tashkeel.js';
@@ -13,11 +14,17 @@ const wave = (cls = 'lwave') => `<div class="${cls}" aria-hidden="true">${'<i></
 const ring = (i, n, c) => { const p = n ? (i + 1) / n : 0; return `<svg class="lxring" viewBox="0 0 48 48" width="52" height="52"><circle cx="24" cy="24" r="20" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="5"/><circle cx="24" cy="24" r="20" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="125.6" stroke-dashoffset="${(125.6 * (1 - p)).toFixed(1)}" transform="rotate(-90 24 24)"/></svg>`; };
 
 let LV = null;
+const keyOf = (id) => 'imt_lx_' + id;
+function loadExtras(id) { try { return JSON.parse(localStorage.getItem(keyOf(id)) || '{}'); } catch { return {}; } }
+function saveExtras() { try { localStorage.setItem(keyOf(LV.lessonId), JSON.stringify(LV.extras)); } catch { /* لا شيء */ } }
+// كلمات المجموعة = أمثلة الدرس + ما أضافه المعلم
+function gWords(gi) { return LV.groups[gi].words.concat(LV.extras[gi] || []); }
+const baseLen = (gi) => LV.groups[gi].words.length;
 
-export function renderLessonExperience(host, { l, s, base, qz, teach, paras, onPresent }) {
+export function renderLessonExperience(host, { l, s, base, qz, teach, onPresent }) {
   const letters = isLettersLesson(l.title, s.title);
   const parsed = parseLesson(l.body, { letters });
-  LV = { gi: 0, wi: 0, groups: parsed.groups, intro: parsed.intro, color: s.color, host, onPresent };
+  LV = { gi: 0, wi: 0, groups: parsed.groups, intro: parsed.intro, color: s.color, host, onPresent, teach, lessonId: l.id, extras: loadExtras(l.id), editing: null };
   host.innerHTML = shell({ l, s, base, qz, teach });
   paint();
   bind(host);
@@ -43,7 +50,7 @@ function shell({ l, s, base, qz, teach }) {
 
 function focusCard() {
   const g = LV.groups[LV.gi]; if (!g) return '';
-  const t = g.words[LV.wi] || '', isL = g.kind === 'letter';
+  const words = gWords(LV.gi), t = words[LV.wi] || '', isL = g.kind === 'letter';
   const tr = translit(t), dc = isL ? '' : decomp(t);
   return `<div class="lx-focus dom-${dominant(t)} ${isL ? 'lett' : ''}">
     <button class="lx-big" data-lx="sayfocus" title="استمع">${colorChars(t)}</button>
@@ -51,14 +58,16 @@ function focusCard() {
     ${tr ? `<div class="lx-tr">[ ${esc(tr)} ]</div>` : ''}
     ${dc ? `<div class="lx-dec">${dc}</div>` : ''}
     <div class="lx-nav"><button class="lxnav" data-lx="prev" ${LV.wi === 0 ? 'disabled' : ''} aria-label="السابق">›</button>
-      <span class="lxcount">${toAr(LV.wi + 1)} / ${toAr(g.words.length)}</span>
-      <button class="lxnav" data-lx="next" ${LV.wi >= g.words.length - 1 ? 'disabled' : ''} aria-label="التالي">‹</button></div>
+      <span class="lxcount">${toAr(LV.wi + 1)} / ${toAr(words.length)}</span>
+      <button class="lxnav" data-lx="next" ${LV.wi >= words.length - 1 ? 'disabled' : ''} aria-label="التالي">‹</button></div>
   </div>`;
 }
 function cell(t, k) {
-  const g = LV.groups[LV.gi], isL = g.kind === 'letter', tr = translit(t), dc = isL ? '' : decomp(t);
+  const g = LV.groups[LV.gi], isL = g.kind === 'letter', extra = k >= baseLen(LV.gi);
+  if (LV.editing === k) return `<div class="lxcell add editing dom-dam"><input class="lxadd" data-lx="addinput" value="${esc(t)}" placeholder="اكتب الكلمة…" aria-label="شريحة جديدة"></div>`;
+  const tr = translit(t), dc = isL ? '' : decomp(t);
   return `<button class="lxcell dom-${dominant(t)} ${isL ? 'lett' : ''} ${k === LV.wi ? 'on' : ''}" data-lx="pick" data-i="${k}">
-    <span class="lxc-head"><span class="lxc-au" data-lx="say" data-i="${k}" title="استمع">${SPK}</span><span class="lxc-n">${toAr(k + 1)}</span></span>
+    <span class="lxc-head"><span class="lxc-au" data-lx="say" data-i="${k}" title="استمع">${SPK}</span>${extra ? `<span class="lxc-del" data-lx="del" data-i="${k}" title="حذف">✕</span>` : ''}<span class="lxc-n">${toAr(k + 1)}</span></span>
     <span class="lxc-word">${colorChars(t)}</span>
     ${tr ? `<span class="lxc-tr">[ ${esc(tr)} ]</span>` : ''}
     ${dc ? `<span class="lxc-dec">${dc}</span>` : ''}
@@ -69,9 +78,9 @@ function groupsAside() {
   const c = LV.color;
   return `<aside class="lx-groups">
     <h3 class="lx-gh">أقسام الدرس</h3>
-    <div class="lx-glist">${LV.groups.map((g, i) => `<button class="lx-gi ${i === LV.gi ? 'on' : ''}" data-lx="group" data-i="${i}">
+    <div class="lx-glist">${LV.groups.map((g, i) => { const n = g.words.length + ((LV.extras[i] || []).length); return `<button class="lx-gi ${i === LV.gi ? 'on' : ''}" data-lx="group" data-i="${i}">
       <span class="lx-gbadge">${g.kind === 'letter' ? 'أ' : toAr(i + 1)}</span>
-      <span class="lx-gtx"><b>${esc(g.label)}</b><small>${toAr(g.words.length)} ${g.kind === 'letter' ? 'حرفاً' : 'كلمة'}</small></span></button>`).join('')}</div>
+      <span class="lx-gtx"><b>${esc(g.label)}</b><small>${toAr(n)} ${g.kind === 'letter' ? 'حرفاً' : 'كلمة'}</small></span></button>`; }).join('')}</div>
     <div class="lx-prog"><div class="lx-ringwrap">${ring(LV.gi, LV.groups.length, c)}<span>${toAr(LV.gi + 1)}/${toAr(LV.groups.length)}</span></div><span class="lx-pl">القسم الحالي</span></div>
   </aside>`;
 }
@@ -85,40 +94,65 @@ function material() {
 function paint() {
   const st = document.getElementById('lxstage'); if (!st) return;
   if (!LV.groups.length) { st.innerHTML = material() || '<p class="dmutp">لا يوجد محتوى أمثلة في هذا الدرس.</p>'; return; }
-  st.innerHTML = `<div class="lx-stage">${groupsAside()}<div class="lx-main">${focusCard()}<div class="lx-cards">${LV.groups[LV.gi].words.map((t, k) => cell(t, k)).join('')}</div></div></div>${material()}`;
+  const g = LV.groups[LV.gi], words = gWords(LV.gi);
+  const head = `<div class="lx-cardshead"><h3>${esc(g.label)}</h3>${LV.teach ? '<button class="lx-addslide" data-lx="addslide">＋ أضف شريحة</button>' : ''}</div>`;
+  st.innerHTML = `<div class="lx-stage">${groupsAside()}<div class="lx-main">${focusCard()}${head}<div class="lx-cards">${words.map((t, k) => cell(t, k)).join('')}</div></div></div>${material()}`;
   st.querySelector('.lxcell.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  if (LV.editing != null) { const inp = st.querySelector('.lxadd'); if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } }
 }
 
-// موجة البؤرة أثناء النطق
 function waveOn(on) { document.querySelector('#lxstage .lx-focus .lwave')?.classList.toggle('on', on); }
 function sayFocus() {
   const g = LV.groups[LV.gi]; if (!g) return;
-  speakAr(g.words[LV.wi], { rate: g.kind === 'letter' ? 0.7 : 0.85, onstart: () => waveOn(true), onend: () => waveOn(false) });
+  speakAr(gWords(LV.gi)[LV.wi], { rate: g.kind === 'letter' ? 0.7 : 0.85, onstart: () => waveOn(true), onend: () => waveOn(false) });
 }
 function go(k) {
-  const g = LV.groups[LV.gi]; if (!g) return;
-  LV.wi = Math.max(0, Math.min(g.words.length - 1, k)); paint(); sayFocus();
+  const words = gWords(LV.gi); if (!words.length) return;
+  LV.wi = Math.max(0, Math.min(words.length - 1, k)); paint(); sayFocus();
 }
 function sayAll() {
   const g = LV.groups[LV.gi]; if (!g || !window.speechSynthesis) return;
   speechSynthesis.cancel();
   let last = null;
-  g.words.forEach((w) => { const u = new SpeechSynthesisUtterance(w); u.lang = 'ar-SA'; u.rate = g.kind === 'letter' ? 0.7 : 0.85; const v = speechSynthesis.getVoices().find((x) => x.lang?.startsWith('ar')); if (v) u.voice = v; last = u; speechSynthesis.speak(u); });
+  gWords(LV.gi).forEach((w) => { if (!w) return; const u = new SpeechSynthesisUtterance(w); u.lang = 'ar-SA'; u.rate = g.kind === 'letter' ? 0.7 : 0.85; const v = speechSynthesis.getVoices().find((x) => x.lang?.startsWith('ar')); if (v) u.voice = v; last = u; speechSynthesis.speak(u); });
   if (last) { waveOn(true); last.onend = last.onerror = () => waveOn(false); }
+}
+// كل كلمات الدرس (أمثلة + إضافات المعلم) للعرض الكامل بالكروت
+function presentWords() { return LV.groups.flatMap((g, i) => gWords(i)).filter(Boolean); }
+// إضافة شريحة يدوية
+function addSlide() {
+  const gi = LV.gi; (LV.extras[gi] || (LV.extras[gi] = [])).push('');
+  LV.editing = gWords(gi).length - 1; LV.wi = LV.editing; paint();
+}
+function commitEdit(save) {
+  const gi = LV.gi, arr = LV.extras[gi] || [], ei = LV.editing - baseLen(gi);
+  if (ei >= 0) { if (!save || !String(arr[ei] || '').trim()) arr.splice(ei, 1); }
+  if (!arr.length) delete LV.extras[gi];
+  LV.editing = null; LV.wi = Math.max(0, gWords(gi).length - 1); saveExtras(); paint();
 }
 
 function bind(host) {
   host.onclick = (e) => {
     const b = e.target.closest('[data-lx]'); if (!b) return;
     const a = b.dataset.lx, i = b.dataset.i;
-    if (a === 'present') { speechSynthesis?.cancel?.(); LV.onPresent?.(); }
-    else if (a === 'group') { LV.gi = Number(i); LV.wi = 0; paint(); }
+    if (a === 'present') { speechSynthesis?.cancel?.(); LV.onPresent?.(presentWords()); }
+    else if (a === 'group') { if (LV.editing != null) commitEdit(true); LV.gi = Number(i); LV.wi = 0; paint(); }
     else if (a === 'pick') { e.stopPropagation(); go(Number(i)); }
     else if (a === 'say') { e.stopPropagation(); LV.wi = Number(i); paint(); sayFocus(); }
     else if (a === 'sayfocus') sayFocus();
     else if (a === 'prev') go(LV.wi - 1);
     else if (a === 'next') go(LV.wi + 1);
     else if (a === 'sayall') sayAll();
+    else if (a === 'addslide') addSlide();
+    else if (a === 'del') { e.stopPropagation(); const gi = LV.gi, ei = Number(i) - baseLen(gi); if (ei >= 0) { (LV.extras[gi] || []).splice(ei, 1); if (!(LV.extras[gi] || []).length) delete LV.extras[gi]; LV.wi = 0; saveExtras(); paint(); } }
     else if (a === 'mtog') { const body = b.parentElement.querySelector('.lx-mbody'); const open = b.getAttribute('aria-expanded') === 'true'; b.setAttribute('aria-expanded', String(!open)); body.style.display = open ? 'none' : ''; b.querySelector('.lx-mcar').style.transform = open ? 'rotate(-90deg)' : ''; }
   };
+  host.addEventListener('input', (e) => {
+    if (e.target.dataset.lx === 'addinput') { const gi = LV.gi, ei = LV.editing - baseLen(gi); if (ei >= 0) LV.extras[gi][ei] = e.target.value; }
+  });
+  host.addEventListener('keydown', (e) => {
+    if (e.target.dataset.lx !== 'addinput') return;
+    if (e.key === 'Enter') { e.preventDefault(); commitEdit(true); }
+    else if (e.key === 'Escape') { e.preventDefault(); commitEdit(false); }
+  });
 }
