@@ -52,7 +52,7 @@ function shell({ l, s, base }) {
 function focusCard() {
   const g = LV.groups[LV.gi]; if (!g) return '';
   const words = gWords(LV.gi), t = words[LV.wi] || '', isL = g.kind === 'letter';
-  const tr = translit(t), dc = isL ? '' : decomp(t);
+  const tr = isL ? translit(t) : '', dc = isL ? '' : decomp(t); // النطق اللاتيني للحروف فقط، والكلمات عربي بس
   return `<div class="lx-focus dom-${dominant(t)} ${isL ? 'lett' : ''}">
     <button class="lx-big" data-lx="sayfocus" title="استمع">${colorChars(t)}</button>
     ${wave()}
@@ -66,7 +66,7 @@ function focusCard() {
 function cell(t, k) {
   const g = LV.groups[LV.gi], isL = g.kind === 'letter', extra = k >= baseLen(LV.gi);
   if (LV.editing === k) return `<div class="lxcell add editing dom-dam"><input class="lxadd" data-lx="addinput" value="${esc(t)}" placeholder="اكتب الكلمة…" aria-label="شريحة جديدة"></div>`;
-  const tr = translit(t), dc = isL ? '' : decomp(t);
+  const tr = isL ? translit(t) : '', dc = isL ? '' : decomp(t); // النطق اللاتيني للحروف فقط
   return `<button class="lxcell dom-${dominant(t)} ${isL ? 'lett' : ''} ${k === LV.wi ? 'on' : ''}" data-lx="pick" data-i="${k}">
     <span class="lxc-head"><span class="lxc-au" data-lx="say" data-i="${k}" title="استمع">${SPK}</span>${extra ? `<span class="lxc-del" data-lx="del" data-i="${k}" title="حذف">✕</span>` : ''}<span class="lxc-n">${toAr(k + 1)}</span></span>
     <span class="lxc-word">${colorChars(t)}</span>

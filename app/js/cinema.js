@@ -15,7 +15,7 @@ export function openCinema({ title = '', section = '', color = '#38bdf8', groups
 
   const groupDots = () => groups.map((g, gi) => `<span class="cin-dot ${gi === slides[i].gi ? 'on' : ''}" title="${esc(g.label)}"></span>`).join('');
   const render = (dir = 1) => {
-    const s = slides[i], isL = s.kind === 'letter', tr = translit(s.w), dc = isL ? '' : decomp(s.w);
+    const s = slides[i], isL = s.kind === 'letter', tr = isL ? translit(s.w) : '', dc = isL ? '' : decomp(s.w); // النطق اللاتيني للحروف فقط
     el.innerHTML = `
       <div class="cin-top">
         <span class="cin-brand">${esc(section || title)}</span>
