@@ -8,6 +8,7 @@ import { openPresentation } from './present.js';
 import { openLive } from './live.js';
 import { openTeacherCard, pinTeacherCard, mountTeacherPin } from './teacher.js';
 import { openRuleBoard } from './rules.js';
+import { parseLesson, isLettersLesson } from './tashkeel.js';
 
 const BGS = { chalk: ['سبورة خضراء', '#1f4d3a'], navy: ['سبورة كحلية', '#0B1F5C'], white: ['سبورة بيضاء', '#ffffff'], arabic: ['سبورة الخط العربي', '#fffdf5'], english: ['سبورة إنجليزي', '#fffdf5'], grid: ['شبكة مربعات', '#ffffff'], lined: ['كراسة مسطّرة', '#fffdf5'] };
 const BCOL = { dark: ['#ffffff', '#F6D365', '#ff6b6b', '#7dd3fc', '#86efac'], light: ['#0B1F5C', '#D62828', '#0f7b5f', '#C9971C', '#111111'] };
@@ -625,9 +626,9 @@ function openLessonPicker() {
   if (!LESSONS.items.length) { toast('لا توجد دروس متاحة للعرض', 1); return; }
   const secs = LESSONS.sections.length ? LESSONS.sections : [...new Set(LESSONS.items.map((l) => l.section))].map((id) => ({ id, title: id, color: '#0B1F5C', icon: 'book' }));
   const groups = secs.map((s) => [s, LESSONS.items.filter((l) => l.section === s.id)]).filter(([, l]) => l.length);
-  modal('اختر درساً', `<p class="sm mut">اختر الدرس ثم طريقة العرض: 🎬 مربع سينمائي منفرد، أو ▦ ست مربعات، أو ⬇ إدراج محتواه في السبورة.</p>
+  modal('اختر درساً', `<p class="sm mut">اختر الدرس ثم طريقة العرض: 🎬 مربع سينمائي منفرد، أو ▦ ست مربعات، أو ⬇ استقطاب الدرس نصاً منسّقاً على السبورة.</p>
   <div class="lespick">${groups.map(([s, items]) => `<div class="lesgrp"><h4 style="--c:${esc(s.color)}">${ico(s.icon)} ${esc(s.title)}</h4>
-    ${items.map((l) => `<div class="lesrow"><span class="lesnm">${esc(l.title)}</span><span class="lesbtns"><button class="btn sm gold" data-les="single" data-id="${l.id}" title="عرض سينمائي">🎬</button><button class="btn sm" data-les="grid" data-id="${l.id}" title="ست مربعات">▦</button><button class="btn sm ghost" data-les="insert" data-id="${l.id}" title="إدراج في السبورة">⬇</button></span></div>`).join('')}</div>`).join('')}</div>`);
+    ${items.map((l) => `<div class="lesrow"><span class="lesnm">${esc(l.title)}</span><span class="lesbtns"><button class="btn sm gold" data-les="single" data-id="${l.id}" title="عرض سينمائي">🎬</button><button class="btn sm" data-les="grid" data-id="${l.id}" title="ست مربعات">▦</button><button class="btn sm ghost" data-les="insert" data-id="${l.id}" title="استقطاب الدرس إلى السبورة">⬇</button></span></div>`).join('')}</div>`).join('')}</div>`);
 }
 function lessonById(id) { return LESSONS.items.find((l) => l.id === id); }
 function secTitle(l) { return (LESSONS.sections.find((s) => s.id === l.section) || {}).title || ''; }
@@ -638,16 +639,18 @@ function presentLesson(id, layout) {
   closeModal();
   openPresentation({ title: l.title, section: secTitle(l), paras, layout, onTest: BTEST ? () => BTEST(l) : null });
 }
+// استقطاب الدرس: جلب المادة العلمية للدرس إلى السبورة كبطاقة تعليمية منسّقة
+// (عنوان + شرح أزرق + مجموعات الأمثلة خضراء)، قابلة للتعديل والسحب.
 function insertLesson(id) {
   const l = lessonById(id); if (!l) return;
-  const paras = parasOf(l);
   closeModal();
-  // العنوان نصاً في الأعلى، والفقرات ملاحظات لاصقة موزّعة
-  B.strokes.push({ id: uid(), t: 'text', rtl: true, c: darkBg() ? '#F6D365' : '#0B1F5C', fs: 42 / 1000, text: l.title, p: [[0.5, 0.08]] });
-  const spots = [[0.22, 0.3], [0.5, 0.3], [0.78, 0.3], [0.22, 0.62], [0.5, 0.62], [0.78, 0.62]];
-  paras.slice(0, 6).forEach((t, k) => B.notes.push({ id: uid(), x: spots[k][0] - 0.11, y: spots[k][1] - 0.1, text: t, c: NOTE_COLORS[k % NOTE_COLORS.length] }));
-  B.redo = []; redraw(); renderNotes();
-  toast(paras.length > 6 ? 'أُدرج العنوان وأول ٦ عناصر' : 'أُدرج الدرس في السبورة');
+  const { intro, groups } = parseLesson(l.body, { letters: isLettersLesson(l.title, secTitle(l)) });
+  const lines = ['# ' + l.title];
+  intro.forEach((t) => lines.push(t)); // المادة العلمية: شرح أزرق (مع تلوين تلقائي للقواعد/التنبيهات)
+  groups.forEach((g) => { lines.push(''); lines.push(g.label + ':'); lines.push('مثال: ' + g.words.slice(0, 10).join(' – ')); });
+  const tx = { id: uid(), x: 0.06, y: 0.05, w: 48, raw: lines.join('\n').replace(/\n{3,}/g, '\n\n').trim() };
+  B.texts.push(tx); renderTexts();
+  toast('استُقطب الدرس إلى السبورة ✓');
 }
 function pickImage() {
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';

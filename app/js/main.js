@@ -62,21 +62,46 @@ function header() {
 // الهيكل الجديد الموحّد (شريط علوي + سفلي) لكل الصفحات العامة — يخفي الهيدر والدوك القديمين
 function publicChrome(active = 'home') {
   document.documentElement.classList.add('dashmode');
+  // الشريط العلوي: ثابت ومبسّط — اللوجو والبحث فقط
   let top = document.getElementById('ntop');
   if (!top) { top = document.createElement('header'); top.id = 'ntop'; document.body.appendChild(top); }
   top.className = 'dtop';
   top.innerHTML = `<a class="dbrand" href="/" data-link style="text-decoration:none;color:inherit"><span class="dbk">📖</span><div><b>منصة الامتياز <span class="verbadge">نسخة جديدة ✦</span></b><span>لتعليم اللغة العربية</span></div></a>
-    <div class="dsearch"><span class="dsic">🔍</span><input id="dq" type="search" placeholder="ابحث عن درس، حرف، أو موضوع…" aria-label="بحث"></div>
-    <div class="dthemes" role="group" aria-label="الثيم">${['midnight', 'amberdark', 'emab', 'cviolet'].map((t) => `<button class="tdot t-${t}${document.documentElement.dataset.skin === t ? ' on' : ''}" data-look="skin" data-id="${t}" aria-label="ثيم ${t}"></button>`).join('')}<button class="dtpal" data-look="x" title="المظهر">🎨</button></div>
-    <a class="dtbtn" href="${WA}" target="_blank" rel="noopener" aria-label="واتساب">${WA_SVG}</a>
-    <a class="dlogin2" href="/login" data-link>${ico('user')} ${S.session ? 'حسابي' : 'دخول'}</a>`;
+    <div class="dsearch"><span class="dsic">🔍</span><input id="dq" type="search" placeholder="ابحث عن درس، حرف، أو موضوع…" aria-label="بحث"></div>`;
+  // المهام والثيمات: تظهر من العدم على شكل أيقونات (رصيف يُكشف عند قرب المؤشر من الحافة السفلية)
   let nav = document.getElementById('nnav');
   if (!nav) { nav = document.createElement('nav'); nav.id = 'nnav'; document.body.appendChild(nav); }
-  nav.className = 'dnav';
-  const it = (k, href, emj, lbl, link) => `<a href="${href}"${link ? ' data-link' : ''} class="${active === k ? 'on' : ''}"><span class="ni">${emj}</span>${lbl}</a>`;
-  nav.innerHTML = it('home', '/', '🏠', 'الرئيسية', true) + it('learn', '/#learn', '📚', 'الدروس', false) + it('quiz', '/#learn', '⚡', 'اختبارات', false) + it('board', '/board', '🖊️', 'السبورة', true) + it('acct', '/login', '👤', S.session ? 'حسابي' : 'دخول', true) + `<a href="${WA}" target="_blank" rel="noopener"><span class="ni">💬</span>تواصل</a>`;
+  nav.className = 'ndock';
+  const ib = (k, href, emj, lbl, link) => `<a href="${href}"${link ? ' data-link' : ''} class="ndk${active === k ? ' on' : ''}" title="${lbl}" aria-label="${lbl}"><span class="ni">${emj}</span></a>`;
+  const dots = ['midnight', 'amberdark', 'emab', 'cviolet'].map((t) => `<button class="tdot t-${t}${document.documentElement.dataset.skin === t ? ' on' : ''}" data-look="skin" data-id="${t}" title="ثيم" aria-label="ثيم ${t}"></button>`).join('');
+  nav.innerHTML = `<button class="ndock-grip" id="ndgrip" aria-label="إظهار المهام والثيمات">⋯</button>
+    <div class="ndock-row">
+      ${ib('home', '/', '🏠', 'الرئيسية', true)}${ib('learn', '/#learn', '📚', 'الدروس', false)}${ib('quiz', '/#learn', '⚡', 'اختبارات', false)}${ib('board', '/board', '🖊️', 'السبورة', true)}${ib('acct', '/login', S.session ? '👤' : '🔑', S.session ? 'حسابي' : 'دخول', true)}
+      <a href="${WA}" target="_blank" rel="noopener" class="ndk" title="واتساب" aria-label="واتساب"><span class="ni">💬</span></a>
+      <span class="ndk-sep" aria-hidden="true"></span>
+      <span class="ndk-themes" role="group" aria-label="الثيمات">${dots}<button class="tdot tpal" data-look="x" title="مزيد من المظهر">🎨</button></span>
+    </div>`;
+  // مزامنة إبراز الثيم النشط فور الاختيار (التطبيق الفعلي في look.js)
+  nav.querySelectorAll('.ndk-themes .tdot[data-look="skin"]').forEach((d) => d.addEventListener('click', () => nav.querySelectorAll('.ndk-themes .tdot').forEach((x) => x.classList.toggle('on', x === d))));
   const dq = document.getElementById('dq');
   if (dq) dq.addEventListener('keydown', (e) => { if (e.key === 'Enter' && location.pathname !== '/') go('/#learn'); });
+  setupChromeReveal();
+}
+// كشف رصيف المهام/الثيمات عند اقتراب المؤشر من الحافة السفلية، وإخفاؤه بعد الابتعاد (كالسبورة)
+let chromeRevealOn = false;
+function setupChromeReveal() {
+  const grip = document.getElementById('ndgrip');
+  if (grip) grip.onclick = () => document.getElementById('nnav')?.classList.toggle('show');
+  if (chromeRevealOn) return; chromeRevealOn = true;
+  let hideT;
+  const dock = () => document.getElementById('nnav');
+  const show = () => { const d = dock(); if (d) { clearTimeout(hideT); d.classList.add('show'); } };
+  const hideSoon = () => { const d = dock(); if (!d || d.matches(':hover')) return; clearTimeout(hideT); hideT = setTimeout(() => d.classList.remove('show'), 360); };
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch' || !document.documentElement.classList.contains('dashmode')) return;
+    if (e.clientY > innerHeight - 120) show(); else hideSoon();
+  });
+  document.addEventListener('pointerup', (e) => { const d = dock(); if (d && d.classList.contains('show') && !e.target.closest('#nnav')) hideSoon(); });
 }
 function footer() {
   $('#ftr').innerHTML = `<div class="fwrap"><span>${LOGO}</span><p>منصة الامتياز لتعليم اللغة العربية والتأسيس — بإشراف أ. أبوالفتوح خفاجة</p></div>`;
