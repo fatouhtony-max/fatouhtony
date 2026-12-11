@@ -1020,6 +1020,54 @@ html.cinemaon{overflow:hidden}
 html.lightskin .callinvite{background:linear-gradient(135deg,var(--surf),var(--surf2));color:var(--ink)}
 html.lightskin .ci-tx span{color:var(--mut)}
 
+/* ============ سبورة الكانبان (kanban.js) ============ */
+.boardwrap{max-width:1300px}
+.kb{display:flex;flex-direction:column;gap:14px;color:#eaf0ff}
+.kb-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.kb-ttl{display:flex;align-items:center;gap:10px}
+.kb-ico{font-size:24px}
+.kb-ttl b{font:800 clamp(20px,3vw,28px)/1.2 'Reem Kufi',sans-serif;color:var(--gold2,#fff);outline:none;border-radius:8px;padding:2px 6px}
+.kb-ttl b:focus{background:rgba(255,255,255,.06)}
+.kb-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.kb-search{display:flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--surf) 82%,transparent);border:1px solid var(--line);border-radius:12px;padding:0 12px;height:42px}
+.kb-search input{background:none;border:0;outline:none;color:var(--ink);min-width:150px;font-size:14px}
+.kb-btn{min-height:42px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--surf) 82%,transparent);color:var(--ink);font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;font-size:14px}
+.kb-btn:hover{border-color:var(--gold2)}
+.kb-btn.ghost{background:transparent}
+.kb-savemsg{font-size:13px;color:#2ecc71;min-width:70px}
+.kb-board{display:flex;gap:14px;align-items:flex-start;overflow-x:auto;padding-bottom:10px}
+.kb-col{flex:0 0 288px;max-width:288px;background:linear-gradient(180deg,#12224e,#0b1733);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:9px}
+.kb-ch{display:flex;align-items:center;gap:8px}
+.kb-ch b{flex:1;font:800 16px/1.2 'Reem Kufi',sans-serif;color:#fff;outline:none;border-radius:6px;padding:2px 4px}
+.kb-ch b:focus{background:rgba(255,255,255,.07)}
+.kb-cn{min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:color-mix(in srgb,var(--gold2) 22%,#0b1733);color:var(--gold2);font-weight:800;font-size:13px;display:grid;place-items:center}
+.kb-colx{width:24px;height:24px;border-radius:50%;border:0;cursor:pointer;background:rgba(214,40,40,.16);color:#f3a5a5;font-size:12px}
+.kb-list{display:flex;flex-direction:column;gap:9px;min-height:40px;border-radius:12px;transition:background .15s;padding:2px}
+.kb-list.over{background:color-mix(in srgb,var(--gold2) 12%,transparent);outline:2px dashed color-mix(in srgb,var(--gold2) 45%,transparent)}
+.kb-card{position:relative;background:#16254f;border:1px solid #2a3a6a;border-radius:12px;padding:11px 12px;cursor:grab;box-shadow:0 8px 18px -12px #000}
+.kb-card.p-high{border-inline-start:4px solid #e74c3c}
+.kb-card.p-low{border-inline-start:4px solid #f6c343}
+.kb-card.dragging{opacity:.5}
+.kb-card:hover{border-color:color-mix(in srgb,var(--gold2) 40%,#2a3a6a)}
+.kb-pri{position:absolute;top:10px;inset-inline-start:10px;width:9px;height:9px;border-radius:50%}
+.kb-pri.p-high{background:#e74c3c}.kb-pri.p-low{background:#f6c343}
+.kb-ctx{color:#eaf0ff;font-size:15px;line-height:1.6;outline:none;min-height:20px;word-break:break-word}
+.kb-ctx:empty::before{content:'اكتب المهمة…';color:#7c8db5}
+.kb-cact{display:flex;justify-content:flex-end;gap:6px;margin-top:8px;opacity:0;transition:opacity .15s}
+.kb-card:hover .kb-cact,.kb-card:focus-within .kb-cact{opacity:1}
+.kb-pbtn,.kb-del{width:26px;height:26px;border-radius:7px;border:0;cursor:pointer;font-size:13px}
+.kb-pbtn{background:#ffffff12;color:#cdd9f3}.kb-del{background:rgba(214,40,40,.18);color:#f3a5a5}
+.kb-add{margin-top:2px;min-height:38px;border-radius:10px;border:1px dashed color-mix(in srgb,var(--gold2) 45%,transparent);background:rgba(246,211,101,.06);color:var(--gold2);font-weight:800;cursor:pointer;font-size:14px}
+.kb-add:hover{background:rgba(246,211,101,.14)}
+.kb-soon{text-align:center;padding:60px 20px;color:#cdd9f3}
+.kb-soon .kbs-ico{font-size:56px}
+.kb-soon h2{font-family:'Reem Kufi',sans-serif;color:var(--gold2);margin:12px 0 6px}
+.kb-soon p{max-width:46ch;margin:0 auto 18px;line-height:1.8}
+.bchoose .dglyph{font-size:34px}
+html.lightskin .kb-col{background:linear-gradient(180deg,var(--surf),var(--surf2))}
+html.lightskin .kb-card{background:var(--surf);border-color:var(--line)}
+html.lightskin .kb-ch b,html.lightskin .kb-ctx{color:var(--ink)}
+
 .lx-cardshead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px -2px}
 .lx-cardshead h3{margin:0;font:800 16px/1 'Reem Kufi',sans-serif;color:var(--gold2)}
 .lx-addslide{min-height:38px;padding:0 15px;border-radius:999px;border:1px dashed color-mix(in srgb,var(--gold2) 55%,transparent);background:rgba(246,211,101,.08);color:var(--gold2);font-weight:800;cursor:pointer;font-size:14px}

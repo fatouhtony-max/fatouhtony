@@ -14,6 +14,7 @@ import { setDock } from './dock.js';
 import { boardHTML, mountBoard, setBoardLessons, setBoardExit, setBoardLive, setBoardSession, setBoardTeacher, setBoardTest } from './board.js';
 import { SKINS3 } from './look.js';
 import { startPresence, hideCallBtn } from './presence.js';
+import { renderKanban } from './kanban.js';
 import { openLive } from './live.js';
 import { openSession } from './session.js';
 import { openPresentation } from './present.js';
@@ -310,7 +311,7 @@ async function route() {
     return parts[0] === 'lesson' ? lessonPage(parts[1]) : quizPage(parts[1]);
   }
   if (parts[0] === 's' && parts[1]) { publicChrome('learn'); await sections(); return sectionPage(parts[1]); }
-  if (parts[0] === 'board') { header(); publicDock('board'); return boardPage(); }
+  if (parts[0] === 'board') { header(); publicDock('board'); return boardPage(parts[1]); }
 
   if (!parts.length) {
     if (!S.session) { publicChrome('home'); return publicHome(); }
@@ -430,14 +431,44 @@ async function sectionPage(id) {
   ${l.length ? tilesOf(l, 'lesson') : empty('لا توجد دروس في هذا القسم بعد.')}
   ${q.length ? `<h2 style="font-size:22px;margin-top:26px">${ico('quiz')} اختبارات القسم</h2>${tilesOf(q, 'quiz')}` : ''}</div>`;
 }
-async function boardPage() {
+async function boardPage(type) {
   await sections();
-  app.innerHTML = boardHTML();
-  setBoardExit(() => go('/'));
-  setBoardTeacher(null);
-  setBoardTest((l) => go('/s/' + l.section));
-  mountBoard();
-  loadBoardLessons();
+  if (!type) return boardChooser();
+  if (type === 'teach') { // السبورة الحالية كما هي (الشرح التفاعلي)
+    app.innerHTML = boardHTML();
+    setBoardExit(() => go('/board'));
+    setBoardTeacher(null);
+    setBoardTest((l) => go('/s/' + l.section));
+    mountBoard();
+    loadBoardLessons();
+    return;
+  }
+  document.documentElement.classList.add('dashmode');
+  app.innerHTML = '<div class="dashpage"><div class="dashin boardwrap"></div></div>';
+  const host = app.querySelector('.boardwrap');
+  const scope = S.tenant?.id || 'central', canEdit = S.tenant ? isStaff() : !!S.session;
+  if (type === 'kanban') return renderKanban(host, { scope, canEdit });
+  host.innerHTML = `<div class="kb-soon"><span class="kbs-ico">${type === 'canvas' ? '🧠' : '📊'}</span>
+    <h2>${type === 'canvas' ? 'اللوحة اللانهائية (العصف الذهني)' : 'المصفوفة والمقارنة'}</h2>
+    <p>قيد الإنشاء — التصميم جاهز في مستند السبورات، وسنبنيها بنفس القشرة قريبًا.</p>
+    <a class="lxbtn gold" href="/board" data-link>→ رجوع لاختيار السبورة</a></div>`;
+}
+// منتقي نوع السبورة: المعلم يختار، مع إبقاء السبورة الحالية كخيار
+function boardChooser() {
+  document.documentElement.classList.add('dashmode');
+  const boards = [
+    { t: 'teach', ic: '🖊️', c: '#f6c343', title: 'الشرح التفاعلي', d: 'السبورة الحالية: قلم وتمييز وكشف ووضع سينمائي واستقطاب الدرس وبث مباشر.', tags: ['متاحة الآن', 'أدوات المعلم'] },
+    { t: 'kanban', ic: '🗂️', c: '#38bdf8', title: 'المهام (كانبان)', d: 'أعمدة وبطاقات بالسحب والإفلات لمتابعة الواجبات والمهام والمراحل.', tags: ['جديدة', 'سحب وإفلات'] },
+    { t: 'canvas', ic: '🧠', c: '#a855f7', title: 'اللوحة اللانهائية', d: 'مساحة حرة للعصف الذهني والخرائط الذهنية وربط الأفكار.', tags: ['قريبًا'] },
+    { t: 'matrix', ic: '📊', c: '#2ecc71', title: 'المصفوفة والمقارنة', d: 'شبكة أو أرباع لمقارنة الخيارات وترتيب الأولويات واتخاذ القرار.', tags: ['قريبًا'] },
+  ];
+  app.innerHTML = `<div class="dashpage"><div class="dashin">
+    <div class="dwelcome"><div class="dwtx"><h1>اختر نوع السبورة 🧩</h1><p>لكل نوع وظيفة وشكل مختلفان. السبورة الحالية باقية كما هي.</p></div></div>
+    <div class="dgrid bchoose">${boards.map((b) => `<a class="dsec" style="--c:${b.c}" href="/board/${b.t}" data-link>
+      <span class="dglyph">${b.ic}</span>
+      <span class="dbody"><b>${b.title}</b><span class="dd">${esc(b.d)}</span>
+      <span class="dfoot">${b.tags.map((g) => `<span class="dtag">${esc(g)}</span>`).join('')}</span></span></a>`).join('')}</div>
+  </div></div>`;
 }
 // معلومات الحصة المباشرة للجهة الحالية
 function liveInfo() {
