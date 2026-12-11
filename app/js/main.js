@@ -12,6 +12,7 @@ import './look.js';
 import { sb, configured, callFn } from './sb.js';
 import { setDock } from './dock.js';
 import { boardHTML, mountBoard, setBoardLessons, setBoardExit, setBoardLive, setBoardSession, setBoardTeacher, setBoardTest } from './board.js';
+import { SKINS3 } from './look.js';
 import { openLive } from './live.js';
 import { openSession } from './session.js';
 import { openPresentation } from './present.js';
@@ -73,16 +74,22 @@ function publicChrome(active = 'home') {
   if (!nav) { nav = document.createElement('nav'); nav.id = 'nnav'; document.body.appendChild(nav); }
   nav.className = 'ndock';
   const ib = (k, href, emj, lbl, link) => `<a href="${href}"${link ? ' data-link' : ''} class="ndk${active === k ? ' on' : ''}" title="${lbl}" aria-label="${lbl}"><span class="ni">${emj}</span></a>`;
-  const dots = ['midnight', 'amberdark', 'emab', 'cviolet'].map((t) => `<button class="tdot t-${t}${document.documentElement.dataset.skin === t ? ' on' : ''}" data-look="skin" data-id="${t}" title="ثيم" aria-label="ثيم ${t}"></button>`).join('');
+  const curSkin = document.documentElement.dataset.skin;
+  const sws = SKINS3.map(([k, n, bg, nv, gd]) => `<button class="nsw${curSkin === k ? ' on' : ''}" data-look="skin" data-id="${k}" title="${n}" aria-label="${n}" style="background:linear-gradient(135deg,${bg} 0 46%,${nv} 46% 78%,${gd} 78%)"></button>`).join('');
   nav.innerHTML = `<button class="ndock-grip" id="ndgrip" aria-label="إظهار المهام والثيمات">⋯</button>
     <div class="ndock-row">
       ${ib('home', '/', '🏠', 'الرئيسية', true)}${ib('learn', '/#learn', '📚', 'الدروس', false)}${ib('quiz', '/#learn', '⚡', 'اختبارات', false)}${ib('board', '/board', '🖊️', 'السبورة', true)}${ib('acct', '/login', S.session ? '👤' : '🔑', S.session ? 'حسابي' : 'دخول', true)}
       <a href="${WA}" target="_blank" rel="noopener" class="ndk" title="واتساب" aria-label="واتساب"><span class="ni">💬</span></a>
-      <span class="ndk-sep" aria-hidden="true"></span>
-      <span class="ndk-themes" role="group" aria-label="الثيمات">${dots}<button class="tdot tpal" data-look="x" title="مزيد من المظهر">🎨</button></span>
-    </div>`;
-  // مزامنة إبراز الثيم النشط فور الاختيار (التطبيق الفعلي في look.js)
-  nav.querySelectorAll('.ndk-themes .tdot[data-look="skin"]').forEach((d) => d.addEventListener('click', () => nav.querySelectorAll('.ndk-themes .tdot').forEach((x) => x.classList.toggle('on', x === d))));
+      <button class="ndk ndk-pal" id="npal" aria-haspopup="true" title="الثيمات" aria-label="الثيمات">🎨</button>
+    </div>
+    <div class="nthemepop" id="nthemepop" role="menu" aria-label="اختر الثيم" hidden>${sws}<button class="nsw-more" data-look="x" title="مزيد من المظهر: الخطوط والأحجام والخلفية">⚙ مزيد من المظهر</button></div>`;
+  // أيقونة الثيمات الواحدة تفتح منتقي الألوان
+  const pal = nav.querySelector('#npal'), pop = nav.querySelector('#nthemepop');
+  if (pal && pop) {
+    pal.addEventListener('click', (e) => { e.stopPropagation(); pop.hidden = !pop.hidden; });
+    pop.querySelectorAll('.nsw').forEach((s) => s.addEventListener('click', () => { pop.querySelectorAll('.nsw').forEach((x) => x.classList.toggle('on', x === s)); pop.hidden = true; }));
+    pop.querySelector('.nsw-more')?.addEventListener('click', () => { pop.hidden = true; }); // look.js يفتح اللوحة عبر data-look=x
+  }
   const dq = document.getElementById('dq');
   if (dq) dq.addEventListener('keydown', (e) => { if (e.key === 'Enter' && location.pathname !== '/') go('/#learn'); });
   setupChromeReveal();
@@ -102,6 +109,8 @@ function setupChromeReveal() {
     if (e.clientY > innerHeight - 120) show(); else hideSoon();
   });
   document.addEventListener('pointerup', (e) => { const d = dock(); if (d && d.classList.contains('show') && !e.target.closest('#nnav')) hideSoon(); });
+  // إغلاق منتقي الثيمات عند النقر خارجه
+  document.addEventListener('click', (e) => { const pop = document.getElementById('nthemepop'); if (pop && !pop.hidden && !e.target.closest('#nthemepop, #npal')) pop.hidden = true; });
 }
 function footer() {
   $('#ftr').innerHTML = `<div class="fwrap"><span>${LOGO}</span><p>منصة الامتياز لتعليم اللغة العربية والتأسيس — بإشراف أ. أبوالفتوح خفاجة</p></div>`;

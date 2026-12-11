@@ -1,13 +1,18 @@
-// المظهر: ٤ ثيمات داكنة فاخرة، ١٣ خطاً، حجم الخط والشعار، وطيف الماوس التفاعلي.
+// المظهر: ٩ ثيمات داكنة فاخرة، ١٣ خطاً، حجم الخط والشعار، وطيف الماوس التفاعلي.
 // الاختيار يُحفظ على جهاز الزائر فقط (localStorage).
 import { $, toAr } from './ui.js';
 
-// ثيمات داكنة فاخرة (زجاجية) — الهوية الجديدة
+// ثيمات داكنة فاخرة (زجاجية) — الهوية الجديدة. [المفتاح، الاسم، لون داكن، لون متوسط، لون مميّز]
 export const SKINS3 = [
   ['midnight', 'الليل الفيروزي', '#0b1222', '#0f2747', '#38bdf8'],
   ['amberdark', 'الكهرمان الذهبي', '#140f08', '#2a2112', '#f59e0b'],
   ['emab', 'الزمرد الليلي', '#07140f', '#0e2a22', '#10b981'],
   ['cviolet', 'السديم البنفسجي', '#0d0a18', '#201634', '#a855f7'],
+  ['rose', 'الوردي القرمزي', '#15080f', '#3a1424', '#fb7185'],
+  ['teal', 'الفيروزي الصافي', '#07141a', '#0e2a33', '#2dd4bf'],
+  ['indigo', 'النيلي الملكي', '#0a0d1f', '#171d3f', '#818cf8'],
+  ['sunset', 'الغروب الدافئ', '#190c07', '#331a0e', '#fb923c'],
+  ['slate', 'الرمادي الفاخر', '#0b0e14', '#1a2030', '#94a3b8'],
 ];
 // الخلفيات المتحركة (خفيفة: تحريك transform و opacity فقط، وتتوقف لمن يفضّل تقليل الحركة)
 const BGFX = [['none', 'بدون'], ['aurora', 'شفق'], ['waves', 'أمواج'], ['stars', 'نجوم'], ['pattern', 'زخرفة'], ['letters', 'حروف عربية'], ['bubbles', 'فقاعات']];
@@ -55,7 +60,8 @@ function setBgfx(kind) {
 function setLook(p) {
   const L = { ...lookNow(), ...p };
   try { localStorage.setItem(KEY, JSON.stringify(L)); } catch { /* لا شيء */ }
-  applyLook(); lookPanel(true);
+  applyLook();
+  if ($('#lookp')) lookPanel(true); // حدّث لوحة المظهر فقط إن كانت مفتوحة (لا تفتحها من منتقي الرصيف)
 }
 const sw = (L) => ([k, n, bg, nv, gd]) => `<button class="sw2 ${L.skin === k ? 'on' : ''}" data-look="skin" data-id="${k}" data-tip="${n}" aria-label="${n}" style="background:linear-gradient(135deg,${bg} 0 46%,${nv} 46% 78%,${gd} 78%)"></button>`;
 export function lookPanel(keep) {
