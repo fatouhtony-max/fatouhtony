@@ -738,11 +738,7 @@ async function lessonPage(id) {
   const base = S.tenant ? '/' + esc(S.tenant.slug) : '';
   const teach = S.tenant && isStaff();
   app.innerHTML = '<div class="page lessonpage"></div>';
-  renderLessonExperience(app.querySelector('.lessonpage'), {
-    l, s, base, qz, teach,
-    // العرض الكامل بالكروت الجديدة: كلمات الأمثلة (وإضافات المعلم)، وإلا نص الدرس
-    onPresent: (words) => openPresentation({ title: l.title, section: s.title, paras: (words && words.length) ? words : paras, layout: 'grid', unit: 'word' }),
-  });
+  renderLessonExperience(app.querySelector('.lessonpage'), { l, s, base, teach });
   if (S.tenant && has('student')) {
     sb.from('progress').upsert({ tenant_id: S.tenant.id, student_id: S.session.user.id, lesson_id: l.id, done: true }).then(() => null);
   }

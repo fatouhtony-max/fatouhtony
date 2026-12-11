@@ -13,7 +13,15 @@ export const SKINS3 = [
   ['indigo', 'النيلي الملكي', '#0a0d1f', '#171d3f', '#818cf8'],
   ['sunset', 'الغروب الدافئ', '#190c07', '#331a0e', '#fb923c'],
   ['slate', 'الرمادي الفاخر', '#0b0e14', '#1a2030', '#94a3b8'],
+  // ثيمات فاتحة (نهارية)
+  ['daylight', 'النهار السماوي', '#eef4ff', '#cfe0ff', '#2563eb'],
+  ['cream', 'الكريمي الدافئ', '#faf3e6', '#efdcc0', '#c2730c'],
+  ['mint', 'النعناع الفاتح', '#eafaf1', '#c9eed9', '#059669'],
+  ['rosy', 'الوردي الفاتح', '#fdeef5', '#f8cfe0', '#db2777'],
+  ['lavender', 'الأرجواني الفاتح', '#f2ecfd', '#dcd0f8', '#7c3aed'],
 ];
+// الثيمات الفاتحة (تحتاج قلب ألوان الأسطح والنصوص)
+export const LIGHT_SKINS = new Set(['daylight', 'cream', 'mint', 'rosy', 'lavender']);
 // الخلفيات المتحركة (خفيفة: تحريك transform و opacity فقط، وتتوقف لمن يفضّل تقليل الحركة)
 const BGFX = [['none', 'بدون'], ['aurora', 'شفق'], ['waves', 'أمواج'], ['stars', 'نجوم'], ['pattern', 'زخرفة'], ['letters', 'حروف عربية'], ['bubbles', 'فقاعات']];
 const FONTS = [['Cairo', 'القاهرة'], ['Tajawal', 'تجوال'], ['Almarai', 'المراعي'], ['IBM Plex Sans Arabic', 'بلكس'], ['El Messiri', 'المسيري'],
@@ -34,6 +42,7 @@ export function lookNow() {
 export function applyLook() {
   const L = lookNow(), r = document.documentElement;
   r.dataset.skin = L.skin;
+  r.classList.toggle('lightskin', LIGHT_SKINS.has(L.skin)); // قلب الأسطح للثيمات الفاتحة
   auraColor = (getComputedStyle(r).getPropertyValue('--gold2') || '').trim() || '#38bdf8';
   r.style.setProperty('--font', `'${L.font}', Cairo, Tahoma, sans-serif`);
   r.style.setProperty('--z', String(L.z / 100));
