@@ -654,10 +654,20 @@ html[data-skin=midnight]:root{color-scheme:dark;--bg:#0a1020;--surf:#101c3a;--su
 html[data-skin=amberdark]:root{color-scheme:dark;--bg:#140f08;--surf:#1c1610;--surf2:#161009;--ink:#f6ecd8;--mut:#bba982;--line:#3a2f1c;--navy:#2a2112;--deep:#0e0a05;--royal:#b45309;--gold:#f59e0b;--gold2:#fbbf24;--gold3:#b45309}
 html[data-skin=emab]:root{color-scheme:dark;--bg:#07140f;--surf:#0e2219;--surf2:#0a1a13;--ink:#e6f6ee;--mut:#8fb9a6;--line:#1c3a2d;--navy:#0e2a22;--deep:#051009;--royal:#059669;--gold:#10b981;--gold2:#34d399;--gold3:#059669}
 html[data-skin=cviolet]:root{color-scheme:dark;--bg:#0d0a18;--surf:#1a1430;--surf2:#120e22;--ink:#efeaff;--mut:#a99fca;--line:#2e2452;--navy:#201634;--deep:#080514;--royal:#7c3aed;--gold:#a855f7;--gold2:#c084fc;--gold3:#7c3aed}
+html[data-skin=rose]:root{color-scheme:dark;--bg:#15080f;--surf:#2a1120;--surf2:#1c0b15;--ink:#ffe9f0;--mut:#d08aa5;--line:#3f1c30;--navy:#3a1424;--deep:#0d0509;--royal:#be123c;--gold:#fb7185;--gold2:#fda4af;--gold3:#e11d48}
+html[data-skin=teal]:root{color-scheme:dark;--bg:#07141a;--surf:#0e2a33;--surf2:#0a1f26;--ink:#e3f7f7;--mut:#86b6b8;--line:#1a3c44;--navy:#0e2a33;--deep:#040f13;--royal:#0d9488;--gold:#2dd4bf;--gold2:#5eead4;--gold3:#14b8a6}
+html[data-skin=indigo]:root{color-scheme:dark;--bg:#0a0d1f;--surf:#171d3f;--surf2:#10142e;--ink:#e9ecff;--mut:#9aa3d4;--line:#272f5e;--navy:#171d3f;--deep:#05071a;--royal:#4f46e5;--gold:#818cf8;--gold2:#a5b4fc;--gold3:#6366f1}
+html[data-skin=sunset]:root{color-scheme:dark;--bg:#190c07;--surf:#331a0e;--surf2:#21110a;--ink:#ffeede;--mut:#d0a382;--line:#43271a;--navy:#331a0e;--deep:#0f0704;--royal:#c2410c;--gold:#fb923c;--gold2:#fdba74;--gold3:#ea580c}
+html[data-skin=slate]:root{color-scheme:dark;--bg:#0b0e14;--surf:#1a2030;--surf2:#121722;--ink:#eef2f8;--mut:#9aa7bd;--line:#2a3344;--navy:#1a2030;--deep:#06080d;--royal:#64748b;--gold:#94a3b8;--gold2:#cbd5e1;--gold3:#64748b}
 /* خلفية dashmode تتبع الثيم النشط */
 html.dashmode[data-skin=amberdark], html.dashmode[data-skin=amberdark] body{background:radial-gradient(1200px 600px at 82% -8%,#f59e0b22,transparent),linear-gradient(160deg,#140f08,#1c1610)!important}
 html.dashmode[data-skin=emab], html.dashmode[data-skin=emab] body{background:radial-gradient(1200px 600px at 82% -8%,#10b98122,transparent),linear-gradient(160deg,#07140f,#0b221c)!important}
 html.dashmode[data-skin=cviolet], html.dashmode[data-skin=cviolet] body{background:radial-gradient(1200px 600px at 82% -8%,#a855f722,transparent),linear-gradient(160deg,#0d0a18,#161026)!important}
+html.dashmode[data-skin=rose], html.dashmode[data-skin=rose] body{background:radial-gradient(1200px 600px at 82% -8%,#fb718522,transparent),linear-gradient(160deg,#15080f,#24111b)!important}
+html.dashmode[data-skin=teal], html.dashmode[data-skin=teal] body{background:radial-gradient(1200px 600px at 82% -8%,#2dd4bf22,transparent),linear-gradient(160deg,#07141a,#0c2029)!important}
+html.dashmode[data-skin=indigo], html.dashmode[data-skin=indigo] body{background:radial-gradient(1200px 600px at 82% -8%,#818cf822,transparent),linear-gradient(160deg,#0a0d1f,#12162e)!important}
+html.dashmode[data-skin=sunset], html.dashmode[data-skin=sunset] body{background:radial-gradient(1200px 600px at 82% -8%,#fb923c22,transparent),linear-gradient(160deg,#190c07,#271207)!important}
+html.dashmode[data-skin=slate], html.dashmode[data-skin=slate] body{background:radial-gradient(1200px 600px at 82% -8%,#94a3b822,transparent),linear-gradient(160deg,#0b0e14,#151a26)!important}
 
 /* ======================= الأيقونات الكروية الزجاجية ======================= */
 .dglyph{position:relative;background:radial-gradient(90% 90% at 32% 24%,color-mix(in srgb,var(--c) 40%,#0b1733),#0a1430)!important;
@@ -676,6 +686,11 @@ html.dashmode[data-skin=cviolet], html.dashmode[data-skin=cviolet] body{backgrou
 .tdot.t-amberdark{background:radial-gradient(circle at 32% 28%,#fbbf24,#b45309);--dc:#f59e0b}
 .tdot.t-emab{background:radial-gradient(circle at 32% 28%,#34d399,#059669);--dc:#10b981}
 .tdot.t-cviolet{background:radial-gradient(circle at 32% 28%,#c084fc,#7c3aed);--dc:#a855f7}
+.tdot.t-rose{background:radial-gradient(circle at 32% 28%,#fda4af,#e11d48);--dc:#fb7185}
+.tdot.t-teal{background:radial-gradient(circle at 32% 28%,#5eead4,#0d9488);--dc:#2dd4bf}
+.tdot.t-indigo{background:radial-gradient(circle at 32% 28%,#a5b4fc,#4f46e5);--dc:#818cf8}
+.tdot.t-sunset{background:radial-gradient(circle at 32% 28%,#fdba74,#ea580c);--dc:#fb923c}
+.tdot.t-slate{background:radial-gradient(circle at 32% 28%,#cbd5e1,#64748b);--dc:#94a3b8}
 .dtpal{width:40px;height:40px;border-radius:11px;border:1px solid #28386b;background:#0c1733aa;color:#eaf0ff;cursor:pointer;font-size:17px}
 
 /* ======================= ربط اللوحة الرئيسية بالثيم النشط (كل الثيمات تغيّر الشكل) ======================= */
@@ -784,24 +799,33 @@ html.dashmode #nnav{display:block}
 html.dashmode #app{padding-top:74px}
 /* رصيف المهام والثيمات: يظهر من العدم على شكل أيقونات */
 .ndock{position:fixed;left:0;right:0;bottom:0;z-index:44;display:flex;flex-direction:column;align-items:center;pointer-events:none}
-.ndock-grip{pointer-events:auto;margin-bottom:7px;width:52px;height:22px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--deep) 80%,transparent);backdrop-filter:blur(8px);color:#9fb0d6;font-size:18px;line-height:1;cursor:pointer;opacity:.5;transition:opacity .2s,transform .2s}
+.ndock-grip{pointer-events:auto;margin-bottom:8px;width:52px;height:22px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--deep) 80%,transparent);backdrop-filter:blur(8px);color:#9fb0d6;font-size:18px;line-height:1;cursor:pointer;opacity:.5;transition:opacity .2s,transform .2s}
 .ndock-grip:hover{opacity:1;transform:translateY(-2px)}
-.ndock-row{pointer-events:auto;display:flex;align-items:center;gap:8px;margin-bottom:13px;padding:9px 14px;border-radius:999px;
-  background:color-mix(in srgb,var(--deep) 92%,transparent);border:1px solid var(--line);box-shadow:0 20px 48px -18px #000;backdrop-filter:blur(13px);
-  transform:translateY(150%) scale(.86);opacity:0;transition:transform .34s cubic-bezier(.2,.9,.3,1.25),opacity .26s}
+/* حاوية شفافة: الفجوات لا تلتقط النقر، كل أيقونة دائرة مستقلة */
+.ndock-row{pointer-events:none;display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px;padding:0 10px;max-width:96vw;
+  transform:translateY(150%) scale(.85);opacity:0;transition:transform .34s cubic-bezier(.2,.9,.3,1.25),opacity .26s}
 .ndock.show .ndock-row{transform:translateY(0) scale(1);opacity:1}
 .ndock.show .ndock-grip{opacity:0;pointer-events:none;transform:translateY(12px)}
-.ndock-row .ndk{width:47px;height:47px;border-radius:14px;display:grid;place-items:center;color:#cdd9f3;text-decoration:none;border:0;background:transparent;cursor:pointer;transition:transform .15s,background .15s}
-.ndock-row .ndk .ni{font-size:21px;line-height:1}
-.ndock-row .ndk:hover{transform:translateY(-3px);background:#ffffff14}
-.ndock-row .ndk.on{background:linear-gradient(135deg,var(--gold2,#ffe39a),var(--gold));color:var(--deep)}
-.ndk-sep{width:1px;height:30px;background:var(--line);margin:0 3px}
-.ndk-themes{display:flex;align-items:center;gap:7px}
-.ndk-themes .tdot{width:25px;height:25px;border-radius:50%;cursor:pointer;border:2px solid #ffffff2b;padding:0;transition:transform .12s}
-.ndk-themes .tdot:hover{transform:scale(1.2)}
-.ndk-themes .tdot.on{border-color:#fff;box-shadow:0 0 0 2px var(--dc,#38bdf8)}
-.ndk-themes .tpal{display:grid;place-items:center;font-size:13px;background:color-mix(in srgb,var(--surf) 80%,transparent)}
-@media(max-width:560px){.ndock-row{gap:5px;padding:8px 10px;max-width:96vw;overflow-x:auto}.ndock-row .ndk{width:42px;height:42px}}
+/* كل مهمة دائرة زجاجية مستقلة بنفس روح أدوات السبورة */
+.ndock-row .ndk{pointer-events:auto;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#e7eeff;text-decoration:none;cursor:pointer;
+  background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--surf) 86%,#ffffff10),var(--deep));
+  border:1px solid color-mix(in srgb,var(--gold2) 24%,var(--line));box-shadow:0 12px 26px -12px #000,inset 0 1px 0 #ffffff14;
+  transition:transform .15s,box-shadow .2s,border-color .2s}
+.ndock-row .ndk .ni{font-size:22px;line-height:1}
+.ndock-row .ndk:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--gold2) 55%,transparent);box-shadow:0 18px 32px -14px #000}
+.ndock-row .ndk.on{background:linear-gradient(135deg,var(--gold2,#ffe39a),var(--gold));color:var(--deep);border-color:transparent}
+.ndk-pal{font-size:20px}
+/* منتقي الثيمات المنبثق من أيقونة واحدة */
+.nthemepop{pointer-events:auto;position:absolute;bottom:86px;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(5,1fr);gap:11px;
+  padding:14px 16px;border-radius:20px;background:color-mix(in srgb,var(--deep) 95%,transparent);border:1px solid var(--line);box-shadow:0 26px 56px -18px #000;backdrop-filter:blur(14px);max-width:94vw;animation:nthpop .22s ease}
+@keyframes nthpop{from{opacity:0;transform:translate(-50%,10px) scale(.92)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+.nthemepop[hidden]{display:none}
+.nsw{width:40px;height:40px;border-radius:50%;cursor:pointer;border:2px solid #ffffff22;padding:0;transition:transform .14s}
+.nsw:hover{transform:scale(1.16)}
+.nsw.on{border-color:#fff;box-shadow:0 0 0 3px var(--gold2,#38bdf8)}
+.nsw-more{grid-column:1/-1;margin-top:4px;min-height:36px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--surf) 70%,transparent);color:#cdd9f3;font-weight:700;font-size:13px;cursor:pointer}
+.nsw-more:hover{background:color-mix(in srgb,var(--surf) 90%,transparent);color:#fff}
+@media(max-width:560px){.ndock-row{gap:9px}.ndock-row .ndk{width:46px;height:46px}.ndock-row .ndk .ni{font-size:19px}.nthemepop{gap:9px;bottom:80px;padding:12px}.nsw{width:34px;height:34px}}
 html.dashmode #app .dashpage{padding-top:0;padding-bottom:20px}
 /* الصفحات الداخلية (قسم/درس/اختبار) تأخذ عرضاً مريحاً وخلفية داكنة متناسقة */
 html.dashmode #app > .band,html.dashmode #app .band{background:transparent!important}
