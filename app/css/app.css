@@ -660,11 +660,12 @@ html[data-skin=indigo]:root{color-scheme:dark;--bg:#0a0d1f;--surf:#171d3f;--surf
 html[data-skin=sunset]:root{color-scheme:dark;--bg:#190c07;--surf:#331a0e;--surf2:#21110a;--ink:#ffeede;--mut:#d0a382;--line:#43271a;--navy:#331a0e;--deep:#0f0704;--royal:#c2410c;--gold:#fb923c;--gold2:#fdba74;--gold3:#ea580c}
 html[data-skin=slate]:root{color-scheme:dark;--bg:#0b0e14;--surf:#1a2030;--surf2:#121722;--ink:#eef2f8;--mut:#9aa7bd;--line:#2a3344;--navy:#1a2030;--deep:#06080d;--royal:#64748b;--gold:#94a3b8;--gold2:#cbd5e1;--gold3:#64748b}
 /* ثيمات فاتحة: أسطح فاتحة ونص داكن، مع إبقاء --deep داكناً (لون نص الأزرار الذهبية) */
-html[data-skin=daylight]:root{color-scheme:light;--bg:#eef3fb;--surf:#ffffff;--surf2:#f3f7fd;--ink:#15233f;--mut:#5b6b88;--line:#dbe3f2;--navy:#e7eefc;--deep:#0a1428;--royal:#2563eb;--gold:#2563eb;--gold2:#3b82f6;--gold3:#1d4ed8}
-html[data-skin=cream]:root{color-scheme:light;--bg:#faf4e8;--surf:#fffdf7;--surf2:#f6eedd;--ink:#3a2c15;--mut:#8a7555;--line:#e7dcc4;--navy:#f1e6cf;--deep:#1a1203;--royal:#b45309;--gold:#c2730c;--gold2:#e08a1e;--gold3:#9a5a08}
-html[data-skin=mint]:root{color-scheme:light;--bg:#eaf7f0;--surf:#ffffff;--surf2:#eef9f3;--ink:#123a2c;--mut:#5c8575;--line:#cfe9dd;--navy:#def2e8;--deep:#06140e;--royal:#059669;--gold:#059669;--gold2:#10b981;--gold3:#047857}
-html[data-skin=rosy]:root{color-scheme:light;--bg:#fdeef5;--surf:#fffafc;--surf2:#fbe6ef;--ink:#3f1528;--mut:#966079;--line:#f3d3e1;--navy:#fbdfeb;--deep:#1a0510;--royal:#db2777;--gold:#db2777;--gold2:#ec4899;--gold3:#be185d}
-html[data-skin=lavender]:root{color-scheme:light;--bg:#f2ecfd;--surf:#fffcff;--surf2:#eee6fb;--ink:#2a1a4a;--mut:#776a9a;--line:#ddd2f3;--navy:#e7defb;--deep:#0f081e;--royal:#7c3aed;--gold:#7c3aed;--gold2:#8b5cf6;--gold3:#6d28d9}
+/* ألوان هادئة أوف-وايت مريحة للعين (ليست بيضاء ناصعة) */
+html[data-skin=daylight]:root{color-scheme:light;--bg:#dde6f3;--surf:#eaf0f9;--surf2:#e1e9f5;--ink:#1b2a45;--mut:#5c6b86;--line:#c9d5ea;--navy:#dde7f5;--deep:#0a1428;--royal:#2a5ca8;--gold:#2a5ca8;--gold2:#3d74c4;--gold3:#214a8c}
+html[data-skin=cream]:root{color-scheme:light;--bg:#efe4cd;--surf:#f3ebd9;--surf2:#eadfc6;--ink:#3b2e18;--mut:#8a7555;--line:#ddd0b4;--navy:#ece0c8;--deep:#1a1203;--royal:#a4600a;--gold:#b06a0c;--gold2:#c98417;--gold3:#8a5208}
+html[data-skin=mint]:root{color-scheme:light;--bg:#d6ebe1;--surf:#e3f1ea;--surf2:#d8ebe2;--ink:#143a2d;--mut:#5a8473;--line:#bfddd0;--navy:#dbeee6;--deep:#06140e;--royal:#0a7f5c;--gold:#0a7f5c;--gold2:#12a079;--gold3:#076a4d}
+html[data-skin=rosy]:root{color-scheme:light;--bg:#f0dde7;--surf:#f6e7ef;--surf2:#eed8e3;--ink:#40182a;--mut:#946079;--line:#e8c6d6;--navy:#f1dce8;--deep:#1a0510;--royal:#bf3a73;--gold:#bf3a73;--gold2:#d55a8e;--gold3:#a52c5f}
+html[data-skin=lavender]:root{color-scheme:light;--bg:#e3dcf2;--surf:#ece5f7;--surf2:#e2d9f2;--ink:#2b1c48;--mut:#746a95;--line:#d3c7ea;--navy:#e5ddf6;--deep:#0f081e;--royal:#6d44c0;--gold:#6d44c0;--gold2:#855fd6;--gold3:#5c35a8}
 /* خلفية dashmode تتبع الثيم النشط */
 html.dashmode[data-skin=amberdark], html.dashmode[data-skin=amberdark] body{background:radial-gradient(1200px 600px at 82% -8%,#f59e0b22,transparent),linear-gradient(160deg,#140f08,#1c1610)!important}
 html.dashmode[data-skin=emab], html.dashmode[data-skin=emab] body{background:radial-gradient(1200px 600px at 82% -8%,#10b98122,transparent),linear-gradient(160deg,#07140f,#0b221c)!important}
@@ -705,27 +706,27 @@ html.dashmode[data-skin=slate], html.dashmode[data-skin=slate] body{background:r
 
 /* ======================= قلب الأسطح للثيمات الفاتحة ======================= */
 html.dashmode.lightskin, html.dashmode.lightskin body{background:
-  radial-gradient(1100px 560px at var(--px,82%) var(--py,-8%),color-mix(in srgb,var(--gold) 15%,transparent),transparent),
-  radial-gradient(800px 460px at var(--qx,2%) var(--qy,4%),color-mix(in srgb,var(--royal) 12%,transparent),transparent),
-  linear-gradient(160deg,var(--bg),#ffffff)!important}
-html.dashmode.lightskin .dashpage{color:#1b2a47}
-html.dashmode.lightskin .dashpage .qgh{color:#2a3a5f}
+  radial-gradient(1100px 560px at var(--px,82%) var(--py,-8%),color-mix(in srgb,var(--gold) 10%,transparent),transparent),
+  radial-gradient(800px 460px at var(--qx,2%) var(--qy,4%),color-mix(in srgb,var(--royal) 8%,transparent),transparent),
+  linear-gradient(160deg,var(--bg),var(--surf2))!important}
+html.dashmode.lightskin .dashpage{color:var(--ink)}
+html.dashmode.lightskin .dashpage .qgh{color:var(--ink)}
 html.dashmode.lightskin .dashpage .qgh span{color:var(--gold)}
-html.dashmode.lightskin .dsec{color:#1b2a47;border-color:color-mix(in srgb,var(--c) 32%,#dbe3f2)}
-html.dashmode.lightskin .dbody b{color:#12213a}
-html.dashmode.lightskin .dbody .dd{color:#5b6b88}
-html.dashmode.lightskin .dtag{color:#5b6b88;background:#0b1f5c0a;border-color:#0b1f5c14}
-html.dashmode.lightskin .dglyph{background:radial-gradient(90% 90% at 30% 25%,color-mix(in srgb,var(--c) 20%,#ffffff),#eef3fb);box-shadow:inset 0 2px 8px #00000010}
+html.dashmode.lightskin .dsec{color:var(--ink);border-color:color-mix(in srgb,var(--c) 30%,var(--line))}
+html.dashmode.lightskin .dbody b{color:var(--ink)}
+html.dashmode.lightskin .dbody .dd{color:var(--mut)}
+html.dashmode.lightskin .dtag{color:var(--mut);background:color-mix(in srgb,var(--ink) 5%,transparent);border-color:color-mix(in srgb,var(--ink) 10%,transparent)}
+html.dashmode.lightskin .dglyph{background:radial-gradient(90% 90% at 30% 25%,color-mix(in srgb,var(--c) 22%,var(--surf)),var(--surf2));box-shadow:inset 0 2px 8px #00000008}
 html.dashmode.lightskin .dglyph::after{color:var(--c);text-shadow:none}
-html.dashmode.lightskin #ntop{background:color-mix(in srgb,#ffffff 88%,transparent);border-bottom-color:#e2e8f5}
-html.dashmode.lightskin .dbrand b{color:#13233f}
-html.dashmode.lightskin .dbrand span{color:#5b6b88}
-html.dashmode.lightskin .ndock-grip{background:#ffffffcc;color:#5b6b88;border-color:#dbe3f2}
-html.dashmode.lightskin .ndock-row .ndk{color:#1b2a47;background:radial-gradient(circle at 32% 26%,#ffffff,#eef3fb);border-color:color-mix(in srgb,var(--c) 26%,#dbe3f2);box-shadow:0 12px 26px -14px #8597bd}
-html.dashmode.lightskin .nthemepop{background:#ffffffef;border-color:#e2e8f5}
-html.dashmode.lightskin .nsw-more{background:#eef3fb;color:#2a3a5f;border-color:#dbe3f2}
-html.dashmode.lightskin .dwelcome{background:linear-gradient(120deg,#ffffff,var(--surf2))!important;border-color:color-mix(in srgb,var(--gold) 30%,#dbe3f2)!important}
-html.dashmode.lightskin .dwelcome, html.dashmode.lightskin .dwelcome *{color:#1b2a47}
+html.dashmode.lightskin #ntop{background:color-mix(in srgb,var(--surf) 86%,transparent);border-bottom-color:var(--line)}
+html.dashmode.lightskin .dbrand b{color:var(--ink)}
+html.dashmode.lightskin .dbrand span{color:var(--mut)}
+html.dashmode.lightskin .ndock-grip{background:color-mix(in srgb,var(--surf) 85%,transparent);color:var(--mut);border-color:var(--line)}
+html.dashmode.lightskin .ndock-row .ndk{color:var(--ink);background:radial-gradient(circle at 32% 26%,var(--surf),var(--surf2));border-color:color-mix(in srgb,var(--c) 26%,var(--line));box-shadow:0 12px 26px -16px color-mix(in srgb,var(--ink) 40%,transparent)}
+html.dashmode.lightskin .nthemepop{background:color-mix(in srgb,var(--surf) 95%,transparent);border-color:var(--line)}
+html.dashmode.lightskin .nsw-more{background:var(--surf2);color:var(--ink);border-color:var(--line)}
+html.dashmode.lightskin .dwelcome{background:linear-gradient(120deg,var(--surf),var(--surf2))!important;border-color:color-mix(in srgb,var(--gold) 30%,var(--line))!important}
+html.dashmode.lightskin .dwelcome, html.dashmode.lightskin .dwelcome *{color:var(--ink)}
 .dtpal{width:40px;height:40px;border-radius:11px;border:1px solid #28386b;background:#0c1733aa;color:#eaf0ff;cursor:pointer;font-size:17px}
 
 /* ======================= ربط اللوحة الرئيسية بالثيم النشط (كل الثيمات تغيّر الشكل) ======================= */
