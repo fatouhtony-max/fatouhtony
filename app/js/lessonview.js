@@ -16,16 +16,20 @@ const ring = (i, n, c) => { const p = n ? (i + 1) / n : 0; return `<svg class="l
 
 let LV = null;
 const keyOf = (id) => 'imt_lx_' + id;
+const keyH = (id) => 'imt_lxh_' + id;
 function loadExtras(id) { try { return JSON.parse(localStorage.getItem(keyOf(id)) || '{}'); } catch { return {}; } }
 function saveExtras() { try { localStorage.setItem(keyOf(LV.lessonId), JSON.stringify(LV.extras)); } catch { /* لا شيء */ } }
-// كلمات المجموعة = أمثلة الدرس + ما أضافه المعلم
-function gWords(gi) { return LV.groups[gi].words.concat(LV.extras[gi] || []); }
-const baseLen = (gi) => LV.groups[gi].words.length;
+function loadHidden(id) { try { return JSON.parse(localStorage.getItem(keyH(id)) || '{}'); } catch { return {}; } }
+function saveHidden() { try { localStorage.setItem(keyH(LV.lessonId), JSON.stringify(LV.hidden)); } catch { /* لا شيء */ } }
+// الكلمات الأصلية الظاهرة (بعد استبعاد ما ألغاه المعلم) + إضافات المعلم
+function visOrig(gi) { const h = LV.hidden[gi] || []; return LV.groups[gi].words.filter((w) => !h.includes(w)); }
+function gWords(gi) { return visOrig(gi).concat(LV.extras[gi] || []); }
+const baseLen = (gi) => visOrig(gi).length;
 
 export function renderLessonExperience(host, { l, s, base, teach }) {
   const letters = isLettersLesson(l.title, s.title);
   const parsed = parseLesson(l.body, { letters });
-  LV = { gi: 0, wi: 0, groups: parsed.groups, intro: parsed.intro, color: s.color, title: l.title, section: s.title, host, teach, lessonId: l.id, extras: loadExtras(l.id), editing: null };
+  LV = { gi: 0, wi: 0, groups: parsed.groups, intro: parsed.intro, color: s.color, title: l.title, section: s.title, host, teach, lessonId: l.id, extras: loadExtras(l.id), hidden: loadHidden(l.id), editing: null };
   host.innerHTML = shell({ l, s, base });
   paint();
   bind(host);
@@ -52,7 +56,7 @@ function shell({ l, s, base }) {
 function focusCard() {
   const g = LV.groups[LV.gi]; if (!g) return '';
   const words = gWords(LV.gi), t = words[LV.wi] || '', isL = g.kind === 'letter';
-  const tr = translit(t), dc = isL ? '' : decomp(t);
+  const tr = isL ? translit(t) : '', dc = ''; // النطق اللاتيني للحروف فقط، وبدون سطر التفكيك
   return `<div class="lx-focus dom-${dominant(t)} ${isL ? 'lett' : ''}">
     <button class="lx-big" data-lx="sayfocus" title="استمع">${colorChars(t)}</button>
     ${wave()}
@@ -66,9 +70,9 @@ function focusCard() {
 function cell(t, k) {
   const g = LV.groups[LV.gi], isL = g.kind === 'letter', extra = k >= baseLen(LV.gi);
   if (LV.editing === k) return `<div class="lxcell add editing dom-dam"><input class="lxadd" data-lx="addinput" value="${esc(t)}" placeholder="اكتب الكلمة…" aria-label="شريحة جديدة"></div>`;
-  const tr = translit(t), dc = isL ? '' : decomp(t);
+  const tr = isL ? translit(t) : '', dc = ''; // النطق اللاتيني للحروف فقط، وبدون سطر التفكيك
   return `<button class="lxcell dom-${dominant(t)} ${isL ? 'lett' : ''} ${k === LV.wi ? 'on' : ''}" data-lx="pick" data-i="${k}">
-    <span class="lxc-head"><span class="lxc-au" data-lx="say" data-i="${k}" title="استمع">${SPK}</span>${extra ? `<span class="lxc-del" data-lx="del" data-i="${k}" title="حذف">✕</span>` : ''}<span class="lxc-n">${toAr(k + 1)}</span></span>
+    <span class="lxc-head"><span class="lxc-au" data-lx="say" data-i="${k}" title="استمع">${SPK}</span>${LV.teach ? `<span class="lxc-del" data-lx="del" data-i="${k}" title="إلغاء البطاقة">✕</span>` : ''}<span class="lxc-n">${toAr(k + 1)}</span></span>
     <span class="lxc-word">${colorChars(t)}</span>
     ${tr ? `<span class="lxc-tr">[ ${esc(tr)} ]</span>` : ''}
     ${dc ? `<span class="lxc-dec">${dc}</span>` : ''}
@@ -79,7 +83,7 @@ function groupsAside() {
   const c = LV.color;
   return `<aside class="lx-groups">
     <h3 class="lx-gh">أقسام الدرس</h3>
-    <div class="lx-glist">${LV.groups.map((g, i) => { const n = g.words.length + ((LV.extras[i] || []).length); return `<button class="lx-gi ${i === LV.gi ? 'on' : ''}" data-lx="group" data-i="${i}">
+    <div class="lx-glist">${LV.groups.map((g, i) => { const n = gWords(i).length; return `<button class="lx-gi ${i === LV.gi ? 'on' : ''}" data-lx="group" data-i="${i}">
       <span class="lx-gbadge">${g.kind === 'letter' ? 'أ' : toAr(i + 1)}</span>
       <span class="lx-gtx"><b>${esc(g.label)}</b><small>${toAr(n)} ${g.kind === 'letter' ? 'حرفاً' : 'كلمة'}</small></span></button>`; }).join('')}</div>
     <div class="lx-prog"><div class="lx-ringwrap">${ring(LV.gi, LV.groups.length, c)}<span>${toAr(LV.gi + 1)}/${toAr(LV.groups.length)}</span></div><span class="lx-pl">القسم الحالي</span></div>
@@ -145,7 +149,10 @@ function bind(host) {
     else if (a === 'prev') go(LV.wi - 1);
     else if (a === 'next') go(LV.wi + 1);
     else if (a === 'addslide') addSlide();
-    else if (a === 'del') { e.stopPropagation(); const gi = LV.gi, ei = Number(i) - baseLen(gi); if (ei >= 0) { (LV.extras[gi] || []).splice(ei, 1); if (!(LV.extras[gi] || []).length) delete LV.extras[gi]; LV.wi = 0; saveExtras(); paint(); } }
+    else if (a === 'del') { e.stopPropagation(); const gi = LV.gi, vis = visOrig(gi), k = Number(i);
+      if (k >= vis.length) { const ei = k - vis.length; (LV.extras[gi] || []).splice(ei, 1); if (!(LV.extras[gi] || []).length) delete LV.extras[gi]; saveExtras(); } // إلغاء بطاقة أضافها المعلم
+      else { const w = vis[k]; (LV.hidden[gi] || (LV.hidden[gi] = [])).push(w); saveHidden(); } // إخفاء بطاقة أصلية
+      LV.wi = 0; paint(); }
     else if (a === 'mtog') { const body = b.parentElement.querySelector('.lx-mbody'); const open = b.getAttribute('aria-expanded') === 'true'; b.setAttribute('aria-expanded', String(!open)); body.style.display = open ? 'none' : ''; b.querySelector('.lx-mcar').style.transform = open ? 'rotate(-90deg)' : ''; }
   };
   host.addEventListener('input', (e) => {

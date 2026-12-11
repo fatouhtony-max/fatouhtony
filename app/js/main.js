@@ -13,6 +13,7 @@ import { sb, configured, callFn } from './sb.js';
 import { setDock } from './dock.js';
 import { boardHTML, mountBoard, setBoardLessons, setBoardExit, setBoardLive, setBoardSession, setBoardTeacher, setBoardTest } from './board.js';
 import { SKINS3 } from './look.js';
+import { startPresence, hideCallBtn } from './presence.js';
 import { openLive } from './live.js';
 import { openSession } from './session.js';
 import { openPresentation } from './present.js';
@@ -93,6 +94,7 @@ function publicChrome(active = 'home') {
   const dq = document.getElementById('dq');
   if (dq) dq.addEventListener('keydown', (e) => { if (e.key === 'Enter' && location.pathname !== '/') go('/#learn'); });
   setupChromeReveal();
+  startPresence({ scope: S.tenant?.id || 'central', name: S.profile?.full_name || 'زائر', staff: S.tenant ? isStaff() : !!S.session, tenantName: S.tenant?.name || 'منصة الامتياز' });
 }
 // كشف رصيف المهام/الثيمات عند اقتراب المؤشر من الحافة السفلية، وإخفاؤه بعد الابتعاد (كالسبورة)
 let chromeRevealOn = false;
@@ -288,6 +290,7 @@ async function route() {
   closeModal();
   document.documentElement.classList.remove('boarding'); // تنظيف وضع السبورة الغامر عند أي تنقّل
   document.documentElement.classList.remove('dashmode'); // تنظيف وضع اللوحة الرئيسية الكاملة
+  hideCallBtn(); // يُعاد إظهار زر الاتصال في صفحات المحتوى عبر startPresence
   if (!configured) {
     header(); app.innerHTML = `<div class="auth"><div class="card"><h2>المنصة غير مهيّأة بعد</h2><p>ضع متغيرات البيئة <code>VITE_SUPABASE_URL</code> و <code>VITE_SUPABASE_ANON_KEY</code> في إعدادات Cloudflare Pages ثم أعد النشر.</p></div></div>`;
     return;
@@ -327,6 +330,7 @@ async function route() {
   if (!S.session) { app.innerHTML = loginChoice(S.tenant.name); return bindChoice(); }
   if (!mem && !S.profile?.is_super_admin) return notMember();
   if (S.profile?.is_super_admin && !mem) S.roles = ['tenant_admin'];
+  startPresence({ scope: S.tenant.id, name: S.profile?.full_name || 'زائر', staff: isStaff(), tenantName: S.tenant.name });
   await sections();
   const [, a, b] = parts;
   if (a === 'lesson' || a === 'quiz') setDock([{ href: '/' + S.tenant.slug, tip: 'لوحتي', ic: 'grid' }, { href: `/${S.tenant.slug}/${a === 'lesson' ? 'lessons' : 'quizzes'}`, tip: a === 'lesson' ? 'الدروس' : 'الاختبارات', ic: a === 'lesson' ? 'book' : 'quiz' }, { href: '/', tip: 'الصفحة الرئيسية', ic: 'home' }]);
@@ -641,7 +645,7 @@ async function membersTab(sec, T) {
   const M = data || [];
   const admin = has('tenant_admin');
   sec.innerHTML = `${ph('الأعضاء', toAr(M.filter((m) => m.role === 'student').length) + ' طالب', `<div class="row"><button class="btn gold" id="invS">${ico('users')} إضافة طالب</button>${has('tenant_admin') ? `<button class="btn ghost" id="inv">إضافة معلم أو مشرف</button>` : ''}</div>`)}
-  <div class="card">${M.length ? `<div class="tw"><table class="stack"><thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>${M.map((m) => `<tr><td><b>${esc(m.profiles?.full_name || '—')}</b></td><td class="en" dir="ltr">${esc(realEmail(m.profiles?.email))}</td><td>${ROLE_AR[m.role]}</td><td><span class="pill ${m.status === 'active' ? 'ok' : 'off'}">${m.status === 'active' ? 'نشط' : 'موقوف'}</span></td><td>${m.role === 'student' && canTeach() ? `<button class="btn sm ghost" data-card="${m.user_id}" data-name="${esc(m.profiles?.full_name || '')}">🔑 كود الدخول</button> ` : ''}${admin && m.user_id !== S.session.user.id ? `<button class="btn sm ghost" data-st="${m.id}" data-s="${m.status}">${m.status === 'active' ? 'إيقاف' : 'تفعيل'}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : empty('لا يوجد أعضاء بعد.')}</div>`;
+  <div class="card">${M.length ? `<div class="tw"><table class="stack"><thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>${M.map((m) => `<tr><td><b>${esc(m.profiles?.full_name || '—')}</b></td><td class="en" dir="ltr">${esc(realEmail(m.profiles?.email))}</td><td>${ROLE_AR[m.role]}</td><td><span class="pill ${m.status === 'active' ? 'ok' : 'off'}">${m.status === 'active' ? 'نشط' : 'موقوف'}</span></td><td>${m.role === 'student' && canTeach() ? `<button class="btn sm ghost" data-card="${m.user_id}" data-name="${esc(m.profiles?.full_name || '')}">🔑 كود الدخول</button> ` : ''}${admin && m.user_id !== S.session.user.id ? `<button class="btn sm ghost" data-st="${m.id}" data-s="${m.status}">${m.status === 'active' ? 'إيقاف' : 'تفعيل'}</button> ` : ''}${admin && m.role === 'student' ? `<button class="btn sm ghost" data-del="${m.id}" data-nm="${esc(m.profiles?.full_name || 'الطالب')}">🗑 حذف</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : empty('لا يوجد أعضاء بعد.')}</div>`;
   $('#invS').onclick = () => studentAddForm(T);
   if ($('#inv')) $('#inv').onclick = () => inviteForm(T, M);
   sec.querySelectorAll('[data-card]').forEach((b) => (b.onclick = () => issueCard(T, b.dataset.card, b.dataset.name)));
@@ -650,6 +654,12 @@ async function membersTab(sec, T) {
     const { error: e } = await sb.from('memberships').update({ status: b.dataset.s === 'active' ? 'disabled' : 'active' }).eq('id', b.dataset.st);
     if (e) return toast(errMsg(e), 1);
     toast('تم التحديث'); membersTab(sec, T);
+  }));
+  sec.querySelectorAll('[data-del]').forEach((b) => (b.onclick = async () => {
+    if (b.dataset.c !== '1') { b.dataset.c = '1'; b.textContent = `تأكيد حذف ${b.dataset.nm}؟`; return; }
+    const { error: e } = await sb.from('memberships').delete().eq('id', b.dataset.del);
+    if (e) return toast(errMsg(e), 1);
+    toast('تم حذف الطالب'); membersTab(sec, T);
   }));
 }
 // إضافة طالب بالاسم فقط، ثم يظهر كوده مباشرة
