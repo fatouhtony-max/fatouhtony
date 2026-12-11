@@ -26,6 +26,9 @@ export function setBoardLessons(sections, items) {
   LESSONS.sections = sections || []; LESSONS.items = items || [];
   const btn = document.querySelector('[data-bd="lesson"] .lcount');
   if (btn) btn.textContent = LESSONS.items.length ? ' (' + toArNum(LESSONS.items.length) + ')' : '';
+  // استقطاب تلقائي لدرس قادم من زر «الشرح على السبورة» في صفحة الدرس
+  let pull = null; try { pull = sessionStorage.getItem('imt_pull'); sessionStorage.removeItem('imt_pull'); } catch { /* لا شيء */ }
+  if (pull && lessonById(pull)) setTimeout(() => insertLesson(pull), 120);
 }
 const toArNum = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
 const parasOf = (l) => String(l.body || '').split('\n').map((x) => x.trim()).filter(Boolean);

@@ -42,6 +42,7 @@ function shell({ l, s, base }) {
       ${sub ? `<p class="lx-sub">${esc(sub)}${(LV.intro[0] || '').length > 150 ? '…' : ''}</p>` : ''}
       <div class="lx-actions">
         ${LV.groups.length ? '<button class="lxbtn gold" data-lx="present">🎬 وضع سينمائي</button>' : ''}
+        <a class="lxbtn" href="/board" data-link data-lx="board">🖊️ الشرح على السبورة</a>
       </div>
     </div>
     <div id="lxstage"></div>
@@ -135,6 +136,7 @@ function bind(host) {
   host.onclick = (e) => {
     const b = e.target.closest('[data-lx]'); if (!b) return;
     const a = b.dataset.lx, i = b.dataset.i;
+    if (a === 'board') { try { sessionStorage.setItem('imt_pull', LV.lessonId); } catch { /* لا شيء */ } return; } // الرابط ينقل للسبورة ثم تُستقطب تلقائياً
     if (a === 'present') { speechSynthesis?.cancel?.(); openCinema({ title: LV.title, section: LV.section, color: LV.color, groups: cinemaGroups() }); }
     else if (a === 'group') { if (LV.editing != null) commitEdit(true); LV.gi = Number(i); LV.wi = 0; paint(); }
     else if (a === 'pick') { e.stopPropagation(); go(Number(i)); }
