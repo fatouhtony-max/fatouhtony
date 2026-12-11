@@ -15,7 +15,7 @@ const NOTE_COLORS = ['#fff7a8', '#bbf7d0', '#bfdbfe', '#fecaca', '#e9d5ff'];
 const NASKH = "'Noto Naskh Arabic', 'Amiri', serif";
 const SHAPES = new Set(['line', 'arrow', 'rect', 'circle']);
 const FREE = new Set(['pen', 'hl', 'eraser']);
-const B = { tool: 'pen', color: '#0B1F5C', size: 4, bg: 'white', strokes: [], redo: [], notes: [], reveal: null };
+const B = { tool: 'pen', color: '#0B1F5C', size: 4, bg: 'white', strokes: [], redo: [], notes: [], texts: [], reveal: null };
 const view = { k: 1, x: 0, y: 0 };
 const imgCache = new Map();
 const LESSONS = { sections: [], items: [] };
@@ -140,7 +140,7 @@ function renderTools() {
 }
 export function boardHTML() {
   return `<div id="bwrap" class="boardwrap imm freetools">
-  <div class="board bg-${B.bg}" id="bboard"><div class="bstage" id="bstage"><canvas id="bgcv" aria-hidden="true"></canvas><canvas id="bcv" aria-hidden="true"></canvas><canvas id="bov" aria-label="مساحة الرسم"></canvas><div class="bnotes" id="bnotes" aria-hidden="true"></div></div><div class="breveal" id="breveal" aria-hidden="true"></div><span class="bmark">منصة الامتياز — أ. أبوالفتوح خفاجة</span></div>
+  <div class="board bg-${B.bg}" id="bboard"><div class="bstage" id="bstage"><canvas id="bgcv" aria-hidden="true"></canvas><canvas id="bcv" aria-hidden="true"></canvas><canvas id="bov" aria-label="مساحة الرسم"></canvas><div class="bnotes" id="bnotes" aria-hidden="true"></div><div class="btexts" id="btexts"></div></div><div class="breveal" id="breveal" aria-hidden="true"></div><span class="bmark">منصة الامتياز — أ. أبوالفتوح خفاجة</span></div>
   <div class="tools-free" id="toolsfree"></div>
   <button class="freset" data-bd="resetpos" title="إعادة ترتيب الأدوات لوضعها الأصلي">⟲ ترتيب</button>
   <div class="ehint" id="ehint">قرّب المؤشر من حافة السبورة (اليمين أو الأسفل) لتظهر الأدوات — واسحب أيّها لتغيّر مكانه</div></div>`;
@@ -256,6 +256,115 @@ function addNote() {
   setTimeout(() => { const el = document.querySelector(`[data-note="${n.id}"] .bnt`); el?.focus(); }, 0);
 }
 
+// ---------------------------------------------------------------- نص السبورة التعليمي (خط نسخ، تشكيل كامل، ثلاثة ألوان بوظائف)
+// أزرق = الشرح الأساسي، أحمر = المفاتيح/القواعد/الحرف المستهدف/التنبيه، أخضر = الأمثلة/الخلاصة/الإجابة.
+const BT_COL = { 'bt-h': '#0B1F5C', 'bt-main': '#15489E', 'bt-key': '#C0392B', 'bt-ex': '#1B8A4B' };
+const BT_AR = (s) => String(s).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+// ملاحظة: \b لا يعمل مع الحروف العربية، فنستخدم نظرة أمامية لحرف غير عربي
+const BT_GREEN = /^(مثال|أمثلة|الأمثلة|الأمثله|خلاصة|الخلاصة|إجابة|الإجابة|الجواب|الحل|الناتج|النتيجة)(?![ء-ي])/;
+const BT_RED = /^(قاعدة|القاعدة|ملاحظة|ملحوظة|تنبيه|انتبه|تذكّر|تذكر|مهمّ|مهم|احذر|تحذير)(?![ء-ي])/;
+const btStrip = (s) => s.replace(/[*_]/g, '').replace(/\[([^\]]*)\]/g, '$1');
+function btInline(s) {
+  s = escHtml(s);
+  s = s.replace(/«([^»]+)»/g, '<span class="bk">«$1»</span>'); // مفاتيح/مستهدف بين قوسين عربيين
+  s = s.replace(/\*([^*]+)\*/g, '<span class="bk">$1</span>'); // *أحمر*
+  s = s.replace(/\[([^\]]+)\]/g, '<span class="bk">$1</span>'); // [حرف مستهدف]
+  s = s.replace(/_([^_]+)_/g, '<span class="bg">$1</span>'); // _أخضر_
+  return s;
+}
+function btParse(raw) {
+  const out = [];
+  for (const line of String(raw || '').split(/\r?\n/)) {
+    const t = line.trim();
+    if (!t) { out.push({ k: 'sp' }); continue; }
+    if (/^[-–—=_*]{3,}$/.test(t)) { out.push({ k: 'hr' }); continue; }
+    let head = false, body = t;
+    if (body.startsWith('#')) { head = true; body = body.replace(/^#+\s*/, ''); }
+    else if (/[:：]\s*$/.test(body) && body.replace(/[:：]\s*$/, '').split(/\s+/).length <= 6) head = true;
+    let num = '';
+    const m = body.match(/^\s*([0-9٠-٩]{1,2})\s*[.)\-]\s+(.*)$/);
+    if (m) { num = BT_AR(m[1]); body = m[2]; }
+    const cls = head ? 'bt-h' : BT_GREEN.test(body) ? 'bt-ex' : BT_RED.test(body) ? 'bt-key' : 'bt-main';
+    out.push({ k: 'l', cls, num, body });
+  }
+  return out.length ? out : [{ k: 'l', cls: 'bt-main', num: '', body: '' }];
+}
+function fmtBoardText(raw) {
+  return btParse(raw).map((n) => {
+    if (n.k === 'sp') return '<div class="bt-sp"></div>';
+    if (n.k === 'hr') return '<hr class="bt-hr">';
+    const num = n.num ? `<span class="bt-num">${escHtml(n.num)}</span>` : '';
+    return `<div class="bt-l ${n.cls}">${num}<span class="bt-tx">${btInline(n.body) || '…'}</span></div>`;
+  }).join('');
+}
+function renderTexts() {
+  const host = $('#btexts'); if (!host) return;
+  host.innerHTML = B.texts.map((tx) => `<div class="btext" data-txt="${tx.id}" style="right:${tx.x * 100}%;top:${tx.y * 100}%;width:${tx.w || 36}%">
+    <div class="bt-tools"><button class="bt-ed" data-txted="${tx.id}" title="تعديل النص">✎</button><button class="bt-rm" data-txtrm="${tx.id}" title="حذف">×</button></div>
+    <div class="bt-body">${fmtBoardText(tx.raw)}</div></div>`).join('');
+}
+function editText(tx) {
+  const bb = $('#bstage'); if (!bb) return; bb.querySelector('.bt-editor')?.remove();
+  const ed = document.createElement('div'); ed.className = 'bt-editor';
+  ed.style.right = (tx.x * 100) + '%'; ed.style.top = (tx.y * 100) + '%';
+  ed.innerHTML = `<textarea class="bt-ta" spellcheck="false" placeholder="اكتب نص السبورة بالتشكيل الكامل…"></textarea>
+    <div class="bt-hint">أزرق = الشرح · «كلمة» أو *كلمة* = أحمر (مفتاح/حرف مستهدف) · ابدأ السطر بـ «مثال» أو «خلاصة» = أخضر · سطر ينتهي بـ «:» = عنوان · ١. ٢. للترقيم · Ctrl+Enter للحفظ</div>
+    <div class="bt-eb"><button class="bt-ok" data-txtok="${tx.id}">تمّ ✓</button><button class="bt-cancel" data-txtcancel="${tx.id}">إلغاء</button></div>`;
+  bb.appendChild(ed);
+  const ta = ed.querySelector('.bt-ta'); ta.value = tx.raw || ''; ta.focus();
+  ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); commitText(tx, ta.value); } else if (e.key === 'Escape') { e.preventDefault(); cancelText(tx); } });
+}
+function commitText(tx, val) {
+  $('#bstage')?.querySelector('.bt-editor')?.remove();
+  tx.raw = (val || '').replace(/\s+$/, '');
+  if (!tx.raw.trim()) B.texts = B.texts.filter((x) => x !== tx);
+  renderTexts();
+}
+function cancelText(tx) {
+  $('#bstage')?.querySelector('.bt-editor')?.remove();
+  if (!tx.raw || !tx.raw.trim()) B.texts = B.texts.filter((x) => x !== tx);
+  renderTexts();
+}
+function placeText(p) {
+  const tx = { id: uid(), x: Math.min(0.9, Math.max(0.02, 1 - p[0])), y: Math.min(0.85, Math.max(0.02, p[1])), w: 38, raw: '' };
+  B.texts.push(tx); renderTexts(); editText(tx);
+}
+// رسم كتل النص في صورة التحميل (نفس الألوان والخط)
+function btWrap(x, text, maxw) {
+  const words = String(text).split(/\s+/); const lines = []; let line = '';
+  for (const w of words) { const test = line ? line + ' ' + w : w; if (x.measureText(test).width > maxw && line) { lines.push(line); line = w; } else line = test; }
+  if (line) lines.push(line); return lines.length ? lines : [''];
+}
+function btDraw(x, tx, out, u) {
+  const fs = 30 * u, pad = 20 * u, lh = fs * 1.62, w = (tx.w || 36) / 100 * out.width;
+  const nodes = btParse(tx.raw), rows = []; let total = pad;
+  for (const n of nodes) {
+    if (n.k === 'sp') { rows.push({ sp: 1 }); total += lh * 0.5; continue; }
+    if (n.k === 'hr') { rows.push({ hr: 1 }); total += lh * 0.7; continue; }
+    const head = n.cls === 'bt-h'; x.font = `${head ? 800 : 600} ${fs}px ${NASKH}`;
+    const indent = n.num ? fs * 1.8 : 0, wl = btWrap(x, btStrip(n.body), w - pad * 2 - indent);
+    rows.push({ wl, color: BT_COL[n.cls], head, num: n.num, indent }); total += wl.length * lh + (head ? lh * 0.3 : 0);
+  }
+  total += pad;
+  const px = (1 - tx.x) * out.width - w, py = tx.y * out.height;
+  x.save();
+  x.fillStyle = '#fffdf5'; x.shadowColor = 'rgba(0,0,0,.22)'; x.shadowBlur = 14 * u; x.shadowOffsetY = 5 * u;
+  x.fillRect(px, py, w, total); x.shadowColor = 'transparent';
+  x.strokeStyle = 'rgba(11,31,92,.2)'; x.lineWidth = 2 * u; x.strokeRect(px, py, w, total);
+  x.fillStyle = '#0B1F5C'; x.fillRect(px + w - 6 * u, py, 6 * u, total); // شريط كحلي على اليمين
+  x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'top';
+  let y = py + pad; const rx = px + w - pad;
+  for (const r of rows) {
+    if (r.sp) { y += lh * 0.5; continue; }
+    if (r.hr) { x.strokeStyle = 'rgba(11,31,92,.25)'; x.setLineDash([8 * u, 6 * u]); x.beginPath(); x.moveTo(px + pad, y + lh * 0.3); x.lineTo(px + w - pad, y + lh * 0.3); x.stroke(); x.setLineDash([]); y += lh * 0.7; continue; }
+    x.font = `${r.head ? 800 : 600} ${fs}px ${NASKH}`; x.fillStyle = r.color;
+    if (r.num) { x.save(); x.fillStyle = '#C0392B'; x.font = `800 ${fs}px ${NASKH}`; x.fillText(r.num + '.', rx, y); x.restore(); }
+    for (const l of r.wl) { x.fillText(l, rx - r.indent, y); y += lh; }
+    if (r.head) { x.strokeStyle = r.color; x.globalAlpha = 0.6; x.beginPath(); x.moveTo(px + pad, y + 2 * u); x.lineTo(px + w - pad, y + 2 * u); x.stroke(); x.globalAlpha = 1; y += lh * 0.3; }
+  }
+  x.restore();
+}
+
 // ---------------------------------------------------------------- الكشف التدريجي (إضاءة / ستارة)
 function renderReveal() {
   const r = $('#breveal'); if (!r) return;
@@ -277,7 +386,7 @@ export function mountBoard() {
     paintBg(); redraw();
   };
   RO = new ResizeObserver(fit); RO.observe($('#bboard')); fit();
-  renderTools(); renderNotes(); renderReveal(); applyView();
+  renderTools(); renderNotes(); renderTexts(); renderReveal(); applyView();
   setupTools();
   setupReveal();
   mountTeacherPin($('#bwrap'), teacherKey());
@@ -301,7 +410,7 @@ export function mountBoard() {
     const p = pos(e);
     if (B.tool === 'hand') { panning = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y }; ov.setPointerCapture(e.pointerId); return; }
     if (B.tool === 'select') { const im = hitImage(p); if (im) { movingImg = { s: im, dx: p[0] - im.x, dy: p[1] - im.y }; ov.setPointerCapture(e.pointerId); } return; }
-    if (B.tool === 'text') { e.preventDefault(); textAt(p); return; }
+    if (B.tool === 'text') { e.preventDefault(); placeText(p); return; }
     ov.setPointerCapture(e.pointerId);
     cur = { id: uid(), t: B.tool, c: B.color, w: B.size, p: SHAPES.has(B.tool) ? [p, p] : [p] };
     drawn = 0; B.strokes.push(cur); B.redo = []; schedule();
@@ -449,6 +558,7 @@ async function boardPng() {
     x.fillStyle = '#1a1a1a'; x.font = `600 ${20 * u}px ${NASKH}`; x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'top';
     wrapText(x, n.text || '', px + w - 12 * u, py + 12 * u, w - 24 * u, 28 * u); x.restore();
   }
+  for (const tx of B.texts) btDraw(x, tx, out, u); // كتل النص التعليمي
   return new Promise((ok) => out.toBlob(ok, 'image/png'));
 }
 function wrapText(x, text, rx, ry, maxw, lh) {
@@ -471,6 +581,14 @@ document.addEventListener('click', async (e) => {
   if (les) { const id = les.dataset.id; if (les.dataset.les === 'insert') insertLesson(id); else presentLesson(id, les.dataset.les); return; }
   const rm = e.target.closest('[data-noterm]');
   if (rm) { B.notes = B.notes.filter((n) => n.id !== rm.dataset.noterm); renderNotes(); return; }
+  const trm = e.target.closest('[data-txtrm]');
+  if (trm) { B.texts = B.texts.filter((x) => x.id !== trm.dataset.txtrm); $('#bstage')?.querySelector('.bt-editor')?.remove(); renderTexts(); return; }
+  const ted = e.target.closest('[data-txted]');
+  if (ted) { const tx = B.texts.find((x) => x.id === ted.dataset.txted); if (tx) editText(tx); return; }
+  const tok = e.target.closest('[data-txtok]');
+  if (tok) { const tx = B.texts.find((x) => x.id === tok.dataset.txtok), ta = $('#bstage')?.querySelector('.bt-ta'); if (tx && ta) commitText(tx, ta.value); return; }
+  const tcn = e.target.closest('[data-txtcancel]');
+  if (tcn) { const tx = B.texts.find((x) => x.id === tcn.dataset.txtcancel); if (tx) cancelText(tx); return; }
   // إغلاق لوحة «لون وسُمك» عند النقر خارجها (مع إبقائها عند اختيار لون بداخلها)
   if (penPop && !e.target.closest('.penpop') && !e.target.closest('[data-bd="penset"]')) closePenPop();
   const b = e.target.closest('[data-bd]'); if (!b) return;
@@ -558,6 +676,15 @@ document.addEventListener('pointerdown', (e) => {
   const id = note.dataset.note, n = B.notes.find((x) => x.id === id); if (!n) return;
   const host = $('#bnotes').getBoundingClientRect();
   const move = (ev) => { n.x = Math.min(0.92, Math.max(0, 1 - (ev.clientX - host.left) / host.width)); n.y = Math.min(0.9, Math.max(0, (ev.clientY - host.top) / host.height)); note.style.right = n.x * 100 + '%'; note.style.top = n.y * 100 + '%'; };
+  const up = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); };
+  document.addEventListener('pointermove', move); document.addEventListener('pointerup', up);
+});
+// تحريك كتلة النص التعليمي بالسحب
+document.addEventListener('pointerdown', (e) => {
+  const bt = e.target.closest('.btext'); if (!bt || e.target.closest('.bt-tools, .bt-editor')) return;
+  const tx = B.texts.find((x) => x.id === bt.dataset.txt); if (!tx) return;
+  const host = $('#btexts').getBoundingClientRect();
+  const move = (ev) => { tx.x = Math.min(0.95, Math.max(0, 1 - (ev.clientX - host.left) / host.width)); tx.y = Math.min(0.93, Math.max(0, (ev.clientY - host.top) / host.height)); bt.style.right = tx.x * 100 + '%'; bt.style.top = tx.y * 100 + '%'; };
   const up = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); };
   document.addEventListener('pointermove', move); document.addEventListener('pointerup', up);
 });
