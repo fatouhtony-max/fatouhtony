@@ -7,6 +7,7 @@
 //   • المادة العلمية الأصلية محفوظة أسفل العرض.
 import { esc, toAr } from './ui.js';
 import { colorChars, dominant, decomp, translit, speakAr, parseLesson, isLettersLesson } from './tashkeel.js';
+import { openCinema } from './cinema.js';
 
 const BOOK = '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5 8 4.5 5 4.5v12c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2v-12c-3 0-5.5.5-7 2z"/><path d="M12 6.5v11"/></svg>';
 const SPK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
@@ -21,27 +22,26 @@ function saveExtras() { try { localStorage.setItem(keyOf(LV.lessonId), JSON.stri
 function gWords(gi) { return LV.groups[gi].words.concat(LV.extras[gi] || []); }
 const baseLen = (gi) => LV.groups[gi].words.length;
 
-export function renderLessonExperience(host, { l, s, base, qz, teach, onPresent }) {
+export function renderLessonExperience(host, { l, s, base, teach }) {
   const letters = isLettersLesson(l.title, s.title);
   const parsed = parseLesson(l.body, { letters });
-  LV = { gi: 0, wi: 0, groups: parsed.groups, intro: parsed.intro, color: s.color, host, onPresent, teach, lessonId: l.id, extras: loadExtras(l.id), editing: null };
-  host.innerHTML = shell({ l, s, base, qz, teach });
+  LV = { gi: 0, wi: 0, groups: parsed.groups, intro: parsed.intro, color: s.color, title: l.title, section: s.title, host, teach, lessonId: l.id, extras: loadExtras(l.id), editing: null };
+  host.innerHTML = shell({ l, s, base });
   paint();
   bind(host);
 }
+// مجموعات العرض السينمائي (أمثلة الدرس + إضافات المعلم)
+function cinemaGroups() { return LV.groups.map((g, i) => ({ label: g.label, kind: g.kind, words: gWords(i) })); }
 
-function shell({ l, s, base, qz, teach }) {
+function shell({ l, s, base }) {
   const sub = (LV.intro[0] || '').slice(0, 150);
-  const q = qz && qz.length ? `<a class="lxbtn" href="${base}/quiz/${qz[0].id}" data-link>✎ اختبر نفسك</a>` : '';
   return `<div class="lx" style="--c:${esc(s.color)}">
     <div class="lx-hero">
       <div class="lx-top"><a class="lxback" href="${base || '/'}${base ? '/lessons' : ''}" data-link>→ العودة إلى الدروس</a><span class="lxchip">${esc(s.title)}</span></div>
       <h1 class="lx-title">${esc(l.title)}</h1>
       ${sub ? `<p class="lx-sub">${esc(sub)}${(LV.intro[0] || '').length > 150 ? '…' : ''}</p>` : ''}
       <div class="lx-actions">
-        <button class="lxbtn gold" data-lx="present">📽 ${teach ? 'اشرح الدرس على الشاشة' : 'عرض بشرائح كبيرة'}</button>
-        ${LV.groups.length ? '<button class="lxbtn" data-lx="sayall">🔊 استمع للمجموعة</button>' : ''}
-        ${q}
+        ${LV.groups.length ? '<button class="lxbtn gold" data-lx="present">🎬 وضع سينمائي</button>' : ''}
       </div>
     </div>
     <div id="lxstage"></div>
@@ -135,14 +135,13 @@ function bind(host) {
   host.onclick = (e) => {
     const b = e.target.closest('[data-lx]'); if (!b) return;
     const a = b.dataset.lx, i = b.dataset.i;
-    if (a === 'present') { speechSynthesis?.cancel?.(); LV.onPresent?.(presentWords()); }
+    if (a === 'present') { speechSynthesis?.cancel?.(); openCinema({ title: LV.title, section: LV.section, color: LV.color, groups: cinemaGroups() }); }
     else if (a === 'group') { if (LV.editing != null) commitEdit(true); LV.gi = Number(i); LV.wi = 0; paint(); }
     else if (a === 'pick') { e.stopPropagation(); go(Number(i)); }
     else if (a === 'say') { e.stopPropagation(); LV.wi = Number(i); paint(); sayFocus(); }
     else if (a === 'sayfocus') sayFocus();
     else if (a === 'prev') go(LV.wi - 1);
     else if (a === 'next') go(LV.wi + 1);
-    else if (a === 'sayall') sayAll();
     else if (a === 'addslide') addSlide();
     else if (a === 'del') { e.stopPropagation(); const gi = LV.gi, ei = Number(i) - baseLen(gi); if (ei >= 0) { (LV.extras[gi] || []).splice(ei, 1); if (!(LV.extras[gi] || []).length) delete LV.extras[gi]; LV.wi = 0; saveExtras(); paint(); } }
     else if (a === 'mtog') { const body = b.parentElement.querySelector('.lx-mbody'); const open = b.getAttribute('aria-expanded') === 'true'; b.setAttribute('aria-expanded', String(!open)); body.style.display = open ? 'none' : ''; b.querySelector('.lx-mcar').style.transform = open ? 'rotate(-90deg)' : ''; }
