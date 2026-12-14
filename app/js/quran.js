@@ -81,9 +81,21 @@ export function quranPage() {
       <div class="qpick">
         <label for="qsel">اختر السورة:</label>
         <select id="qsel" class="qsel">${opts}</select>
+        <button class="qbtn qcin-open" id="qcinema" title="عرض كل آية على حدة بملء الشاشة">🎬 عرض سينمائي</button>
         <button class="qbtn qtest" id="qtest" aria-pressed="false" title="أخفِ نص الآيات لاختبار حفظك">🙈 اختبر حفظي</button>
       </div>
       <div class="qversebox" id="qverses"><div class="qloading">جارٍ تحميل الآيات…</div></div>
+    </section>
+
+    <section class="qsec">
+      <h2 class="qh"><span>٤</span> تصفّح المصحف صفحة بصفحة</h2>
+      <div class="qpnav">
+        <button class="qbtn" id="qpprev">الصفحة السابقة →</button>
+        <div class="qpg">صفحة <input id="qpnum" type="number" min="1" max="604" value="1" aria-label="رقم الصفحة"> / ٦٠٤</div>
+        <button class="qbtn" id="qpnext">← الصفحة التالية</button>
+        <button class="qbtn qcin-open" id="qpcin" title="عرض الصفحة سينمائيًا">🎬</button>
+      </div>
+      <div class="qversebox" id="qpagebox"><div class="qloading">جارٍ تحميل الصفحة…</div></div>
     </section>
   </div></div></div>`;
 
@@ -94,14 +106,32 @@ export function quranPage() {
   sel.addEventListener('change', () => loadSurah(+sel.value, box));
   loadSurah(+sel.value, box);
 
-  // تفويض الأحداث داخل صندوق الآيات
-  box.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-q]'); if (!b) return;
-    const card = b.closest('.qverse');
-    if (b.dataset.q === 'taf') { const p = card.querySelector('.qtaf'); const sh = p.hidden; p.hidden = !sh; b.setAttribute('aria-expanded', sh); b.classList.toggle('on', sh); }
-    else if (b.dataset.q === 'hide') { card.classList.toggle('qhide'); }
-    else if (b.dataset.q === 'play') { playAudio(b.dataset.src, b); }
+  // تفويض الأحداث داخل صندوقَي الآيات (السورة والصفحة)
+  box.addEventListener('click', verseBoxClick);
+
+  // عرض سينمائي للسورة الحالية — آية آية بملء الشاشة
+  document.getElementById('qcinema').addEventListener('click', async () => {
+    const n = +sel.value, nm = (SURAHS.find((s) => s[0] === n) || [])[1] || '';
+    try { const ayat = await fetchSurah(n); openQuranCinema('سورة ' + nm, ayat); } catch { /* تجاهل */ }
   });
+
+  // تصفّح المصحف صفحة بصفحة بالترتيب (١–٦٠٤)
+  const pbox = document.getElementById('qpagebox'), pnum = document.getElementById('qpnum');
+  pbox.addEventListener('click', verseBoxClick);
+  const goPage = (n) => { n = Math.max(1, Math.min(604, n || 1)); pnum.value = n; loadPage(n, pbox); };
+  document.getElementById('qpprev').onclick = () => goPage(+pnum.value - 1);
+  document.getElementById('qpnext').onclick = () => goPage(+pnum.value + 1);
+  pnum.addEventListener('change', () => goPage(+pnum.value));
+  document.getElementById('qpcin').addEventListener('click', async () => { const n = Math.max(1, Math.min(604, +pnum.value || 1)); try { openQuranCinema('صفحة ' + toAr(n), await fetchPage(n)); } catch { /* تجاهل */ } });
+  loadPage(1, pbox);
+}
+
+function verseBoxClick(e) {
+  const b = e.target.closest('[data-q]'); if (!b) return;
+  const card = b.closest('.qverse');
+  if (b.dataset.q === 'taf') { const p = card.querySelector('.qtaf'); const sh = p.hidden; p.hidden = !sh; b.setAttribute('aria-expanded', sh); b.classList.toggle('on', sh); }
+  else if (b.dataset.q === 'hide') { card.classList.toggle('qhide'); }
+  else if (b.dataset.q === 'play') { playAudio(b.dataset.src, b); }
 }
 
 let curAudio = null;
@@ -136,4 +166,78 @@ async function loadSurah(n, box) {
     box.innerHTML = `<div class="qerr">تعذّر تحميل الآيات الآن — تأكّد من اتصال الإنترنت ثم أعد المحاولة.<br><button class="qbtn" id="qretry">إعادة المحاولة</button></div>`;
     const r = document.getElementById('qretry'); if (r) r.onclick = () => loadSurah(n, box);
   }
+}
+
+// ----- تصفّح المصحف صفحة بصفحة -----
+const pageCache = {};
+async function fetchPage(n) {
+  if (pageCache[n]) return pageCache[n];
+  const res = await fetch(`https://api.alquran.cloud/v1/page/${n}/editions/quran-uthmani,ar.muyassar,ar.alafasy`);
+  if (!res.ok) throw new Error('fetch');
+  const j = await res.json();
+  const [q, t, a] = j.data;
+  const ay = q.ayahs.map((x, i) => ({ num: x.numberInSurah, text: x.text, tafsir: (t.ayahs[i] || {}).text || '', audio: (a.ayahs[i] || {}).audio || '', surah: x.surah ? x.surah.name : '', surahNum: x.surah ? x.surah.number : 0 }));
+  pageCache[n] = ay;
+  return ay;
+}
+
+async function loadPage(n, box) {
+  box.innerHTML = '<div class="qloading">جارٍ تحميل الصفحة…</div>';
+  box.classList.remove('qhideall');
+  try {
+    const ay = await fetchPage(n);
+    let html = '', last = -1;
+    ay.forEach((x) => {
+      if (x.surahNum !== last) {
+        last = x.surahNum;
+        html += `<h3 class="qpsura">${esc(x.surah)}</h3>`;
+        if (x.num === 1 && x.surahNum !== 1 && x.surahNum !== 9) html += '<div class="qbasmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>';
+      }
+      html += `<article class="qverse"><div class="qline"><p class="qtext">${esc(x.text)} <span class="qnum">${toAr(x.num)}</span></p><div class="qtools">${x.audio ? `<button class="qtbtn" data-q="play" data-src="${esc(x.audio)}" title="استمع" aria-label="استمع">▶</button>` : ''}<button class="qtbtn qtaf-b" data-q="taf" aria-expanded="false" title="تفسير الآية">📖 تفسير</button></div></div><p class="qtaf" hidden>${esc(x.tafsir)}</p></article>`;
+    });
+    box.innerHTML = html || '<div class="qloading">لا توجد آيات.</div>';
+  } catch {
+    box.innerHTML = `<div class="qerr">تعذّر تحميل الصفحة الآن.<br><button class="qbtn" id="qpretry">إعادة المحاولة</button></div>`;
+    const r = document.getElementById('qpretry'); if (r) r.onclick = () => loadPage(n, box);
+  }
+}
+
+// ----- العرض السينمائي: آية واحدة بملء الشاشة -----
+function openQuranCinema(title, ayat) {
+  if (!ayat || !ayat.length) return;
+  let i = 0;
+  const ov = document.createElement('div'); ov.id = 'qcin'; ov.className = 'qcin';
+  document.body.appendChild(ov);
+  document.documentElement.classList.add('qcinon');
+  const render = () => {
+    const a = ayat[i], sub = a.surah && a.surah !== title ? a.surah : '';
+    ov.innerHTML = `<button class="qcin-x" data-c="x" aria-label="إغلاق">×</button>
+      <div class="qcin-top">${esc(title)}${sub ? ' · ' + esc(sub) : ''}</div>
+      <div class="qcin-stage">
+        <div class="qcin-card">
+          <p class="qcin-aya">${esc(a.text)} <span class="qnum">${toAr(a.num)}</span></p>
+          ${a.tafsir ? `<button class="qcin-tafb" data-c="taf">📖 التفسير</button><p class="qcin-taf" hidden>${esc(a.tafsir)}</p>` : ''}
+        </div>
+      </div>
+      <div class="qcin-ctrl">
+        <button class="qcin-nav" data-c="prev" ${i === 0 ? 'disabled' : ''}>→ السابقة</button>
+        ${a.audio ? '<button class="qcin-play" data-c="play">🔊 استماع</button>' : ''}
+        <span class="qcin-count">${toAr(i + 1)} / ${toAr(ayat.length)}</span>
+        <button class="qcin-nav" data-c="next" ${i === ayat.length - 1 ? 'disabled' : ''}>التالية ←</button>
+      </div>`;
+  };
+  const close = () => { if (curAudio) curAudio.pause(); ov.remove(); document.documentElement.classList.remove('qcinon'); document.removeEventListener('keydown', onKey); };
+  const go = (d) => { const j = i + d; if (j < 0 || j >= ayat.length) return; i = j; render(); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') go(-1); else if (e.key === 'ArrowLeft') go(1); };
+  ov.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-c]'); if (!b) { if (e.target === ov) close(); return; }
+    const c = b.dataset.c;
+    if (c === 'x') close();
+    else if (c === 'prev') go(-1);
+    else if (c === 'next') go(1);
+    else if (c === 'play') { const a = ayat[i]; if (a.audio) { if (curAudio) curAudio.pause(); curAudio = new Audio(a.audio); curAudio.play().catch(() => {}); } }
+    else if (c === 'taf') { const p = ov.querySelector('.qcin-taf'); if (p) { p.hidden = !p.hidden; b.classList.toggle('on', !p.hidden); } }
+  });
+  document.addEventListener('keydown', onKey);
+  render();
 }
