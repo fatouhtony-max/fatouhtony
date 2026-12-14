@@ -1068,6 +1068,52 @@ html.lightskin .kb-col{background:linear-gradient(180deg,var(--surf),var(--surf2
 html.lightskin .kb-card{background:var(--surf);border-color:var(--line)}
 html.lightskin .kb-ch b,html.lightskin .kb-ctx{color:var(--ink)}
 
+/* ============ سبورة المصفوفة (matrix.js) ============ */
+.mx{display:flex;flex-direction:column;gap:14px;color:#eaf0ff}
+.mx-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mx-ttl{display:flex;align-items:center;gap:10px}
+.mx-ico{font-size:24px}
+.mx-ttl b{font:800 clamp(20px,3vw,28px)/1.2 'Reem Kufi',sans-serif;color:var(--gold2,#fff);outline:none;border-radius:8px;padding:2px 6px}
+.mx-ttl b:focus{background:rgba(255,255,255,.06)}
+.mx-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.mx-grid{display:grid;grid-template-columns:120px repeat(var(--cols),1fr);gap:10px;align-items:stretch}
+.mx-corner{min-height:40px}
+.mx-colh,.mx-rowh{display:grid;place-items:center;text-align:center}
+.mx-colh b,.mx-rowh b{font:800 15px/1.3 'Reem Kufi',sans-serif;color:var(--gold2);outline:none;border-radius:8px;padding:6px 10px;background:color-mix(in srgb,var(--gold2) 12%,transparent)}
+.mx-rowh{align-self:stretch}
+.mx-cell{min-height:130px;background:linear-gradient(180deg,#12224e,#0b1733);border:1px dashed color-mix(in srgb,var(--gold2) 22%,var(--line));border-radius:14px;padding:9px;display:flex;flex-direction:column;gap:7px;transition:background .15s}
+.mx-cell.over,.mx-trlist.over{background:color-mix(in srgb,var(--gold2) 14%,#0b1733);border-style:solid}
+.mx-card{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#16254f;border:1px solid #2a3a6a;border-radius:10px;padding:8px 10px;cursor:grab}
+.mx-card.dragging{opacity:.5}
+.mx-ctx{color:#eaf0ff;font-size:14px;outline:none;flex:1;word-break:break-word}
+.mx-ctx:empty::before{content:'خيار…';color:#7c8db5}
+.mx-tray{margin-top:14px;background:linear-gradient(180deg,#0f1d44,#0a142e);border:1px solid var(--line);border-radius:14px;padding:12px}
+.mx-trh{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--gold2);margin-bottom:8px}
+.mx-trlist{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;border-radius:10px;padding:4px}
+.mx-empty{color:#7c8db5;font-size:13px}
+@media(max-width:620px){.mx-grid{grid-template-columns:90px repeat(var(--cols),1fr)}.mx-cell{min-height:100px}}
+html.lightskin .mx-cell{background:linear-gradient(180deg,var(--surf),var(--surf2))}
+html.lightskin .mx-card{background:var(--surf);border-color:var(--line)}
+html.lightskin .mx-ctx{color:var(--ink)}
+
+/* ============ اللوحة اللانهائية (canvas-board.js) ============ */
+.cv{display:flex;flex-direction:column;gap:12px;color:#eaf0ff;height:calc(100vh - 150px);min-height:460px}
+.cv-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cv-surface{position:relative;flex:1;overflow:hidden;border-radius:18px;border:1px solid var(--line);cursor:grab;
+  background:radial-gradient(circle,color-mix(in srgb,var(--line) 70%,transparent) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(180deg,#0b1430,#0a1126);touch-action:none}
+.cv-surface:active{cursor:grabbing}
+.cv-layer{position:absolute;top:0;left:0;transform-origin:0 0;width:0;height:0}
+.cv-note{position:absolute;width:180px;min-height:110px;border-radius:12px;padding:12px 12px 10px;color:#1a1200;box-shadow:0 12px 26px -10px #000;cursor:grab;display:flex;flex-direction:column}
+.cv-note:active{cursor:grabbing}
+.cv-nt{flex:1;outline:none;font:700 16px/1.6 'Noto Naskh Arabic',serif;color:#241a05;word-break:break-word;direction:rtl}
+.cv-nt:empty::before{content:'اكتب فكرتك…';color:#00000055}
+.cv-nact{display:flex;justify-content:flex-end;gap:6px;margin-top:6px;opacity:0;transition:opacity .15s}
+.cv-note:hover .cv-nact,.cv-note:focus-within .cv-nact{opacity:1}
+.cv-col{width:22px;height:22px;border-radius:50%;border:2px solid #00000022;cursor:pointer;background:conic-gradient(#f6c343,#38bdf8,#2ecc71,#fb7185,#a855f7,#f6c343)}
+.cv-del{width:22px;height:22px;border-radius:50%;border:0;cursor:pointer;background:#00000022;color:#5a1414;font-size:12px;font-weight:900}
+.cv-hint{position:absolute;inset-inline-start:14px;bottom:12px;color:#9fb3d9;font-size:12px;background:color-mix(in srgb,var(--deep) 70%,transparent);padding:6px 12px;border-radius:999px;pointer-events:none;backdrop-filter:blur(6px)}
+html.lightskin .cv-surface{background:radial-gradient(circle,#c9d5ea 1px,transparent 1px) 0 0/22px 22px,linear-gradient(180deg,#eef3fb,#e3ebf7)}
+
 .lx-cardshead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px -2px}
 .lx-cardshead h3{margin:0;font:800 16px/1 'Reem Kufi',sans-serif;color:var(--gold2)}
 .lx-addslide{min-height:38px;padding:0 15px;border-radius:999px;border:1px dashed color-mix(in srgb,var(--gold2) 55%,transparent);background:rgba(246,211,101,.08);color:var(--gold2);font-weight:800;cursor:pointer;font-size:14px}
