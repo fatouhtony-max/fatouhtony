@@ -80,13 +80,16 @@ function publicChrome(active = 'home') {
   nav.className = 'ndock';
   const ib = (k, href, emj, lbl, link) => `<a href="${href}"${link ? ' data-link' : ''} class="ndk${active === k ? ' on' : ''}" title="${lbl}" aria-label="${lbl}"><span class="ni">${emj}</span></a>`;
   // رصيف المهام: أيقونات كبيرة مستقلة على يمين الصفحة + بحث + إعدادات (كل المظهر)
-  nav.innerHTML = `
-    <button class="ndk ndk-act" id="ndsearch" title="بحث" aria-label="بحث"><span class="ni">🔍</span></button>
-    ${ib('home', '/', '🏠', 'الرئيسية', true)}${ib('learn', '/#learn', '📚', 'الدروس', false)}${ib('board', '/board', '🖊️', 'السبورة', true)}${ib('quran', '/quran', '🕌', 'تحفيظ القرآن', true)}${ib('acct', '/login', S.session ? '👤' : '🔑', S.session ? 'حسابي' : 'دخول', true)}
-    <a href="${WA}" target="_blank" rel="noopener" class="ndk" title="واتساب" aria-label="واتساب"><span class="ni">💬</span></a>
-    <button class="ndk ndk-act" id="ndset" data-look="x" title="الإعدادات والمظهر" aria-label="الإعدادات"><span class="ni">⚙️</span></button>`;
+  nav.innerHTML = `<button class="ndock-grip" id="ndgrip" aria-label="إظهار المهام">⋯</button>
+    <div class="ndock-row">
+      <button class="ndk ndk-act" id="ndsearch" title="بحث" aria-label="بحث"><span class="ni">🔍</span></button>
+      ${ib('home', '/', '🏠', 'الرئيسية', true)}${ib('learn', '/#learn', '📚', 'الدروس', false)}${ib('board', '/board', '🖊️', 'السبورة', true)}${ib('acct', '/login', S.session ? '👤' : '🔑', S.session ? 'حسابي' : 'دخول', true)}
+      <a href="${WA}" target="_blank" rel="noopener" class="ndk" title="واتساب" aria-label="واتساب"><span class="ni">💬</span></a>
+      <button class="ndk ndk-act" id="ndset" data-look="x" title="الإعدادات والمظهر" aria-label="الإعدادات"><span class="ni">⚙️</span></button>
+    </div>`;
   const nds = nav.querySelector('#ndsearch');
   if (nds) nds.addEventListener('click', (e) => { e.stopPropagation(); openSearch(); });
+  setupChromeReveal();
   startPresence({ scope: S.tenant?.id || 'central', name: S.profile?.full_name || 'زائر', staff: S.tenant ? isStaff() : !!S.session, tenantName: S.tenant?.name || 'منصة الامتياز' });
 }
 // كشف رصيف المهام/الثيمات عند اقتراب المؤشر من الحافة السفلية، وإخفاؤه بعد الابتعاد (كالسبورة)
@@ -114,7 +117,7 @@ function setupChromeReveal() {
   const hideSoon = () => { const d = dock(); if (!d || d.matches(':hover')) return; clearTimeout(hideT); hideT = setTimeout(() => d.classList.remove('show'), 360); };
   document.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch' || !document.documentElement.classList.contains('dashmode')) return;
-    if (e.clientY > innerHeight - 120) show(); else hideSoon();
+    if (e.clientX > innerWidth - 120) show(); else hideSoon();
   });
   document.addEventListener('pointerup', (e) => { const d = dock(); if (d && d.classList.contains('show') && !e.target.closest('#nnav')) hideSoon(); });
   // إغلاق منتقي الثيمات عند النقر خارجه
@@ -315,6 +318,7 @@ async function route() {
     publicChrome('learn'); await sections();
     return parts[0] === 'lesson' ? lessonPage(parts[1]) : quizPage(parts[1]);
   }
+  if (parts[0] === 's' && parts[1] === 'quran') return go('/quran');
   if (parts[0] === 's' && parts[1]) { publicChrome('learn'); await sections(); return sectionPage(parts[1]); }
   if (parts[0] === 'board') { header(); publicDock('board'); return boardPage(parts[1]); }
   if (parts[0] === 'quran') { publicChrome('quran'); return quranPage(); }
@@ -359,7 +363,6 @@ function publicDock(cur = '') {
     { href: '/#sections', anchor: 1, tip: 'الأقسام التعليمية', ic: 'grid', on: cur === 'sections' },
     { href: '/#learn', anchor: 1, tip: 'الدروس والاختبارات', ic: 'book' },
     { href: '/board', tip: 'السبورة التفاعلية', ic: 'pen', on: cur === 'board' },
-    { href: '/quran', tip: 'تحفيظ القرآن', ic: 'quran', on: cur === 'quran' },
     { href: '/#contact', anchor: 1, tip: 'تواصل معنا', ic: 'chat' },
     me,
   ]);
@@ -407,7 +410,7 @@ async function publicHome() {
 
   <div class="dsecwrap" id="sections"><h2 class="dsh">الأقسام التعليمية</h2>
     <div class="dgrid" id="dgrid">
-      ${S.sections.map((x) => { const nl = L.filter((l) => l.section === x.id).length, nq = Q.filter((q) => q.section === x.id).length; return `<a class="dsec" style="--c:${esc(x.color)}" href="/s/${esc(x.id)}" data-link data-k="${esc(x.title + ' ' + (x.description || ''))}"><span class="dglyph">${ico(x.icon)}</span><span class="dbody"><b>${esc(x.title)}</b><span class="dd">${esc(x.description || 'ابدأ هذا القسم خطوة بخطوة.')}</span><span class="dfoot"><span class="dpill">${toAr(nl)} دروس${nq ? ' · ' + toAr(nq) + ' اختبار' : ''}</span></span></span></a>`; }).join('')}
+      ${S.sections.map((x) => { const q = x.id === 'quran'; const nl = L.filter((l) => l.section === x.id).length, nq = Q.filter((q2) => q2.section === x.id).length; const href = q ? '/quran' : '/s/' + esc(x.id); const pill = q ? 'احفظ وتدبّر · تفسير الآيات' : `${toAr(nl)} دروس${nq ? ' · ' + toAr(nq) + ' اختبار' : ''}`; return `<a class="dsec" style="--c:${esc(x.color)}" href="${href}" data-link data-k="${esc(x.title + ' ' + (x.description || ''))}"><span class="dglyph">${ico(x.icon)}</span><span class="dbody"><b>${esc(x.title)}</b><span class="dd">${esc(x.description || 'ابدأ هذا القسم خطوة بخطوة.')}</span><span class="dfoot"><span class="dpill">${pill}</span></span></span></a>`; }).join('')}
       <a class="dsec dboard" style="--c:#f6c343" href="/board" data-link data-k="السبورة التفاعلية الذكية أدوات الشرح"><span class="dglyph">${ico('pen')}</span><span class="dbody"><b>السبورة التفاعلية</b><span class="dd">الشرح والكتابة بأدوات المعلم الذكية.</span><span class="dfoot"><span class="dtag">✍️ أدوات المعلم</span><span class="dtag">👥 مشاركة الطلاب</span></span></span></a>
     </div>
   </div>
