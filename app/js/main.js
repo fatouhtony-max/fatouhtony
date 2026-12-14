@@ -15,6 +15,8 @@ import { boardHTML, mountBoard, setBoardLessons, setBoardExit, setBoardLive, set
 import { SKINS3 } from './look.js';
 import { startPresence, hideCallBtn } from './presence.js';
 import { renderKanban } from './kanban.js';
+import { renderMatrix } from './matrix.js';
+import { renderCanvas } from './canvas-board.js';
 import { openLive } from './live.js';
 import { openSession } from './session.js';
 import { openPresentation } from './present.js';
@@ -448,10 +450,9 @@ async function boardPage(type) {
   const host = app.querySelector('.boardwrap');
   const scope = S.tenant?.id || 'central', canEdit = S.tenant ? isStaff() : !!S.session;
   if (type === 'kanban') return renderKanban(host, { scope, canEdit });
-  host.innerHTML = `<div class="kb-soon"><span class="kbs-ico">${type === 'canvas' ? '🧠' : '📊'}</span>
-    <h2>${type === 'canvas' ? 'اللوحة اللانهائية (العصف الذهني)' : 'المصفوفة والمقارنة'}</h2>
-    <p>قيد الإنشاء — التصميم جاهز في مستند السبورات، وسنبنيها بنفس القشرة قريبًا.</p>
-    <a class="lxbtn gold" href="/board" data-link>→ رجوع لاختيار السبورة</a></div>`;
+  if (type === 'matrix') return renderMatrix(host, { scope, canEdit });
+  if (type === 'canvas') return renderCanvas(host, { scope, canEdit });
+  go('/board');
 }
 // منتقي نوع السبورة: المعلم يختار، مع إبقاء السبورة الحالية كخيار
 function boardChooser() {
@@ -459,8 +460,8 @@ function boardChooser() {
   const boards = [
     { t: 'teach', ic: '🖊️', c: '#f6c343', title: 'الشرح التفاعلي', d: 'السبورة الحالية: قلم وتمييز وكشف ووضع سينمائي واستقطاب الدرس وبث مباشر.', tags: ['متاحة الآن', 'أدوات المعلم'] },
     { t: 'kanban', ic: '🗂️', c: '#38bdf8', title: 'المهام (كانبان)', d: 'أعمدة وبطاقات بالسحب والإفلات لمتابعة الواجبات والمهام والمراحل.', tags: ['جديدة', 'سحب وإفلات'] },
-    { t: 'canvas', ic: '🧠', c: '#a855f7', title: 'اللوحة اللانهائية', d: 'مساحة حرة للعصف الذهني والخرائط الذهنية وربط الأفكار.', tags: ['قريبًا'] },
-    { t: 'matrix', ic: '📊', c: '#2ecc71', title: 'المصفوفة والمقارنة', d: 'شبكة أو أرباع لمقارنة الخيارات وترتيب الأولويات واتخاذ القرار.', tags: ['قريبًا'] },
+    { t: 'canvas', ic: '🧠', c: '#a855f7', title: 'اللوحة اللانهائية', d: 'مساحة حرة للعصف الذهني والخرائط الذهنية وربط الأفكار.', tags: ['جديدة', 'ملاحظات لاصقة'] },
+    { t: 'matrix', ic: '📊', c: '#2ecc71', title: 'المصفوفة والمقارنة', d: 'شبكة أو أرباع لمقارنة الخيارات وترتيب الأولويات واتخاذ القرار.', tags: ['جديدة', 'سحب للخلايا'] },
   ];
   app.innerHTML = `<div class="dashpage"><div class="dashin">
     <div class="dwelcome"><div class="dwtx"><h1>اختر نوع السبورة 🧩</h1><p>لكل نوع وظيفة وشكل مختلفان. السبورة الحالية باقية كما هي.</p></div></div>
