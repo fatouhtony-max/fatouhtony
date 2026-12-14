@@ -18,6 +18,7 @@ import { renderKanban } from './kanban.js';
 import { renderMatrix } from './matrix.js';
 import { renderCanvas } from './canvas-board.js';
 import { quranPage } from './quran.js';
+import { openLessonEditor, deleteLesson, lessonFilesView } from './lessonedit.js';
 import { openLive } from './live.js';
 import { openSession } from './session.js';
 import { openPresentation } from './present.js';
@@ -72,35 +73,36 @@ function publicChrome(active = 'home') {
   let top = document.getElementById('ntop');
   if (!top) { top = document.createElement('header'); top.id = 'ntop'; document.body.appendChild(top); }
   top.className = 'dtop';
-  top.innerHTML = `<a class="dbrand" href="/" data-link style="text-decoration:none;color:inherit"><span class="dbk">📖</span><div><b>منصة الامتياز <span class="verbadge">نسخة جديدة ✦</span></b><span>لتعليم اللغة العربية</span></div></a>
-    <div class="dsearch"><span class="dsic">🔍</span><input id="dq" type="search" placeholder="ابحث عن درس، حرف، أو موضوع…" aria-label="بحث"></div>`;
+  top.innerHTML = `<a class="dbrand" href="/" data-link style="text-decoration:none;color:inherit"><span class="dbk">📖</span><div><b>منصة الامتياز <span class="verbadge">نسخة جديدة ✦</span></b><span>لتعليم اللغة العربية</span></div></a>`;
   // المهام والثيمات: تظهر من العدم على شكل أيقونات (رصيف يُكشف عند قرب المؤشر من الحافة السفلية)
   let nav = document.getElementById('nnav');
   if (!nav) { nav = document.createElement('nav'); nav.id = 'nnav'; document.body.appendChild(nav); }
   nav.className = 'ndock';
   const ib = (k, href, emj, lbl, link) => `<a href="${href}"${link ? ' data-link' : ''} class="ndk${active === k ? ' on' : ''}" title="${lbl}" aria-label="${lbl}"><span class="ni">${emj}</span></a>`;
-  const curSkin = document.documentElement.dataset.skin;
-  const sws = SKINS3.map(([k, n, bg, nv, gd]) => `<button class="nsw${curSkin === k ? ' on' : ''}" data-look="skin" data-id="${k}" title="${n}" aria-label="${n}" style="background:linear-gradient(135deg,${bg} 0 46%,${nv} 46% 78%,${gd} 78%)"></button>`).join('');
-  nav.innerHTML = `<button class="ndock-grip" id="ndgrip" aria-label="إظهار المهام والثيمات">⋯</button>
-    <div class="ndock-row">
-      ${ib('home', '/', '🏠', 'الرئيسية', true)}${ib('learn', '/#learn', '📚', 'الدروس', false)}${ib('quiz', '/#learn', '⚡', 'اختبارات', false)}${ib('board', '/board', '🖊️', 'السبورة', true)}${ib('quran', '/quran', '🕌', 'تحفيظ القرآن', true)}${ib('acct', '/login', S.session ? '👤' : '🔑', S.session ? 'حسابي' : 'دخول', true)}
-      <a href="${WA}" target="_blank" rel="noopener" class="ndk" title="واتساب" aria-label="واتساب"><span class="ni">💬</span></a>
-      <button class="ndk ndk-pal" id="npal" aria-haspopup="true" title="الثيمات" aria-label="الثيمات">🎨</button>
-    </div>
-    <div class="nthemepop" id="nthemepop" role="menu" aria-label="اختر الثيم" hidden>${sws}<button class="nsw-more" data-look="x" title="مزيد من المظهر: الخطوط والأحجام والخلفية">⚙ مزيد من المظهر</button></div>`;
-  // أيقونة الثيمات الواحدة تفتح منتقي الألوان
-  const pal = nav.querySelector('#npal'), pop = nav.querySelector('#nthemepop');
-  if (pal && pop) {
-    pal.addEventListener('click', (e) => { e.stopPropagation(); pop.hidden = !pop.hidden; });
-    pop.querySelectorAll('.nsw').forEach((s) => s.addEventListener('click', () => { pop.querySelectorAll('.nsw').forEach((x) => x.classList.toggle('on', x === s)); pop.hidden = true; }));
-    pop.querySelector('.nsw-more')?.addEventListener('click', () => { pop.hidden = true; }); // look.js يفتح اللوحة عبر data-look=x
-  }
-  const dq = document.getElementById('dq');
-  if (dq) dq.addEventListener('keydown', (e) => { if (e.key === 'Enter' && location.pathname !== '/') go('/#learn'); });
-  setupChromeReveal();
+  // رصيف المهام: أيقونات كبيرة مستقلة على يمين الصفحة + بحث + إعدادات (كل المظهر)
+  nav.innerHTML = `
+    <button class="ndk ndk-act" id="ndsearch" title="بحث" aria-label="بحث"><span class="ni">🔍</span></button>
+    ${ib('home', '/', '🏠', 'الرئيسية', true)}${ib('learn', '/#learn', '📚', 'الدروس', false)}${ib('board', '/board', '🖊️', 'السبورة', true)}${ib('quran', '/quran', '🕌', 'تحفيظ القرآن', true)}${ib('acct', '/login', S.session ? '👤' : '🔑', S.session ? 'حسابي' : 'دخول', true)}
+    <a href="${WA}" target="_blank" rel="noopener" class="ndk" title="واتساب" aria-label="واتساب"><span class="ni">💬</span></a>
+    <button class="ndk ndk-act" id="ndset" data-look="x" title="الإعدادات والمظهر" aria-label="الإعدادات"><span class="ni">⚙️</span></button>`;
+  const nds = nav.querySelector('#ndsearch');
+  if (nds) nds.addEventListener('click', (e) => { e.stopPropagation(); openSearch(); });
   startPresence({ scope: S.tenant?.id || 'central', name: S.profile?.full_name || 'زائر', staff: S.tenant ? isStaff() : !!S.session, tenantName: S.tenant?.name || 'منصة الامتياز' });
 }
 // كشف رصيف المهام/الثيمات عند اقتراب المؤشر من الحافة السفلية، وإخفاؤه بعد الابتعاد (كالسبورة)
+// بحث منبثق من أيقونة البحث في الرصيف (بديل خانة البحث القديمة في الشريط العلوي)
+function openSearch() {
+  if (document.getElementById('nsearch')) { closeSearch(); return; }
+  const o = document.createElement('div'); o.id = 'nsearch'; o.className = 'nsearch';
+  o.innerHTML = `<div class="nsin"><span>🔍</span><input id="nsq" type="search" placeholder="ابحث عن درس، حرف، أو موضوع…" aria-label="بحث"><button class="nsx" aria-label="إغلاق">×</button></div>`;
+  document.body.appendChild(o);
+  const inp = o.querySelector('#nsq'); inp.focus();
+  o.addEventListener('click', (e) => { if (e.target === o) closeSearch(); });
+  o.querySelector('.nsx').addEventListener('click', closeSearch);
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSearch(); if (e.key === 'Enter') { closeSearch(); go('/#learn'); } });
+}
+function closeSearch() { document.getElementById('nsearch')?.remove(); }
+
 let chromeRevealOn = false;
 function setupChromeReveal() {
   const grip = document.getElementById('ndgrip');
@@ -767,11 +769,28 @@ async function drawQR(el, text) {
 
 // ---------------------------------------------------------------- الدروس
 async function lessonsTab(sec, T) {
-  const { data, error } = await sb.from('lessons').select('id, section, title, tenant_id, hidden, sort').or(`tenant_id.is.null,tenant_id.eq.${T}`).order('sort');
+  const { data, error } = await sb.from('lessons').select('id, section, title, body, tenant_id, hidden, sort').or(`tenant_id.is.null,tenant_id.eq.${T}`).order('sort');
   if (error) throw error;
   const L = data || [];
+  const staff = isStaff();
   const groups = S.sections.map((s) => [s, L.filter((l) => l.section === s.id)]).filter(([, l]) => l.length);
-  sec.innerHTML = ph('الدروس', toAr(L.length) + ' درساً' + (isStaff() ? ' — افتح أي درس واضغط «اشرح الدرس على الشاشة»' : '')) + (groups.length ? groups.map(([s, ls]) => `<h3 class="qgh"><span style="--c:${esc(s.color)}">${ico(s.icon)}</span>${esc(s.title)}</h3><div class="stiles">${ls.map((l) => `<a class="stile" style="--c:${esc(s.color)}" href="/${esc(S.tenant.slug)}/lesson/${l.id}" data-link><span class="sic">${ico(s.icon)}</span><b>${esc(l.title)}</b>${l.tenant_id ? '<small>درس الجهة</small>' : ''}</a>`).join('')}</div>`).join('') : empty('لا توجد دروس.'));
+  const tile = (s, l) => {
+    const mine = staff && l.tenant_id === T;
+    return `<div class="stilew">
+      <a class="stile${l.hidden ? ' off' : ''}" style="--c:${esc(s.color)}" href="/${esc(S.tenant.slug)}/lesson/${l.id}" data-link><span class="sic">${ico(s.icon)}</span><b>${esc(l.title)}</b>${l.tenant_id ? '<small>درس الجهة</small>' : ''}${l.hidden ? '<small>مخفي</small>' : ''}</a>
+      ${mine ? `<div class="lsact"><button class="lsa" data-led="${l.id}" title="تعديل الدرس وملفاته">✎</button><button class="lsa" data-ldel="${l.id}" data-nm="${esc(l.title)}" title="حذف الدرس">🗑</button></div>` : ''}
+    </div>`;
+  };
+  sec.innerHTML = ph('الدروس', toAr(L.length) + ' درساً' + (staff ? ' — أنشئ وعدّل دروس جهتك وارفع لها ملفات Word و Excel و PDF' : ''), staff ? `<button class="btn gold" id="newles">➕ درس جديد</button>` : '')
+    + (groups.length ? groups.map(([s, ls]) => `<h3 class="qgh"><span style="--c:${esc(s.color)}">${ico(s.icon)}</span>${esc(s.title)}</h3><div class="stiles">${ls.map((l) => tile(s, l)).join('')}</div>`).join('') : empty('لا توجد دروس.'));
+  if (!staff) { sec.onclick = null; return; }
+  const ctx = () => ({ tenantId: T, tenantSlug: S.tenant.slug, sections: S.sections, userId: S.session.user.id, onSaved: () => lessonsTab(sec, T) });
+  const nb = document.getElementById('newles'); if (nb) nb.onclick = () => openLessonEditor(ctx());
+  sec.onclick = (e) => {
+    const ed = e.target.closest('[data-led]'); const dl = e.target.closest('[data-ldel]');
+    if (ed) { e.preventDefault(); openLessonEditor({ ...ctx(), lesson: L.find((x) => x.id === ed.dataset.led) }); }
+    else if (dl) { e.preventDefault(); deleteLesson(dl.dataset.ldel, dl.dataset.nm, () => lessonsTab(sec, T)); }
+  };
 }
 async function lessonPage(id) {
   app.innerHTML = '<div class="load">جارٍ تحميل الدرس…</div>';
@@ -783,7 +802,9 @@ async function lessonPage(id) {
   const base = S.tenant ? '/' + esc(S.tenant.slug) : '';
   const teach = S.tenant && isStaff();
   app.innerHTML = '<div class="page lessonpage"></div>';
-  renderLessonExperience(app.querySelector('.lessonpage'), { l, s, base, teach });
+  const lp = app.querySelector('.lessonpage');
+  renderLessonExperience(lp, { l, s, base, teach });
+  if (S.tenant && l.tenant_id) { const fh = document.createElement('div'); lp.appendChild(fh); lessonFilesView(fh, l.tenant_id, l.id); }
   if (S.tenant && has('student')) {
     sb.from('progress').upsert({ tenant_id: S.tenant.id, student_id: S.session.user.id, lesson_id: l.id, done: true }).then(() => null);
   }
