@@ -1192,6 +1192,42 @@ html.qcinon{overflow:hidden}
 .qcin-count{color:#9fb0d6;font-weight:700;min-width:70px;text-align:center}
 html.lightskin .qpg input{background:var(--surf);color:var(--ink);border-color:var(--line)}
 
+/* ============ لعبة الذاكرة: المرادفات والأضداد (memory.js) ============ */
+.mmpage{max-width:1000px;margin:0 auto;color:#eaf0ff}
+.mmhero{text-align:center;padding:24px 18px 26px;border-radius:22px;border:1px solid color-mix(in srgb,var(--gold2) 30%,var(--line));background:radial-gradient(900px 340px at 50% -40%,color-mix(in srgb,#2ecc71 14%,transparent),transparent),linear-gradient(170deg,var(--navy,#0d1c4b),var(--deep,#081536));box-shadow:0 20px 44px -22px #000}
+.mmhero-ic{font-size:38px}
+.mmhero h1{font:900 clamp(22px,3.8vw,34px)/1.2 'Reem Kufi','Cairo',sans-serif;margin:8px 0 6px;background:linear-gradient(180deg,#fde9a7,var(--gold2,#e7b84b),#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mmhero p{color:#cdd8f2;max-width:620px;margin:0 auto;font-size:14.5px;line-height:1.8}
+.mmbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+.mmmodes,.mmdiff{display:flex;align-items:center;gap:6px;background:#0f1e45;border:1px solid #223160;border-radius:14px;padding:5px}
+.mmdiff>span{color:#9fb0d6;font-size:13px;padding:0 6px}
+.mmmode,.mmlvl{border:0;background:transparent;color:#cdd8f2;border-radius:10px;padding:9px 14px;font:700 14px 'Reem Kufi',sans-serif;cursor:pointer}
+.mmlvl{min-width:40px;padding:8px 0}
+.mmmode.on,.mmlvl.on{background:var(--gold2);color:var(--deep,#081536)}
+.mmbtn{border:1px solid var(--gold2);background:transparent;color:var(--gold2);border-radius:12px;padding:10px 18px;font:800 14px 'Reem Kufi',sans-serif;cursor:pointer}
+.mmbtn.gold{background:var(--gold2);color:var(--deep,#081536)}
+.mmstats{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:16px 0 6px}
+.mmst{background:#0f1e45;border:1px solid #223160;border-radius:999px;padding:7px 16px;font-weight:700;font-size:14px;color:#eaf0ff}
+.mmtip{text-align:center;color:#9fb0d6;font-size:13.5px;margin-bottom:14px}
+.mmboard{display:grid;grid-template-columns:repeat(var(--cols,4),1fr);gap:10px;max-width:760px;margin:0 auto;position:relative}
+.mmcard{position:relative;aspect-ratio:3/2.2;border:0;background:transparent;cursor:pointer;perspective:800px;padding:0}
+.mmface{position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;backface-visibility:hidden;transition:transform .35s;font-family:'Noto Naskh Arabic',serif;padding:6px;text-align:center}
+.mmback{background:radial-gradient(circle at 32% 26%,#16254f,var(--deep,#081536));border:1px solid color-mix(in srgb,var(--gold2) 24%,var(--line));color:var(--gold2);font-size:26px;font-weight:800}
+.mmfront{background:linear-gradient(170deg,#13224c,#0b1733);border:1px solid #2a3a6a;color:#fff;font-size:clamp(15px,2.4vw,21px);font-weight:700;transform:rotateY(180deg);line-height:1.4}
+.mmcard.open .mmback,.mmcard.done .mmback{transform:rotateY(180deg)}
+.mmcard.open .mmfront,.mmcard.done .mmfront{transform:rotateY(360deg)}
+.mmcard.done .mmfront{border-color:#2ecc71;background:linear-gradient(170deg,#143a28,#0c2a1c);box-shadow:0 0 0 2px #2ecc7155}
+.mmcard:hover:not(.done) .mmback{border-color:var(--gold2)}
+.mmwin{position:absolute;inset:0;background:color-mix(in srgb,var(--deep) 80%,transparent);backdrop-filter:blur(6px);display:grid;place-items:center;border-radius:14px;z-index:3;animation:nsf .2s ease}
+.mmwin-c{text-align:center;background:linear-gradient(170deg,#101f4a,#0b1733);border:1px solid var(--gold2);border-radius:20px;padding:26px 30px;box-shadow:0 30px 60px -20px #000}
+.mmwin-ic{font-size:44px}
+.mmwin-c h3{font:800 22px 'Reem Kufi',sans-serif;color:var(--gold2);margin:8px 0}
+.mmwin-c p{color:#cdd8f2;margin:0 0 16px}.mmwin-c p b{color:#fff}
+@media(max-width:560px){.mmboard{gap:7px;--cols:4!important}.mmfront{font-size:14px}}
+html.lightskin .mmmodes,html.lightskin .mmdiff,html.lightskin .mmst{background:var(--surf);border-color:var(--line)}
+html.lightskin .mmfront{background:var(--surf);color:var(--ink);border-color:var(--line)}
+html.lightskin .mmback{background:radial-gradient(circle at 32% 26%,var(--surf2),var(--surf));color:var(--gold)}
+
 /* ============ درس اللام الشمسية والقمرية (laam.js) ============ */
 .lmpage{max-width:1050px;margin:0 auto;color:#eaf0ff}
 .lmhero{text-align:center;padding:26px 18px 30px;border-radius:22px;border:1px solid color-mix(in srgb,var(--gold2) 30%,var(--line));background:radial-gradient(900px 340px at 50% -40%,color-mix(in srgb,var(--gold2) 14%,transparent),transparent),linear-gradient(170deg,var(--navy,#0d1c4b),var(--deep,#081536));box-shadow:0 20px 44px -22px #000}

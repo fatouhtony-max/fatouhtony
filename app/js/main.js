@@ -20,6 +20,7 @@ import { renderCanvas } from './canvas-board.js';
 import { quranPage } from './quran.js';
 import { openLessonEditor, deleteLesson, lessonFilesView } from './lessonedit.js';
 import { laamPage } from './laam.js';
+import { memoryPage } from './memory.js';
 import { openLive } from './live.js';
 import { openSession } from './session.js';
 import { openPresentation } from './present.js';
@@ -31,7 +32,7 @@ import { quizView, bindQuiz } from './quiz.js';
 const S = { session: null, profile: null, mems: [], sections: [], tenant: null, roles: [], cache: {} };
 const app = $('#app');
 const ROLE_AR = { tenant_admin: 'مدير الجهة', supervisor: 'مشرف', teacher: 'معلم', student: 'طالب', guardian: 'ولي أمر' };
-const RESERVED = new Set(['admin', 'k', 'login', 'lesson', 'quiz', 'board', 'quran', 'laam', 'css', 'js']);
+const RESERVED = new Set(['admin', 'k', 'login', 'lesson', 'quiz', 'board', 'quran', 'laam', 'memory', 'css', 'js']);
 const WA = 'https://wa.me/966566633920';
 
 // ---------------------------------------------------------------- التنقل
@@ -324,6 +325,7 @@ async function route() {
   if (parts[0] === 'board') { header(); publicDock('board'); return boardPage(parts[1]); }
   if (parts[0] === 'quran') { publicChrome('quran'); return quranPage(); }
   if (parts[0] === 'laam') { publicChrome('learn'); return laamPage(); }
+  if (parts[0] === 'memory') { publicChrome('learn'); return memoryPage(); }
 
   if (!parts.length) {
     if (!S.session) { publicChrome('home'); return publicHome(); }
@@ -414,6 +416,7 @@ async function publicHome() {
     <div class="dgrid" id="dgrid">
       ${S.sections.map((x) => { const q = x.id === 'quran'; const nl = L.filter((l) => l.section === x.id).length, nq = Q.filter((q2) => q2.section === x.id).length; const href = q ? '/quran' : '/s/' + esc(x.id); const pill = q ? 'احفظ وتدبّر · تفسير الآيات' : `${toAr(nl)} دروس${nq ? ' · ' + toAr(nq) + ' اختبار' : ''}`; return `<a class="dsec" style="--c:${esc(x.color)}" href="${href}" data-link data-k="${esc(x.title + ' ' + (x.description || ''))}"><span class="dglyph">${ico(x.icon)}</span><span class="dbody"><b>${esc(x.title)}</b><span class="dd">${esc(x.description || 'ابدأ هذا القسم خطوة بخطوة.')}</span><span class="dfoot"><span class="dpill">${pill}</span></span></span></a>`; }).join('')}
       <a class="dsec dlaam" style="--c:#a855f7" href="/laam" data-link data-k="اللام الشمسية القمرية الفرق عائلة الحروف تدريس الأطفال"><span class="dglyph">☀️🌙</span><span class="dbody"><b>اللام الشمسية والقمرية</b><span class="dd">درس تفاعلي للأطفال: الفرق والعائلتان مع لعبة تمييز.</span><span class="dfoot"><span class="dtag">🌙 قمرية</span><span class="dtag">☀️ شمسية</span></span></span></a>
+      <a class="dsec dmem" style="--c:#2ecc71" href="/memory" data-link data-k="لعبة الذاكرة المرادفات الأضداد العكس مطابقة الكلمات"><span class="dglyph">🧠</span><span class="dbody"><b>لعبة الذاكرة: المرادفات والأضداد</b><span class="dd">طابق الكلمة بمرادفها أو بعكسها — ١٠٠ مرادف و١٠٠ ضدّ.</span><span class="dfoot"><span class="dtag">🔁 مرادفات</span><span class="dtag">↔️ أضداد</span></span></span></a>
       <a class="dsec dboard" style="--c:#f6c343" href="/board" data-link data-k="السبورة التفاعلية الذكية أدوات الشرح"><span class="dglyph">${ico('pen')}</span><span class="dbody"><b>السبورة التفاعلية</b><span class="dd">الشرح والكتابة بأدوات المعلم الذكية.</span><span class="dfoot"><span class="dtag">✍️ أدوات المعلم</span><span class="dtag">👥 مشاركة الطلاب</span></span></span></a>
     </div>
   </div>
