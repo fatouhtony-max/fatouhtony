@@ -117,9 +117,18 @@ function setupChromeReveal() {
   const dock = () => document.getElementById('nnav');
   const show = () => { const d = dock(); if (d) { clearTimeout(hideT); d.classList.add('show'); } };
   const hideSoon = () => { const d = dock(); if (!d || d.matches(':hover')) return; clearTimeout(hideT); hideT = setTimeout(() => d.classList.remove('show'), 360); };
+  const nearDock = (e) => {
+    const d = document.documentElement.dataset, pos = d.dock || 'br';
+    const rx = e.clientX > innerWidth - 150, lx = e.clientX < 150, by = e.clientY > innerHeight - 400, ty = e.clientY < 400;
+    if (pos === 'br') return rx && by;
+    if (pos === 'bl') return lx && by;
+    if (pos === 'tr') return rx && ty;
+    return e.clientX > innerWidth - 130; // cr: أي ارتفاع عند حافة اليمين
+  };
   document.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch' || !document.documentElement.classList.contains('dashmode')) return;
-    if (e.clientX > innerWidth - 140 && e.clientY > innerHeight - 380) show(); else hideSoon();
+    if ((document.documentElement.dataset.dockmode || 'reveal') !== 'reveal') return; // ثابتة أو بالمقبض فقط
+    if (nearDock(e)) show(); else hideSoon();
   });
   document.addEventListener('pointerup', (e) => { const d = dock(); if (d && d.classList.contains('show') && !e.target.closest('#nnav')) hideSoon(); });
   // إغلاق منتقي الثيمات عند النقر خارجه
