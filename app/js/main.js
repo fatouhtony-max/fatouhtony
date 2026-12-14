@@ -17,6 +17,7 @@ import { startPresence, hideCallBtn } from './presence.js';
 import { renderKanban } from './kanban.js';
 import { renderMatrix } from './matrix.js';
 import { renderCanvas } from './canvas-board.js';
+import { quranPage } from './quran.js';
 import { openLive } from './live.js';
 import { openSession } from './session.js';
 import { openPresentation } from './present.js';
@@ -28,7 +29,7 @@ import { quizView, bindQuiz } from './quiz.js';
 const S = { session: null, profile: null, mems: [], sections: [], tenant: null, roles: [], cache: {} };
 const app = $('#app');
 const ROLE_AR = { tenant_admin: 'مدير الجهة', supervisor: 'مشرف', teacher: 'معلم', student: 'طالب', guardian: 'ولي أمر' };
-const RESERVED = new Set(['admin', 'k', 'login', 'lesson', 'quiz', 'board', 'css', 'js']);
+const RESERVED = new Set(['admin', 'k', 'login', 'lesson', 'quiz', 'board', 'quran', 'css', 'js']);
 const WA = 'https://wa.me/966566633920';
 
 // ---------------------------------------------------------------- التنقل
@@ -82,7 +83,7 @@ function publicChrome(active = 'home') {
   const sws = SKINS3.map(([k, n, bg, nv, gd]) => `<button class="nsw${curSkin === k ? ' on' : ''}" data-look="skin" data-id="${k}" title="${n}" aria-label="${n}" style="background:linear-gradient(135deg,${bg} 0 46%,${nv} 46% 78%,${gd} 78%)"></button>`).join('');
   nav.innerHTML = `<button class="ndock-grip" id="ndgrip" aria-label="إظهار المهام والثيمات">⋯</button>
     <div class="ndock-row">
-      ${ib('home', '/', '🏠', 'الرئيسية', true)}${ib('learn', '/#learn', '📚', 'الدروس', false)}${ib('quiz', '/#learn', '⚡', 'اختبارات', false)}${ib('board', '/board', '🖊️', 'السبورة', true)}${ib('acct', '/login', S.session ? '👤' : '🔑', S.session ? 'حسابي' : 'دخول', true)}
+      ${ib('home', '/', '🏠', 'الرئيسية', true)}${ib('learn', '/#learn', '📚', 'الدروس', false)}${ib('quiz', '/#learn', '⚡', 'اختبارات', false)}${ib('board', '/board', '🖊️', 'السبورة', true)}${ib('quran', '/quran', '🕌', 'تحفيظ القرآن', true)}${ib('acct', '/login', S.session ? '👤' : '🔑', S.session ? 'حسابي' : 'دخول', true)}
       <a href="${WA}" target="_blank" rel="noopener" class="ndk" title="واتساب" aria-label="واتساب"><span class="ni">💬</span></a>
       <button class="ndk ndk-pal" id="npal" aria-haspopup="true" title="الثيمات" aria-label="الثيمات">🎨</button>
     </div>
@@ -314,6 +315,7 @@ async function route() {
   }
   if (parts[0] === 's' && parts[1]) { publicChrome('learn'); await sections(); return sectionPage(parts[1]); }
   if (parts[0] === 'board') { header(); publicDock('board'); return boardPage(parts[1]); }
+  if (parts[0] === 'quran') { publicChrome('quran'); return quranPage(); }
 
   if (!parts.length) {
     if (!S.session) { publicChrome('home'); return publicHome(); }
@@ -355,6 +357,7 @@ function publicDock(cur = '') {
     { href: '/#sections', anchor: 1, tip: 'الأقسام التعليمية', ic: 'grid', on: cur === 'sections' },
     { href: '/#learn', anchor: 1, tip: 'الدروس والاختبارات', ic: 'book' },
     { href: '/board', tip: 'السبورة التفاعلية', ic: 'pen', on: cur === 'board' },
+    { href: '/quran', tip: 'تحفيظ القرآن', ic: 'quran', on: cur === 'quran' },
     { href: '/#contact', anchor: 1, tip: 'تواصل معنا', ic: 'chat' },
     me,
   ]);

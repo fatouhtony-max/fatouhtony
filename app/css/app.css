@@ -1114,6 +1114,63 @@ html.lightskin .mx-ctx{color:var(--ink)}
 .cv-hint{position:absolute;inset-inline-start:14px;bottom:12px;color:#9fb3d9;font-size:12px;background:color-mix(in srgb,var(--deep) 70%,transparent);padding:6px 12px;border-radius:999px;pointer-events:none;backdrop-filter:blur(6px)}
 html.lightskin .cv-surface{background:radial-gradient(circle,#c9d5ea 1px,transparent 1px) 0 0/22px 22px,linear-gradient(180deg,#eef3fb,#e3ebf7)}
 
+/* ============ درس تحفيظ القرآن (quran.js) ============ */
+.qpage{max-width:1100px;margin:0 auto;color:#eaf0ff}
+.qhero{text-align:center;padding:26px 18px 30px;border-radius:22px;border:1px solid color-mix(in srgb,var(--gold2) 32%,var(--line));
+  background:radial-gradient(900px 340px at 50% -40%,color-mix(in srgb,var(--gold2) 16%,transparent),transparent),linear-gradient(170deg,var(--navy,#0d1c4b),var(--deep,#081536));box-shadow:0 20px 44px -22px #000}
+.qhero-ic{font-size:40px;color:var(--gold2);display:block;line-height:1}
+.qhero h1{font:900 clamp(24px,4.2vw,38px)/1.2 'Reem Kufi','Cairo',sans-serif;margin:10px 0 8px;
+  background:linear-gradient(180deg,#fde9a7,var(--gold2,#e7b84b),#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.qhero p{color:#cdd8f2;max-width:640px;margin:0 auto;font-size:15px;line-height:1.8}
+.qsec{margin-top:34px}
+.qh{display:flex;align-items:center;gap:12px;font:800 clamp(19px,2.6vw,24px)/1.2 'Reem Kufi','Cairo',sans-serif;color:var(--gold2);margin:0 0 16px}
+.qh span{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:17px;color:var(--deep,#081536);
+  background:linear-gradient(145deg,#fde9a7,var(--gold2,#e7b84b));box-shadow:0 6px 16px -6px var(--gold2)}
+.qmeth{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.qmcard{background:linear-gradient(170deg,#101f4a,#0b1733);border:1px solid #223160;border-radius:16px;padding:16px 16px 15px;transition:transform .15s,border-color .15s}
+.qmcard:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--gold2) 50%,#223160)}
+.qme{font-size:26px;display:block;margin-bottom:8px}
+.qmcard h3{font:800 16px/1.3 'Reem Kufi','Cairo',sans-serif;color:#fff;margin:0 0 6px}
+.qmcard p{color:#b9c6e6;font-size:13.5px;line-height:1.85;margin:0}
+.qplan{list-style:none;counter-reset:q;margin:0;padding:0;display:grid;gap:10px}
+.qplan li{counter-increment:q;position:relative;padding:13px 58px 13px 16px;background:linear-gradient(170deg,#101f4a,#0b1733);border:1px solid #223160;border-radius:14px}
+.qplan li::before{content:counter(q,arabic-indic);position:absolute;right:14px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;
+  display:grid;place-items:center;font-weight:800;color:var(--deep,#081536);background:linear-gradient(145deg,#fde9a7,var(--gold2,#e7b84b))}
+.qplan li b{display:block;color:var(--gold2);font-size:15px;margin-bottom:2px}
+.qplan li span{color:#c3cfeb;font-size:13.5px;line-height:1.75}
+.qpick{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.qpick label{color:#cdd8f2;font-weight:700}
+.qsel{flex:1;min-width:200px;max-width:360px;height:46px;border-radius:13px;border:1px solid #28386b;background:#0c1733;color:#eaf0ff;padding:0 14px;font:600 15px 'Reem Kufi','Cairo',sans-serif;cursor:pointer}
+.qsel:focus{outline:none;border-color:var(--gold2);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold2) 28%,transparent)}
+.qbtn,.qtest{height:46px;padding:0 18px;border-radius:13px;border:1px solid var(--gold2);background:transparent;color:var(--gold2);font:700 14px 'Reem Kufi',sans-serif;cursor:pointer;transition:background .15s}
+.qtest[aria-pressed=true]{background:var(--gold2);color:var(--deep,#081536)}
+.qversebox{display:grid;gap:14px}
+.qbasmala{text-align:center;font:400 26px/1.8 'Amiri Quran','Amiri','Noto Naskh Arabic',serif;color:var(--gold2);padding:6px 0 4px}
+.qverse{background:linear-gradient(170deg,#0f1e48,#0b1733);border:1px solid #223160;border-radius:16px;padding:16px 18px;overflow:hidden}
+.qline{display:flex;align-items:flex-start;gap:14px;justify-content:space-between}
+.qtext{flex:1;margin:0;font:400 clamp(22px,3vw,30px)/2.15 'Amiri Quran','Amiri','Scheherazade New','Noto Naskh Arabic',serif;color:#f3f7ff;transition:filter .2s,opacity .2s}
+.qverse.qhide .qtext,.qversebox.qhideall .qtext{filter:blur(8px);opacity:.45;user-select:none}
+.qnum{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 4px;margin:0 4px;border-radius:50%;font-size:14px;font-family:'Reem Kufi',sans-serif;
+  color:var(--gold2);background:color-mix(in srgb,var(--gold2) 14%,transparent);border:1px solid color-mix(in srgb,var(--gold2) 40%,transparent);vertical-align:middle}
+.qtools{flex:none;display:flex;flex-direction:column;gap:7px}
+.qtbtn{border:1px solid #2a3a6a;background:#16254f;color:#dbe5ff;border-radius:10px;padding:7px 10px;font:600 13px 'Reem Kufi',sans-serif;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.qtbtn:hover{border-color:var(--gold2)}
+.qtbtn.on{background:var(--gold2);color:var(--deep,#081536);border-color:var(--gold2)}
+.qtaf-b.on{background:color-mix(in srgb,#2ecc71 85%,#0b1733);color:#06240f;border-color:#2ecc71}
+.qtaf{margin:14px 0 0;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,#2ecc71 10%,#0b1733);border:1px solid color-mix(in srgb,#2ecc71 34%,#223160);
+  border-right:4px solid #2ecc71;color:#d6e6da;font:400 15.5px/2 'Noto Naskh Arabic',serif}
+.qloading,.qerr{text-align:center;color:#9fb3d9;padding:30px 10px;font-size:15px}
+.qerr .qbtn{margin-top:12px}
+@media(max-width:560px){.qline{flex-direction:column}.qtools{flex-direction:row;flex-wrap:wrap}}
+/* الثيمات الفاتحة */
+html.lightskin .qmcard,html.lightskin .qplan li,html.lightskin .qverse{background:var(--surf);border-color:var(--line)}
+html.lightskin .qmcard h3{color:var(--ink)}
+html.lightskin .qmcard p,html.lightskin .qplan li span,html.lightskin .qhero p{color:var(--mut)}
+html.lightskin .qtext{color:var(--ink)}
+html.lightskin .qsel{background:var(--surf);color:var(--ink);border-color:var(--line)}
+html.lightskin .qtbtn{background:var(--surf2);color:var(--ink);border-color:var(--line)}
+html.lightskin .qtaf{color:#17412a}
+
 .lx-cardshead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px -2px}
 .lx-cardshead h3{margin:0;font:800 16px/1 'Reem Kufi',sans-serif;color:var(--gold2)}
 .lx-addslide{min-height:38px;padding:0 15px;border-radius:999px;border:1px dashed color-mix(in srgb,var(--gold2) 55%,transparent);background:rgba(246,211,101,.08);color:var(--gold2);font-weight:800;cursor:pointer;font-size:14px}
