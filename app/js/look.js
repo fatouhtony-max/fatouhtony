@@ -27,7 +27,7 @@ const BGFX = [['none', 'بدون'], ['aurora', 'شفق'], ['waves', 'أمواج'
 const FONTS = [['Cairo', 'القاهرة'], ['Tajawal', 'تجوال'], ['Almarai', 'المراعي'], ['IBM Plex Sans Arabic', 'بلكس'], ['El Messiri', 'المسيري'],
   ['Changa', 'شانجا'], ['Noto Naskh Arabic', 'النسخ'], ['Amiri', 'أميري'], ['Scheherazade New', 'نسخ تقليدي'], ['Aref Ruqaa', 'الرقعة'],
   ['Marhey', 'مرهي'], ['Lemonada', 'ليموناضة'], ['Baloo Bhaijaan 2', 'بالو']];
-const LOOK0 = { skin: 'midnight', font: 'Cairo', z: 100, aura: true, lg: 130, bgfx: 'none' };
+const LOOK0 = { skin: 'midnight', font: 'Cairo', z: 100, aura: true, lg: 130, bgfx: 'none', logoPos: 'tr', dockPos: 'br', dockSize: 'm', dockMode: 'reveal' };
 const KEY = 'imt_look';
 export let auraColor = '#38bdf8'; // لون طيف الماوس يتبع الثيم النشط
 
@@ -47,6 +47,11 @@ export function applyLook() {
   r.style.setProperty('--font', `'${L.font}', Cairo, Tahoma, sans-serif`);
   r.style.setProperty('--z', String(L.z / 100));
   r.style.setProperty('--lg', String((L.lg || 130) / 100));
+  // تحكّم المستخدم: موضع الشعار، وموضع أيقونات المهام وحجمها وطريقة عرضها
+  r.dataset.logo = L.logoPos || 'tr';
+  r.dataset.dock = L.dockPos || 'br';
+  r.dataset.docksize = L.dockSize || 'm';
+  r.dataset.dockmode = L.dockMode || 'reveal';
   const coarse = matchMedia('(pointer:coarse)').matches, rm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   r.classList.toggle('aura', !!L.aura && !coarse && !rm);
   setBgfx(L.bgfx || 'none');
@@ -85,6 +90,10 @@ export function lookPanel(keep) {
   <div class="lk">خط المنصة</div><select data-look="font" aria-label="خط المنصة" style="min-height:40px;font-family:'${L.font}'">${FONTS.map(([f, n]) => `<option value="${f}" ${L.font === f ? 'selected' : ''} style="font-family:'${f}'">${n}</option>`).join('')}</select>
   <div class="lrow"><span class="lk" style="margin:0">حجم الخط</span><button class="nc2 sm2" data-look="z" data-id="-5" aria-label="تصغير الخط">−</button><b>${toAr(L.z)}٪</b><button class="nc2 sm2" data-look="z" data-id="5" aria-label="تكبير الخط">+</button></div>
   <div class="lrow"><span class="lk" style="margin:0">حجم الشعار</span><button class="nc2 sm2" data-look="lg" data-id="-10" aria-label="تصغير الشعار">−</button><b>${toAr(L.lg || 130)}٪</b><button class="nc2 sm2" data-look="lg" data-id="10" aria-label="تكبير الشعار">+</button></div>
+  <div class="lk">موضع الشعار</div><div class="fws">${[['tr', 'يمين أعلى'], ['tl', 'يسار أعلى'], ['tc', 'منتصف أعلى'], ['off', 'إخفاء']].map(([k, n]) => `<button class="fw ${(L.logoPos || 'tr') === k ? 'on' : ''}" data-look="logopos" data-id="${k}">${n}</button>`).join('')}</div>
+  <div class="lk">موضع أيقونات المهام</div><div class="fws">${[['br', 'يمين أسفل'], ['cr', 'يمين وسط'], ['bl', 'يسار أسفل'], ['tr', 'يمين أعلى']].map(([k, n]) => `<button class="fw ${(L.dockPos || 'br') === k ? 'on' : ''}" data-look="dockpos" data-id="${k}">${n}</button>`).join('')}</div>
+  <div class="lk">حجم أيقونات المهام</div><div class="fws">${[['s', 'صغير'], ['m', 'متوسط'], ['l', 'كبير']].map(([k, n]) => `<button class="fw ${(L.dockSize || 'm') === k ? 'on' : ''}" data-look="docksize" data-id="${k}">${n}</button>`).join('')}</div>
+  <div class="lk">طريقة عرض الأيقونات</div><div class="fws">${[['reveal', 'عند قرب الماوس'], ['always', 'ثابتة دائمًا'], ['hidden', 'بالمقبض فقط']].map(([k, n]) => `<button class="fw ${(L.dockMode || 'reveal') === k ? 'on' : ''}" data-look="dockmode" data-id="${k}">${n}</button>`).join('')}</div>
   <label class="row" style="font-weight:700;margin-top:10px;cursor:pointer;font-size:14px"><input type="checkbox" data-look="aura" ${L.aura ? 'checked' : ''} style="width:18px;min-height:18px"> الطيف التفاعلي مع الماوس</label>
   <div class="row" style="margin-top:10px;gap:6px"><button class="btn sm ghost" data-look="reset" style="min-height:34px">الافتراضي</button></div><span class="lpar" aria-hidden="true"></span>`;
   if (!el) document.body.appendChild(host);
@@ -110,6 +119,10 @@ document.addEventListener('click', (e) => {
   else if (k === 'bgfx') setLook({ bgfx: id });
   else if (k === 'z') setLook({ z: Math.max(85, Math.min(140, lookNow().z + Number(id))) });
   else if (k === 'lg') setLook({ lg: Math.max(80, Math.min(220, (lookNow().lg || 130) + Number(id))) });
+  else if (k === 'logopos') setLook({ logoPos: id });
+  else if (k === 'dockpos') setLook({ dockPos: id });
+  else if (k === 'docksize') setLook({ dockSize: id });
+  else if (k === 'dockmode') setLook({ dockMode: id });
   else if (k === 'reset') { try { localStorage.removeItem(KEY); } catch { /* لا شيء */ } applyLook(); lookPanel(true); }
 });
 document.addEventListener('change', (e) => {
