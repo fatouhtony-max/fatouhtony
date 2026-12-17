@@ -21,6 +21,7 @@ import { quranPage } from './quran.js';
 import { openLessonEditor, deleteLesson, lessonFilesView } from './lessonedit.js';
 import { laamPage } from './laam.js';
 import { memoryPage } from './memory.js';
+import { connectPage } from './connect.js';
 import { openLive } from './live.js';
 import { openSession } from './session.js';
 import { openPresentation } from './present.js';
@@ -32,7 +33,7 @@ import { quizView, bindQuiz } from './quiz.js';
 const S = { session: null, profile: null, mems: [], sections: [], tenant: null, roles: [], cache: {} };
 const app = $('#app');
 const ROLE_AR = { tenant_admin: 'مدير الجهة', supervisor: 'مشرف', teacher: 'معلم', student: 'طالب', guardian: 'ولي أمر' };
-const RESERVED = new Set(['admin', 'k', 'login', 'lesson', 'quiz', 'board', 'quran', 'laam', 'memory', 'css', 'js']);
+const RESERVED = new Set(['admin', 'k', 'login', 'lesson', 'quiz', 'board', 'quran', 'laam', 'memory', 'connect', 'css', 'js']);
 const WA = 'https://wa.me/966566633920';
 
 // ---------------------------------------------------------------- التنقل
@@ -335,6 +336,7 @@ async function route() {
   if (parts[0] === 'quran') { publicChrome('quran'); return quranPage(); }
   if (parts[0] === 'laam') { publicChrome('learn'); return laamPage(); }
   if (parts[0] === 'memory') { publicChrome('learn'); return memoryPage(); }
+  if (parts[0] === 'connect') { publicChrome('learn'); return connectPage(); }
 
   if (!parts.length) {
     if (!S.session) { publicChrome('home'); return publicHome(); }
@@ -434,6 +436,7 @@ async function publicHome() {
       <a class="lcard lesson" style="--c:#0f5132" href="/quran" data-link><span class="lcnum">🕌</span><span class="lcbody"><b>تحفيظ القرآن الكريم</b><span class="lctype">طرق الحفظ + الآيات والتفسير + عرض سينمائي وتصفّح صفحات</span></span><span class="lcgo">${CHEV}</span></a>
       <a class="lcard lesson" style="--c:#a855f7" href="/laam" data-link><span class="lcnum">☀️🌙</span><span class="lcbody"><b>اللام الشمسية والقمرية</b><span class="lctype">القاعدتان والعائلتان مع لعبة تمييز</span></span><span class="lcgo">${CHEV}</span></a>
       <a class="lcard lesson" style="--c:#2ecc71" href="/memory" data-link><span class="lcnum">🧠</span><span class="lcbody"><b>لعبة الذاكرة: المرادفات والأضداد</b><span class="lctype">طابق الكلمة بمرادفها أو بعكسها</span></span><span class="lcgo">${CHEV}</span></a>
+      <a class="lcard lesson" style="--c:#f6c343" href="/connect" data-link><span class="lcnum">🔗</span><span class="lcbody"><b>لعبة التوصيل: الكلمة وصورتها</b><span class="lctype">وصّل الكلمة بمرادفها أو عكسها — بصور تصف كل كلمة</span></span><span class="lcgo">${CHEV}</span></a>
     </div>
     ${L.length ? tilesOf(L, 'lesson') : '<p class="dmutp">لا توجد دروس بعد.</p>'}
     ${Q.length ? `<h3 class="dsh sub">${ico('quiz')} الاختبارات</h3>${tilesOf(Q, 'quiz')}` : ''}

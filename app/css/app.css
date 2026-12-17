@@ -661,11 +661,11 @@ html[data-skin=sunset]:root{color-scheme:dark;--bg:#190c07;--surf:#331a0e;--surf
 html[data-skin=slate]:root{color-scheme:dark;--bg:#0b0e14;--surf:#1a2030;--surf2:#121722;--ink:#eef2f8;--mut:#9aa7bd;--line:#2a3344;--navy:#1a2030;--deep:#06080d;--royal:#64748b;--gold:#94a3b8;--gold2:#cbd5e1;--gold3:#64748b}
 /* ثيمات فاتحة: أسطح فاتحة ونص داكن، مع إبقاء --deep داكناً (لون نص الأزرار الذهبية) */
 /* ألوان هادئة أوف-وايت مريحة للعين (ليست بيضاء ناصعة) */
-html[data-skin=daylight]:root{color-scheme:light;--bg:#dde6f3;--surf:#eaf0f9;--surf2:#e1e9f5;--ink:#1b2a45;--mut:#5c6b86;--line:#c9d5ea;--navy:#dde7f5;--deep:#0a1428;--royal:#2a5ca8;--gold:#2a5ca8;--gold2:#3d74c4;--gold3:#214a8c}
-html[data-skin=cream]:root{color-scheme:light;--bg:#efe4cd;--surf:#f3ebd9;--surf2:#eadfc6;--ink:#3b2e18;--mut:#8a7555;--line:#ddd0b4;--navy:#ece0c8;--deep:#1a1203;--royal:#a4600a;--gold:#b06a0c;--gold2:#c98417;--gold3:#8a5208}
-html[data-skin=mint]:root{color-scheme:light;--bg:#d6ebe1;--surf:#e3f1ea;--surf2:#d8ebe2;--ink:#143a2d;--mut:#5a8473;--line:#bfddd0;--navy:#dbeee6;--deep:#06140e;--royal:#0a7f5c;--gold:#0a7f5c;--gold2:#12a079;--gold3:#076a4d}
-html[data-skin=rosy]:root{color-scheme:light;--bg:#f0dde7;--surf:#f6e7ef;--surf2:#eed8e3;--ink:#40182a;--mut:#946079;--line:#e8c6d6;--navy:#f1dce8;--deep:#1a0510;--royal:#bf3a73;--gold:#bf3a73;--gold2:#d55a8e;--gold3:#a52c5f}
-html[data-skin=lavender]:root{color-scheme:light;--bg:#e3dcf2;--surf:#ece5f7;--surf2:#e2d9f2;--ink:#2b1c48;--mut:#746a95;--line:#d3c7ea;--navy:#e5ddf6;--deep:#0f081e;--royal:#6d44c0;--gold:#6d44c0;--gold2:#855fd6;--gold3:#5c35a8}
+html[data-skin=daylight]:root{color-scheme:light;--bg:#cfe0f7;--surf:#ffffff;--surf2:#e3eefb;--ink:#15233f;--mut:#51648a;--line:#b6cdee;--navy:#dceaff;--deep:#0a1428;--royal:#1e5fb8;--gold:#1e5fb8;--gold2:#3d86e0;--gold3:#174a90}
+html[data-skin=cream]:root{color-scheme:light;--bg:#f3e6c6;--surf:#fdf6e6;--surf2:#eedfbb;--ink:#4a3718;--mut:#917a52;--line:#e0cfa2;--navy:#f1e6c9;--deep:#1a1203;--royal:#a4600a;--gold:#b7700c;--gold2:#d58f1c;--gold3:#8a5208}
+html[data-skin=mint]:root{color-scheme:light;--bg:#c3ecd8;--surf:#f0fbf6;--surf2:#d4f1e5;--ink:#0f3a2b;--mut:#4f8773;--line:#aedcc8;--navy:#d7f3e8;--deep:#06140e;--royal:#08915f;--gold:#08a06b;--gold2:#1ec392;--gold3:#067350}
+html[data-skin=rosy]:root{color-scheme:light;--bg:#f9d4e3;--surf:#fff0f6;--surf2:#f4d7e6;--ink:#4a1830;--mut:#9c5c79;--line:#f0bdd4;--navy:#fbdcea;--deep:#1a0510;--royal:#cf3b78;--gold:#d6407d;--gold2:#ec6aa0;--gold3:#aa2c60}
+html[data-skin=lavender]:root{color-scheme:light;--bg:#dbccf7;--surf:#f3edfd;--surf2:#e3d7f7;--ink:#2c1c50;--mut:#6f6295;--line:#cdb9ee;--navy:#e5dbfa;--deep:#0f081e;--royal:#7a4fd0;--gold:#8759e0;--gold2:#a177ee;--gold3:#5f36ad}
 /* خلفية dashmode تتبع الثيم النشط */
 html.dashmode[data-skin=amberdark], html.dashmode[data-skin=amberdark] body{background:radial-gradient(1200px 600px at 82% -8%,#f59e0b22,transparent),linear-gradient(160deg,#140f08,#1c1610)!important}
 html.dashmode[data-skin=emab], html.dashmode[data-skin=emab] body{background:radial-gradient(1200px 600px at 82% -8%,#10b98122,transparent),linear-gradient(160deg,#07140f,#0b221c)!important}
@@ -1259,6 +1259,76 @@ html.lightskin .qpg input{background:var(--surf);color:var(--ink);border-color:v
 html.lightskin .mmmodes,html.lightskin .mmdiff,html.lightskin .mmst{background:var(--surf);border-color:var(--line)}
 html.lightskin .mmfront{background:var(--surf);color:var(--ink);border-color:var(--line)}
 html.lightskin .mmback{background:radial-gradient(circle at 32% 26%,var(--surf2),var(--surf));color:var(--gold)}
+/* رسالة تحفيز في لعبة الذاكرة */
+.mmtoast{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#15803d;color:#fff;padding:8px 18px;border-radius:999px;font:800 15px 'Reem Kufi',sans-serif;box-shadow:0 10px 24px -8px #000;z-index:4;pointer-events:none;animation:mmtp 1.1s ease forwards}
+@keyframes mmtp{0%{opacity:0;transform:translate(-50%,8px)}15%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}
+
+/* ====== خلفيات متحركة إضافية (look.js) ====== */
+.abg-grid{background-image:linear-gradient(color-mix(in srgb,var(--line) 70%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--line) 70%,transparent) 1px,transparent 1px);background-size:44px 44px;opacity:.5;animation:abGrid 40s linear infinite}
+.abg-dots{background-image:radial-gradient(color-mix(in srgb,var(--gold) 55%,transparent) 1.6px,transparent 1.6px);background-size:30px 30px;opacity:.32;animation:abGrid 55s linear infinite}
+@keyframes abGrid{to{background-position:44px 44px}}
+.abg-glow i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(42px);opacity:.18;animation:abGlow 16s ease-in-out infinite alternate}
+.abg-glow i:nth-child(1){top:-22vmax;right:-12vmax;background:var(--royal)}
+.abg-glow i:nth-child(2){bottom:-22vmax;left:-12vmax;background:var(--gold);animation-duration:21s}
+.abg-glow i:nth-child(3){top:28%;left:38%;width:42vmax;height:42vmax;background:var(--gold2);animation-duration:13s}
+@keyframes abGlow{from{transform:translate(0,0) scale(1)}to{transform:translate(4vmax,3vmax) scale(1.18)}}
+.abg-rain i{position:absolute;top:-12%;width:2px;background:linear-gradient(transparent,color-mix(in srgb,var(--gold2) 75%,transparent));opacity:.4;animation:abRain linear infinite}
+@keyframes abRain{to{transform:translateY(122vh)}}
+.abg-confetti i{position:absolute;top:-6%;width:10px;height:14px;border-radius:2px;opacity:.75;animation:abConf linear infinite}
+@keyframes abConf{0%{transform:translateY(-6vh) rotate(0)}100%{transform:translateY(114vh) rotate(560deg)}}
+
+/* ====== تجاوزات ألوان المستخدم ====== */
+html.ubg.dashmode body{background:linear-gradient(160deg,var(--ubg),color-mix(in srgb,var(--ubg) 72%,#000))!important}
+html.uink{--ink:var(--uink)}
+html.uink .dashpage,html.uink .dashpage b,html.uink .dashpage span,html.uink .dashpage p,html.uink .dashpage h1,html.uink .dashpage h2,html.uink .dashpage h3,html.uink .dashpage li,html.uink .dashpage label,html.uink .dashpage a{color:var(--uink)}
+html.uline{--line:var(--uline)}
+html.uline .dashpage *{border-color:var(--uline)!important}
+
+/* ====== شكل أيقونات المهام ====== */
+html[data-ishape=round] .ndock-row .ndk{border-radius:16px}
+html[data-ishape=square] .ndock-row .ndk{border-radius:9px}
+
+/* ====== مدخلات اختيار الألوان في لوحة الإعدادات ====== */
+.lcol{display:flex;align-items:center;gap:10px;margin:2px 0 4px}
+.lci{width:56px;height:38px;border:1px solid var(--line);border-radius:10px;background:transparent;cursor:pointer;padding:2px}
+.lci::-webkit-color-swatch{border:0;border-radius:7px}.lci::-webkit-color-swatch-wrapper{padding:0}
+
+/* ====== لعبة التوصيل (connect.js) ====== */
+.cnpage{max-width:960px;margin:0 auto;color:#eaf0ff}
+.cnhero{text-align:center;padding:24px 18px 26px;border-radius:22px;border:1px solid color-mix(in srgb,var(--gold2) 30%,var(--line));background:radial-gradient(900px 340px at 50% -40%,color-mix(in srgb,var(--gold2) 14%,transparent),transparent),linear-gradient(170deg,var(--navy,#0d1c4b),var(--deep,#081536));box-shadow:0 20px 44px -22px #000}
+.cnhero-ic{font-size:38px}
+.cnhero h1{font:900 clamp(22px,3.8vw,34px)/1.2 'Reem Kufi','Cairo',sans-serif;margin:8px 0 6px;background:linear-gradient(180deg,#fde9a7,var(--gold2,#e7b84b),#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cnhero p{color:#cdd8f2;max-width:600px;margin:0 auto;font-size:14.5px;line-height:1.8}
+.cnbar{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+.cnmodes{display:flex;gap:6px;background:#0f1e45;border:1px solid #223160;border-radius:14px;padding:5px}
+.cnmode{border:0;background:transparent;color:#cdd8f2;border-radius:10px;padding:9px 14px;font:700 14px 'Reem Kufi',sans-serif;cursor:pointer}
+.cnmode.on{background:var(--gold2);color:var(--deep,#081536)}
+.cnbtn{border:1px solid var(--gold2);background:transparent;color:var(--gold2);border-radius:12px;padding:10px 18px;font:800 14px 'Reem Kufi',sans-serif;cursor:pointer}
+.cnbtn.gold{background:var(--gold2);color:var(--deep,#081536)}
+.cnask{text-align:center;color:#9fb0d6;font-size:14px;margin:14px 0 6px}
+.cnstat{display:flex;justify-content:center;gap:14px;margin-bottom:14px}
+.cnst{background:#0f1e45;border:1px solid #223160;border-radius:999px;padding:7px 16px;font-weight:700;font-size:14px}
+.cnboard{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,12vw,120px);padding:6px}
+.cnlines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.cncol{display:flex;flex-direction:column;gap:12px;position:relative;z-index:2}
+.ctile{display:flex;align-items:center;gap:12px;background:linear-gradient(170deg,#13224c,#0b1733);border:2px solid #2a3a6a;border-radius:16px;padding:12px 14px;cursor:pointer;color:#fff;font:inherit;text-align:start;transition:transform .12s,border-color .15s,background .15s}
+.cncol:last-child .ctile{flex-direction:row-reverse;text-align:end}
+.ctile:hover{transform:translateY(-2px);border-color:var(--gold2)}
+.cemo{font-size:30px;flex:none;width:52px;height:52px;display:grid;place-items:center;background:#0b1733;border:1px solid #28386b;border-radius:12px}
+.cw{font:800 clamp(16px,2.3vw,20px) 'Reem Kufi',sans-serif;flex:1}
+.ctile.active{border-color:var(--gold2);background:color-mix(in srgb,var(--gold2) 20%,#13224c);transform:scale(1.03)}
+.ctile.linked{border-color:#2ecc71;background:linear-gradient(170deg,#143a28,#0c2a1c);cursor:default}
+.ctile.linked .cemo{border-color:#2ecc71}
+.ctile.bad{border-color:#ef4444;animation:cnshake .4s}
+@keyframes cnshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.cntoast{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#15803d;color:#fff;padding:8px 18px;border-radius:999px;font:800 15px 'Reem Kufi',sans-serif;box-shadow:0 10px 24px -8px #000;z-index:5;pointer-events:none;animation:mmtp 1s ease forwards}
+.cnwin{position:absolute;inset:0;background:color-mix(in srgb,var(--deep) 82%,transparent);backdrop-filter:blur(6px);display:grid;place-items:center;border-radius:16px;z-index:6}
+.cnwin-c{text-align:center;background:linear-gradient(170deg,#101f4a,#0b1733);border:1px solid var(--gold2);border-radius:20px;padding:26px 30px;box-shadow:0 30px 60px -20px #000}
+.cnwin-ic{font-size:44px}.cnwin-c h3{font:800 21px 'Reem Kufi',sans-serif;color:var(--gold2);margin:8px 0}.cnwin-c p{color:#cdd8f2;margin:0 0 16px}.cnwin-c p b{color:#fff}
+@media(max-width:560px){.cnboard{gap:30px}.cemo{width:44px;height:44px;font-size:24px}}
+html.lightskin .cnmodes,html.lightskin .cnst{background:var(--surf);border-color:var(--line)}
+html.lightskin .ctile{background:var(--surf);color:var(--ink)}
+html.lightskin .cemo{background:var(--surf2);border-color:var(--line)}
 
 /* ============ درس اللام الشمسية والقمرية (laam.js) ============ */
 .lmpage{max-width:1050px;margin:0 auto;color:#eaf0ff}
