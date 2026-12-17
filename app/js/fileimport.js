@@ -6,6 +6,7 @@
 // لا تُرفع الملفات لأي خادم؛ المعالجة محلية بالكامل.
 // ================================================================
 import { guideHTML, setGuide } from './characters.js';
+import { registerKidsLesson } from './kidslesson.js';
 
 const CDN = {
   pdf: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
@@ -165,40 +166,47 @@ function openViewer(id) {
   document.body.appendChild(ov);
 }
 
-// تحويل تلقائي لدرس أطفال: استخراج مفردات + اختبار سريع، يُحفظ محليًّا
+// تحويل تلقائي لدرس أطفال بأربع محطّات كاملة (قصة/بطاقات/قراءة/تحدّي)
 function makeLesson(id) {
   const rec = store().find((f) => f.id === id); if (!rec) return;
   const text = (BLOBS.get(id)?.text || rec.text || '');
-  const words = [...new Set((text.match(/[\u0600-\u06FF]{3,}/g) || []).filter((w) => !STOP.has(w)))].slice(0, 12);
-  if (!words.length) { toast('لم أجد كلمات عربية كافية في الملف 🤔'); return; }
-  const lesson = { id: 'auto-' + id, title: 'درس من: ' + rec.name, words, ts: Date.now() };
-  const all = autoLessons(); all[lesson.id] = lesson; try { localStorage.setItem('imt_file_lessons', JSON.stringify(all)); } catch { /* ممتلئ */ }
-  openAutoLesson(lesson.id);
-}
-function autoLessons() { try { return JSON.parse(localStorage.getItem('imt_file_lessons') || '{}'); } catch { return {}; } }
-const STOP = new Set(['الذي', 'التي', 'هذا', 'هذه', 'ذلك', 'على', 'إلى', 'من', 'عن', 'في', 'كان', 'كانت', 'وقد', 'التي', 'مع', 'لكن', 'أو']);
-
-function openAutoLesson(lid) {
-  const L = autoLessons()[lid]; if (!L) return;
-  let i = 0, score = 0, revealed = false;
-  const ov = document.createElement('div'); ov.id = 'fviewer'; ov.className = 'fv';
-  const render = () => {
-    const w = L.words[i];
-    ov.querySelector('.fv-body').innerHTML = `<div class="al">
-      ${guideHTML({ who: 'ziko', state: 'point', mood: 'happy', text: `كلمة ${toArNum(i + 1)} من ${toArNum(L.words.length)} — اقرأها بصوت عالٍ! 🔊` })}
-      <div class="al-card" id="alcard">${esc(w)}</div>
-      <div class="al-row"><button class="kbtn" id="al-say">🔊 استمع</button><button class="kbtn" id="al-next">${i < L.words.length - 1 ? 'التالية ›' : 'إنهاء ✓'}</button></div>
-      <p class="khint">بطاقات مفردات مُستخرجة تلقائيًّا من ملفك</p></div>`;
-    ov.querySelector('#al-say').onclick = () => speak(w);
-    ov.querySelector('#al-next').onclick = () => { score++; if (i < L.words.length - 1) { i++; render(); } else { finish(); } };
-    speak(w);
+  const words = [...new Set((text.match(/[\u0600-\u06FF]{3,}/g) || []).filter((w) => !STOP.has(w)))].slice(0, 8);
+  if (words.length < 3) { toast('لم أجد كلمات عربية كافية في الملف 🤔'); return; }
+  const gid = 'auto-' + id;
+  const lesson = {
+    title: 'درس من: ' + rec.name.replace(/\.[^.]+$/, ''), color: '#2563eb', emoji: '📄',
+    story: [
+      { who: 'ziko', mood: 'happy', text: 'جمعت لك كلمات من ملفك! 📄✨ يلا نقرأها ونلعب بيها سوا.' },
+      { who: 'faseeh', mood: 'normal', text: 'هنعرف الكلمات، نقرأها بصوت واضح، وبعدين نتحدّى في النهاية! 🚀' },
+    ],
+    discovery: words.slice(0, 6).map((w) => ({ emoji: '✨', front: w, back: 'كلمة من درسك — اقرأها بصوت واضح وتذكّرها جيدًا.' })),
+    lab: { type: 'read', prompt: 'اقرأ كل كلمة بصوت عالٍ ثم اضغط «قرأتها ✔️»', items: words.slice(0, 6).map((w) => ({ t: w })) },
+    challenge: genChallenge(words),
   };
-  const finish = () => {
-    ov.querySelector('.fv-body').innerHTML = `<div class="al kdone">${guideHTML({ who: 'ziko', state: 'celebrate', mood: 'love', text: `أحسنت! أتممت ${toArNum(L.words.length)} كلمة من درسك 🎉⭐` })}<div class="krow"><button class="kbtn fv-close">تمام</button></div></div>`;
-  };
-  ov.innerHTML = `<div class="fv-card"><div class="fv-bar"><b>✨ ${esc(L.title)}</b><button class="sbt fv-close">✕</button></div><div class="fv-body"></div></div>`;
-  document.body.appendChild(ov); render();
+  registerKidsLesson(gid, lesson);
+  go('/kids/' + gid);
 }
+function genChallenge(words) {
+  const qs = [];
+  const used = new Set();
+  for (const w of words) {
+    if (qs.length >= 5) break;
+    const letter = w[0];
+    const others = words.filter((x) => x !== w && x[0] !== letter);
+    if (others.length < 2 || used.has(letter)) continue;
+    used.add(letter);
+    const opts = shuffle([w, ...sample(others, 2)]);
+    qs.push({ q: `أيُّ كلمة تبدأ بحرف «${letter}»؟`, opts, a: opts.indexOf(w) });
+  }
+  if (!qs.length) { // بديل: اختر الكلمة التي سمعتها (تظهر الكلمة نفسها)
+    words.slice(0, 4).forEach((w) => { const opts = shuffle([w, ...sample(words.filter((x) => x !== w), Math.min(2, words.length - 1))]); qs.push({ q: `اقرأ واختر: «${w}»`, opts, a: opts.indexOf(w) }); });
+  }
+  return qs;
+}
+function sample(arr, n) { const a = [...arr]; const out = []; while (out.length < n && a.length) out.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]); return out; }
+function shuffle(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function go(href) { history.pushState({}, '', href); dispatchEvent(new PopStateEvent('popstate')); }
+const STOP = new Set(['الذي', 'التي', 'هذا', 'هذه', 'ذلك', 'على', 'إلى', 'من', 'عن', 'في', 'كان', 'كانت', 'وقد', 'مع', 'لكن', 'أو', 'ثم', 'كما', 'قد', 'بعد', 'قبل']);
 
 // إرسال محتوى الملف للسبّورة الذكية (يظهر ككلمات مضافة في البطاقة الأولى)
 function sendToBoard(id) {

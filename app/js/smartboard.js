@@ -66,7 +66,7 @@ export function smartBoardPage(id) {
     const pend = JSON.parse(localStorage.getItem('imt_smart_pending') || 'null');
     if (pend && pend.words && pend.words.length) {
       const all = loadWords(); const arr = (all[key] = all[key] || []);
-      pend.words.forEach((w) => arr.push({ panel: 0, w, e: '📄' }));
+      pend.words.forEach((w, wi) => arr.push({ id: 'p' + Date.now() + wi, panel: 0, w, e: '📄' }));
       saveWords(all); localStorage.removeItem('imt_smart_pending');
     }
   } catch { /* تجاهل */ }
@@ -117,7 +117,7 @@ function panelHTML(p, pi, extra) {
     ${p.rule ? `<div class="sbp-rule">${esc(p.rule)}<span class="sbp-note">(${esc(p.note)})</span></div>` : p.note ? `<div class="sbp-rule"><span class="sbp-note">${esc(p.note)}</span></div>` : ''}
     ${p.tiles ? `<div class="sbp-tiles">${p.tiles.map((t) => `<span class="sbp-tile">${esc(t)}</span>`).join('')}</div>` : ''}
     ${p.words ? `<div class="sbp-words">${p.words.map((w) => `<button class="sbp-word" data-say="${esc(w.w)}"><span>${w.e}</span> ${esc(w.w)} 🔊</button>`).join('')}</div>` : ''}
-    ${extra.length ? `<div class="sbp-words sbp-extra">${extra.map((w) => `<button class="sbp-word" data-say="${esc(w.w)}"><span>${esc(w.e || '✨')}</span> ${esc(w.w)} 🔊</button>`).join('')}</div>` : ''}
+    ${extra.length ? `<div class="sbp-words sbp-extra">${extra.map((w) => `<span class="sbp-xw"><button class="sbp-word" data-say="${esc(w.w)}"><span>${esc(w.e || '✨')}</span> ${esc(w.w)} 🔊</button><button class="sbp-xwb" data-xwedit="${esc(w.id)}" title="تعديل">✎</button><button class="sbp-xwb" data-xwdel="${esc(w.id)}" title="حذف">✕</button></span>`).join('')}</div>` : ''}
     <div class="sbp-foot"><button class="sbp-ch" data-say="${esc(p.say || '')}" data-stars="${p.stars || 5}">🔊 ${esc(p.challenge || 'شرح صوتي')}</button><span class="sbp-plus">+${toArNum(p.stars || 5)} ⭐</span></div>
   </div>`;
 }
@@ -139,6 +139,8 @@ function bindOnce() {
     const col = e.target.closest('.sbt-col'); if (col) { S.color = col.dataset.col; S.pen = true; markPen(); return; }
     if (e.target.closest('#sbt-addword')) { openAddWord(); return; }
     if (e.target.closest('#sbt-challenge')) { startChallenge(); return; }
+    const xe = e.target.closest('[data-xwedit]'); if (xe) { openAddWord(xe.dataset.xwedit); return; }
+    const xd = e.target.closest('[data-xwdel]'); if (xd) { delWord(xd.dataset.xwdel); return; }
     const say = e.target.closest('[data-say]'); if (say && say.dataset.say) { speak(say.dataset.say); const st = say.dataset.stars; if (st) { S.stars += +st; const b = $('#sb-stars'); if (b) b.textContent = toArNum(S.stars); saveStars(); pop(say); } return; }
   });
   addEventListener('resize', fitInk);
@@ -159,24 +161,28 @@ function attachDraw(cv) {
 function speak(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = 'ar-SA'; u.rate = .85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { /* تجاهل */ } }
 function pop(el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 
-// إضافة كلمة جديدة (نافذة) — تُحفظ محليًّا وتظهر في البطاقة
-function openAddWord() {
+// إضافة/تعديل كلمة (نافذة) — تُحفظ محليًّا وتظهر في البطاقة
+function openAddWord(editId) {
   const L = S.L;
-  const m = modal(`<h3>➕ نافذة إضافة كلمة جديدة</h3>
-    <label>اكتب الكلمة الجديدة</label><input id="aw-w" placeholder="مثال: شَجَرة" />
-    <label>اختر البطاقة</label><select id="aw-p">${L.panels.map((p, i) => `<option value="${i}">${esc(p.title)}</option>`).join('')}</select>
-    <label>إيموجي/رمز معبّر</label><input id="aw-e" maxlength="4" placeholder="🌳" />
+  const cur = editId ? (loadWords()[S.id] || []).find((x) => String(x.id) === String(editId)) : null;
+  const m = modal(`<h3>${cur ? '✎ تعديل كلمة' : '➕ نافذة إضافة كلمة جديدة'}</h3>
+    <label>اكتب الكلمة</label><input id="aw-w" placeholder="مثال: شَجَرة" value="${cur ? esc(cur.w) : ''}" />
+    <label>اختر البطاقة</label><select id="aw-p">${L.panels.map((p, i) => `<option value="${i}" ${cur && cur.panel === i ? 'selected' : ''}>${esc(p.title)}</option>`).join('')}</select>
+    <label>إيموجي/رمز معبّر</label><input id="aw-e" maxlength="4" placeholder="🌳" value="${cur ? esc(cur.e || '') : ''}" />
     <div class="awrow"><button class="kbtn" id="aw-say" type="button">🎤 استمع للنطق</button></div>
-    <div class="awrow"><button class="kbtn" id="aw-add">أضف للدرس فورًا ✓</button><button class="kbtn ghost" id="aw-cancel" type="button">إلغاء</button></div>`);
+    <div class="awrow"><button class="kbtn" id="aw-add">${cur ? 'حفظ التعديل ✓' : 'أضف للدرس فورًا ✓'}</button><button class="kbtn ghost" id="aw-cancel" type="button">إلغاء</button></div>`);
   $('#aw-say').onclick = () => { const v = $('#aw-w').value.trim(); if (v) speak(v); };
   $('#aw-cancel').onclick = () => m.remove();
   $('#aw-add').onclick = () => {
     const w = $('#aw-w').value.trim(); if (!w) { $('#aw-w').focus(); return; }
     const panel = +$('#aw-p').value, em = $('#aw-e').value.trim() || '✨';
-    const all = loadWords(); (all[S.id] = all[S.id] || []).push({ panel, w, e: em }); saveWords(all);
-    m.remove(); render(); toast('تمت إضافة الكلمة ✨'); speak(w);
+    const all = loadWords(); const arr = (all[S.id] = all[S.id] || []);
+    if (cur) { const o = arr.find((x) => String(x.id) === String(editId)); if (o) { o.w = w; o.panel = panel; o.e = em; } }
+    else arr.push({ id: Date.now() + '' + Math.floor(Math.random() * 999), panel, w, e: em });
+    saveWords(all); m.remove(); render(); toast(cur ? 'تم التعديل ✓' : 'تمت إضافة الكلمة ✨'); speak(w);
   };
 }
+function delWord(id) { const all = loadWords(); all[S.id] = (all[S.id] || []).filter((x) => String(x.id) !== String(id)); saveWords(all); render(); toast('تم حذف الكلمة 🗑️'); }
 
 // تحدّي ٦٠ ثانية: اقرأ أكبر عدد — عدّاد تنازلي + نجوم
 function startChallenge() {

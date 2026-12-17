@@ -830,6 +830,9 @@ html[data-cardstyle=outline] .ecava i{border-color:var(--c)}
 .sbp-word span{font-size:18px}
 .sbp-word.pop{animation:kshake .4s}
 .sbp-extra .sbp-word{border-style:dashed}
+.sbp-xw{display:inline-flex;align-items:center;gap:3px}
+.sbp-xwb{cursor:pointer;width:24px;height:24px;flex:none;display:grid;place-items:center;background:#182544;border:1px solid #2a3a6a;color:#dbe6ff;border-radius:7px;font-size:12px;font-weight:800}
+.sbp-xwb:hover{border-color:var(--c)}
 .sbp-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .sbp-ch{cursor:pointer;flex:1;background:color-mix(in srgb,var(--c) 22%,#0b1326);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);color:#fff;border-radius:12px;padding:9px 12px;font:inherit;font-weight:800;font-size:13px}
 .sbp-ch.pop{animation:kshake .4s}
