@@ -608,6 +608,25 @@ html.living{overflow:hidden}
 .ecava i:first-child{margin-inline-start:0}
 .ecbtn{background:#fff;color:#0b1020;font-size:12px;font-weight:800;padding:5px 13px;border-radius:999px;white-space:nowrap;flex:none}
 .ecsoon{opacity:.85}
+/* تحكّم المستخدم في شكل بطاقات العرض */
+html[data-cardshape=sharp] .educard{border-radius:5px}
+html[data-cardshape=sharp] .ecico{border-radius:5px}
+html[data-cardshape=pill] .educard{border-radius:28px}
+html[data-cardshape=pill] .ecico{border-radius:16px}
+/* نمط «ناعم»: خلفية فاتحة بلون القسم ونص ملوّن */
+html[data-cardstyle=soft] .educard{background:color-mix(in srgb,var(--c) 15%,var(--surf,#0f1830));color:var(--ink,#eaf1ff);border:1px solid color-mix(in srgb,var(--c) 42%,transparent);box-shadow:0 6px 16px rgba(0,0,0,.18)}
+html[data-cardstyle=soft] .ecico{background:color-mix(in srgb,var(--c) 26%,transparent);color:var(--c)}
+html[data-cardstyle=soft] .ectitle{color:var(--c)}
+html[data-cardstyle=soft] .ecdesc{color:var(--ink,#cfe);opacity:.82}
+html[data-cardstyle=soft] .ecbtn{background:var(--c);color:#fff}
+html[data-cardstyle=soft] .ecava i{border-color:var(--surf,#0f1830)}
+/* نمط «محدّد»: خلفية شفافة بإطار ملوّن */
+html[data-cardstyle=outline] .educard{background:transparent;color:var(--ink,#eaf1ff);border:2px solid var(--c);box-shadow:none}
+html[data-cardstyle=outline] .ecico{background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+html[data-cardstyle=outline] .ectitle{color:var(--c)}
+html[data-cardstyle=outline] .ecdesc{color:var(--ink,#cfe);opacity:.8}
+html[data-cardstyle=outline] .ecbtn{background:var(--c);color:#fff}
+html[data-cardstyle=outline] .ecava i{border-color:var(--c)}
 .dsec.dsoon{opacity:.72}
 .dsec{--c:#38bdf8;display:flex;align-items:center;gap:15px;text-decoration:none;color:#eaf0ff;
   background:linear-gradient(170deg,#13224e,#0c1733);border:1px solid color-mix(in srgb,var(--c) 34%,#2a3a6a);
