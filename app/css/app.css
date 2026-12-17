@@ -1094,6 +1094,11 @@ html.lightskin .ci-tx span{color:var(--mut)}
 .kb-soon h2{font-family:'Reem Kufi',sans-serif;color:var(--gold2);margin:12px 0 6px}
 .kb-soon p{max-width:46ch;margin:0 auto 18px;line-height:1.8}
 .bchoose .dglyph{font-size:34px}
+/* السبورة التفاعلية اللانهائية الجديدة (إطار معزول) */
+.wbframe{position:fixed;inset:0;z-index:60;background:#0a1327}
+.wbframe iframe{width:100%;height:100%;border:0;display:block}
+.wbexit{position:fixed;top:50%;left:14px;transform:translateY(-50%);z-index:61;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(10,12,20,.92);color:#fff;border:1px solid rgba(255,255,255,.2);font-size:18px;font-weight:900;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 10px 24px -10px #000}
+.wbexit:hover{background:#ef4444;border-color:#ef4444}
 html.lightskin .kb-col{background:linear-gradient(180deg,var(--surf),var(--surf2))}
 html.lightskin .kb-card{background:var(--surf);border-color:var(--line)}
 html.lightskin .kb-ch b,html.lightskin .kb-ctx{color:var(--ink)}

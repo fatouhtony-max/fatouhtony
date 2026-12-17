@@ -466,13 +466,9 @@ async function sectionPage(id) {
 async function boardPage(type) {
   await sections();
   if (!type) return boardChooser();
-  if (type === 'teach') { // السبورة الحالية كما هي (الشرح التفاعلي)
-    app.innerHTML = boardHTML();
-    setBoardExit(() => go('/board'));
-    setBoardTeacher(null);
-    setBoardTest((l) => go('/s/' + l.section));
-    mountBoard();
-    loadBoardLessons();
+  if (type === 'teach') { // السبورة التفاعلية اللانهائية الجديدة (معزولة في إطار)
+    document.documentElement.classList.add('dashmode');
+    app.innerHTML = `<div class="wbframe"><iframe src="/whiteboard.html" title="السبورة التفاعلية اللانهائية"></iframe><a class="wbexit" href="/board" data-link title="رجوع لاختيار السبورة">✕</a></div>`;
     return;
   }
   document.documentElement.classList.add('dashmode');
