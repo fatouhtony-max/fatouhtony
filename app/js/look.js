@@ -46,7 +46,7 @@ const FONTS = [['Cairo', 'القاهرة'], ['Tajawal', 'تجوال'], ['Almarai
   ['Readex Pro', 'ريدكس'], ['Rakkas', 'ركّاس'], ['Mada', 'مدى'], ['Harmattan', 'هرمتّان'], ['Gulzar', 'كلزار']];
 // ألوان جاهزة لخيارات لون الخلفية/النص/الإطار
 const UCOLORS = ['#0b1222', '#10233f', '#1a132e', '#0f2a22', '#2a1012', '#13161d', '#ffffff', '#f5efe0', '#e8f0ff', '#fde9f1', '#eafaf1'];
-const LOOK0 = { skin: 'midnight', font: 'Cairo', z: 100, aura: true, lg: 130, bgfx: 'none', logoPos: 'tr', dockPos: 'br', dockSize: 'm', dockMode: 'reveal', bg: '', ink: '', line: '', ishape: 'circle' };
+const LOOK0 = { skin: 'midnight', font: 'Cairo', z: 100, aura: true, lg: 130, bgfx: 'none', logoPos: 'tr', dockPos: 'br', dockSize: 'm', dockMode: 'reveal', bg: '', ink: '', line: '', ishape: 'circle', cardshape: 'round', cardstyle: 'filled' };
 const KEY = 'imt_look';
 export let auraColor = '#38bdf8'; // لون طيف الماوس يتبع الثيم النشط
 
@@ -72,6 +72,8 @@ export function applyLook() {
   r.dataset.docksize = L.dockSize || 'm';
   r.dataset.dockmode = L.dockMode || 'reveal';
   r.dataset.ishape = L.ishape || 'circle';
+  r.dataset.cardshape = L.cardshape || 'round'; // شكل بطاقات العرض
+  r.dataset.cardstyle = L.cardstyle || 'filled'; // نمط ألوان بطاقات العرض
   // تجاوزات ألوان المستخدم: الخلفية والنص والإطارات (فارغ = حسب الثيم)
   const ov = (name, cls, val) => { if (val) { r.style.setProperty(name, val); r.classList.add(cls); } else { r.style.removeProperty(name); r.classList.remove(cls); } };
   ov('--ubg', 'ubg', L.bg); ov('--uink', 'uink', L.ink); ov('--uline', 'uline', L.line);
@@ -122,6 +124,8 @@ export function lookPanel(keep) {
   <div class="lk">حجم أيقونات المهام</div><div class="fws">${[['s', 'صغير'], ['m', 'متوسط'], ['l', 'كبير']].map(([k, n]) => `<button class="fw ${(L.dockSize || 'm') === k ? 'on' : ''}" data-look="docksize" data-id="${k}">${n}</button>`).join('')}</div>
   <div class="lk">طريقة عرض الأيقونات</div><div class="fws">${[['reveal', 'عند قرب الماوس'], ['always', 'ثابتة دائمًا'], ['hidden', 'بالمقبض فقط']].map(([k, n]) => `<button class="fw ${(L.dockMode || 'reveal') === k ? 'on' : ''}" data-look="dockmode" data-id="${k}">${n}</button>`).join('')}</div>
   <div class="lk">شكل الأيقونات</div><div class="fws">${[['circle', 'دائرة'], ['round', 'مربع مدوّر'], ['square', 'مربع']].map(([k, n]) => `<button class="fw ${(L.ishape || 'circle') === k ? 'on' : ''}" data-look="ishape" data-id="${k}">${n}</button>`).join('')}</div>
+  <div class="lk">شكل البطاقات</div><div class="fws">${[['round', 'مربع مدوّر'], ['sharp', 'مربع حاد'], ['pill', 'منحنى كبير']].map(([k, n]) => `<button class="fw ${(L.cardshape || 'round') === k ? 'on' : ''}" data-look="cardshape" data-id="${k}">${n}</button>`).join('')}</div>
+  <div class="lk">نمط ألوان البطاقات</div><div class="fws">${[['filled', 'ممتلئ'], ['soft', 'ناعم'], ['outline', 'محدّد']].map(([k, n]) => `<button class="fw ${(L.cardstyle || 'filled') === k ? 'on' : ''}" data-look="cardstyle" data-id="${k}">${n}</button>`).join('')}</div>
   <div class="lk">لون الخلفية</div><div class="lcol"><input type="color" class="lci" data-look="bgc" value="${L.bg || '#0b1222'}" aria-label="لون الخلفية"><button class="fw ${!L.bg ? 'on' : ''}" data-look="bgreset">تلقائي</button></div>
   <div class="lk">لون النص في الصفحة كلها</div><div class="lcol"><input type="color" class="lci" data-look="inkc" value="${L.ink || '#eaf0ff'}" aria-label="لون النص"><button class="fw ${!L.ink ? 'on' : ''}" data-look="inkreset">تلقائي</button></div>
   <div class="lk">لون الإطارات</div><div class="lcol"><input type="color" class="lci" data-look="linec" value="${L.line || '#2a3a6a'}" aria-label="لون الإطارات"><button class="fw ${!L.line ? 'on' : ''}" data-look="linereset">تلقائي</button></div>
@@ -155,6 +159,8 @@ document.addEventListener('click', (e) => {
   else if (k === 'docksize') setLook({ dockSize: id });
   else if (k === 'dockmode') setLook({ dockMode: id });
   else if (k === 'ishape') setLook({ ishape: id });
+  else if (k === 'cardshape') setLook({ cardshape: id });
+  else if (k === 'cardstyle') setLook({ cardstyle: id });
   else if (k === 'bgreset') setLook({ bg: '' });
   else if (k === 'inkreset') setLook({ ink: '' });
   else if (k === 'linereset') setLook({ line: '' });
