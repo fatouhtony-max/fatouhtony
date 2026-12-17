@@ -385,10 +385,19 @@ function publicDock(cur = '') {
 
 // ---------------------------------------------------------------- الزائر: الواجهة الأصلية + مذاكرة بلا دخول
 const CHEV = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
+// أيقونة لكل درس حسب عنوانه (وأيقونة افتراضية 📘 لأي درس بلا أيقونة مخصّصة)
+const lemoji = (t = '') => {
+  const m = [[/قرآن|تحفيظ|سور|آي|تلاوة|تجويد/, '🕌'], [/لام|شمسي|قمري/, '🌙'], [/ذاكر/, '🧠'], [/توصيل|وصّل|وصل/, '🔗'],
+    [/مدّ|مدود|مد |حروف|هجائي|مخارج/, '🔤'], [/نحو|إعراب|جمل|فعل|اسم|فاعل|مبتدأ|خبر/, '✒️'], [/صرف|اشتقاق|جذر|وزن/, '🧩'],
+    [/إملاء|همز|كتاب|خط /, '✍️'], [/بلاغة|بيان|تشبيه|استعار|أدب/, '📜'], [/مفرد|معجم|قاموس/, '🔖'],
+    [/تأسيس|قراءة|مقاطع|حركات/, '📗'], [/قصّ|قصة|حكاي/, '📖'], [/استماع|صوت|نطق/, '🔊']];
+  for (const [re, e] of m) if (re.test(t)) return e;
+  return '📘';
+};
 const tilesOf = (rows, kind) => S.sections.map((s) => [s, rows.filter((r) => r.section === s.id)]).filter(([, r]) => r.length)
   .map(([s, items]) => `<h3 class="qgh"><span style="--c:${esc(s.color)}">${ico(s.icon)}</span>${esc(s.title)}</h3>
   <div class="lcards">${items.map((x, i) => `<a class="lcard ${kind}" style="--c:${esc(s.color)}" href="/${kind}/${x.id}" data-link>
-    <span class="lcnum">${kind === 'quiz' ? ico('quiz') : toAr(i + 1)}</span>
+    <span class="lcnum lcemoji">${kind === 'quiz' ? '📝' : lemoji(x.title)}</span>
     <span class="lcbody"><b>${esc(kind === 'quiz' ? x.title.replace(/^اختبار:\s*/, '') : x.title)}</b><span class="lctype">${kind === 'quiz' ? 'اختبار تفاعلي بتصحيح فوري' : 'درس — اقرأ ثم اختبر نفسك'}</span></span>
     <span class="lcgo">${CHEV}</span></a>`).join('')}</div>`).join('');
 async function centralContent() {
