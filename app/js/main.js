@@ -423,10 +423,27 @@ async function publicHome() {
     </div>
   </div>
 
-  <div class="dsecwrap" id="sections"><h2 class="dsh">الأقسام التعليمية</h2>
+  <div class="dsecwrap"><h2 class="dsh">📖 مسارات تحفيظ القرآن والتجويد</h2>
+    <div class="dgrid">
+      <a class="dsec" style="--c:#0f9d58" href="/board" data-link data-k="حلقة تلاوة تجويد تسميع مباشر سبورة"><span class="dglyph">🕌</span><span class="dbody"><b>حلقة التلاوة والتجويد</b><span class="dd">سبّورة تفاعلية للتسميع المباشر وأحكام التجويد.</span><span class="dfoot"><span class="dtag">🎤 تسميع مباشر</span></span></span></a>
+      <a class="dsec" style="--c:#10b981" href="/quran" data-link data-k="حفظ مراجعة تفسير قرآن تكرار"><span class="dglyph">📖</span><span class="dbody"><b>الحفظ والمراجعة والتفسير</b><span class="dd">طرق الحفظ الحديثة مع الآيات والتفسير وعرض سينمائي.</span><span class="dfoot"><span class="dtag">🔁 تكرار ومراجعة</span></span></span></a>
+      <a class="dsec" style="--c:#14b8a6" href="/laam" data-link data-k="أحكام اللام الشمسية القمرية تجويد مخارج الحروف"><span class="dglyph">🔤</span><span class="dbody"><b>أحكام اللام والمخارج</b><span class="dd">اللام الشمسية والقمرية بطريقة مبسّطة مع لعبة تمييز.</span><span class="dfoot"><span class="dtag">✨ مبسّط للأطفال</span></span></span></a>
+      <a class="dsec" style="--c:#22c55e" href="#learn" data-k="تسميع جماعي مسابقة اختبار منافسة"><span class="dglyph">👥</span><span class="dbody"><b>التسميع الجماعي والمسابقات</b><span class="dd">نافس زملاءك في الحفظ عبر الاختبارات السريعة.</span><span class="dfoot"><span class="dtag">🏆 تحدّي ممتع</span></span></span></a>
+    </div>
+  </div>
+
+  <div class="dsecwrap" id="sections"><h2 class="dsh">📚 علوم اللغة العربية والبلاغة</h2>
     <div class="dgrid" id="dgrid">
       ${S.sections.filter((x) => x.id !== 'quran').map((x) => { const nl = L.filter((l) => l.section === x.id).length, nq = Q.filter((q2) => q2.section === x.id).length; return `<a class="dsec" style="--c:${esc(x.color)}" href="/s/${esc(x.id)}" data-link data-k="${esc(x.title + ' ' + (x.description || ''))}"><span class="dglyph">${ico(x.icon)}</span><span class="dbody"><b>${esc(x.title)}</b><span class="dd">${esc(x.description || 'ابدأ هذا القسم خطوة بخطوة.')}</span><span class="dfoot"><span class="dpill">${toAr(nl)} دروس${nq ? ' · ' + toAr(nq) + ' اختبار' : ''}</span></span></span></a>`; }).join('')}
-      <a class="dsec dboard" style="--c:#f6c343" href="/board" data-link data-k="السبورة التفاعلية الذكية أدوات الشرح"><span class="dglyph">${ico('pen')}</span><span class="dbody"><b>السبورة التفاعلية</b><span class="dd">الشرح والكتابة بأدوات المعلم الذكية.</span><span class="dfoot"><span class="dtag">✍️ أدوات المعلم</span><span class="dtag">👥 مشاركة الطلاب</span></span></span></a>
+    </div>
+  </div>
+
+  <div class="dsecwrap"><h2 class="dsh">🛠️ أدوات التدريس التفاعلي عن بُعد</h2>
+    <div class="dgrid">
+      <a class="dsec" style="--c:#f6c343" href="/board" data-link data-k="سبورة رقمية تفاعلية أدوات الشرح"><span class="dglyph">🖊️</span><span class="dbody"><b>السبورة الرقمية التفاعلية</b><span class="dd">شرح وكتابة وأدوات تجويد ورياضيات ومؤقّت.</span><span class="dfoot"><span class="dtag">✍️ أدوات المعلم</span></span></span></a>
+      <a class="dsec" style="--c:#3b82f6" href="#learn" data-k="اختبارات مسابقات سريعة تقييم"><span class="dglyph">⚡</span><span class="dbody"><b>الاختبارات والمسابقات</b><span class="dd">قِس فهمك بتحديات قصيرة وممتعة مع تغذية فورية.</span><span class="dfoot"><span class="dtag">🎯 تقييم فوري</span></span></span></a>
+      <a class="dsec" style="--c:#8b5cf6" href="/connect" data-link data-k="ألعاب مفردات توصيل ذاكرة"><span class="dglyph">🧩</span><span class="dbody"><b>ألعاب المفردات التفاعلية</b><span class="dd">توصيل الكلمة بصورتها ولعبة الذاكرة للمرادفات والأضداد.</span><span class="dfoot"><span class="dtag">🎲 تعلّم باللعب</span></span></span></a>
+      <a class="dsec dsoon" style="--c:#64748b" href="#sections" data-k="ملف الإنجاز التقييم تقدم الطالب"><span class="dglyph">📈</span><span class="dbody"><b>ملف الإنجاز والتقييم</b><span class="dd">متابعة تقدّم الطالب ومحفوظاته وتقاريره.</span><span class="dfoot"><span class="dtag">🚧 قريبًا</span></span></span></a>
     </div>
   </div>
 
