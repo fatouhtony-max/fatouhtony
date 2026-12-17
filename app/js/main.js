@@ -18,6 +18,7 @@ import { renderKanban } from './kanban.js';
 import { renderMatrix } from './matrix.js';
 import { renderCanvas } from './canvas-board.js';
 import { fansHTML } from './lessonfan.js';
+import { guideHTML } from './characters.js';
 import { quranPage } from './quran.js';
 import { openLessonEditor, deleteLesson, lessonFilesView } from './lessonedit.js';
 import { laamPage } from './laam.js';
@@ -444,6 +445,8 @@ async function publicHome() {
   app.innerHTML = `<div class="dashpage"><div class="dashin">
 
   <div class="eduhdr"><span class="eduhdr-orn">۞</span><div class="eduhdr-t">منصة الامتياز لتعليم اللغة العربية وتحفيظ القرآن الكريم — الصفحة التعليمية التفاعلية</div><span class="eduhdr-orn">۞</span></div>
+
+  <div class="guidehero">${guideHTML({ who: 'ziko', state: 'greet', mood: 'happy', size: 'l', text: `أهلاً${prof ? ' يا ' + esc(prof.split(' ')[0]) : ''}! 👋 أنا <b>زيكو</b>، هنتعلّم ونلعب سوا.<br>اضغط أي بطاقة تحت وابدأ المغامرة! ✨` })}</div>
 
   <div class="edustat" title="بيانات تجريبية — تُربَط بتتبّع تقدّم الطالب الفعلي لاحقاً">
     <div class="edustat-row"><span class="esi"><b>الطالب:</b> ${prof ? esc(prof) : 'أحمد محمد'}</span><span class="esi"><b>المستوى:</b> المتقدّم</span><span class="esi">🏅 <b>الحفظ:</b> ١٢ جزءًا</span><span class="esi es-xp">XP ١٬٤٥٠</span></div>

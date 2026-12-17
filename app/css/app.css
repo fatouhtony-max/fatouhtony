@@ -693,6 +693,57 @@ html[data-cardstyle=outline] .ecava i{border-color:var(--c)}
 .authpick .as-choice.on{outline:3px solid #fff;outline-offset:2px}
 .authbody{max-width:420px;margin:16px auto 0}
 .authbody:empty{margin:0}
+/* ===== الشخصيات الكرتونية التفاعلية (زيكو + فصيح) ===== */
+.guidehero{display:flex;justify-content:flex-start;margin:0 0 16px}
+.guide{display:flex;align-items:flex-end;gap:12px;max-width:560px}
+.guide-char{cursor:pointer;background:none;border:none;padding:0;position:relative;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+.char-svg{display:block;width:120px;height:auto}
+.guide-l .char-svg{width:148px}.guide-s .char-svg{width:84px}
+.guide-bubble{position:relative;background:linear-gradient(160deg,#17233f,#0f1830);border:1px solid #2a3a6a;color:#eaf1ff;border-radius:18px 18px 18px 4px;padding:13px 16px;font-weight:700;font-size:14px;line-height:1.6;box-shadow:0 10px 26px rgba(0,0,0,.3);animation:gb-pop .4s ease both}
+.guide-bubble b{color:#ffd66b}
+.guide-bubble::after{content:'';position:absolute;bottom:-9px;inset-inline-start:18px;width:16px;height:16px;background:inherit;border-right:1px solid #2a3a6a;border-bottom:1px solid #2a3a6a;transform:rotate(45deg)}
+@keyframes gb-pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1}}
+.char-svg{animation:ch-breathe 3.6s ease-in-out infinite;transform-origin:50% 92%}
+@keyframes ch-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.015)}}
+.zk-eyes,.ow-pupils{animation:ch-blink 4.2s infinite}
+@keyframes ch-blink{0%,6%,100%{transform:scaleY(1)}3%{transform:scaleY(.1)}}
+.zk-eyes{transform-origin:85px 72px}.ow-pupils{transform-origin:85px 90px}
+.zk-head,.zk-body{fill:#eaf6ff;stroke:#bfe3ff;stroke-width:2}
+.zk-belly{fill:#cdeafe}.zk-screen{fill:#0c1a30}
+.zk-eyes circle,.zk-eyes path{fill:#49d0ff;stroke:#49d0ff}
+.zk-e-happy path{stroke:#49d0ff}.zk-e-love path{fill:#ff6b9d;stroke:none}
+.zk-q{fill:#ffd66b;font:800 20px Cairo,sans-serif}
+.zk-mouth{stroke:#49d0ff}.zk-arm rect,.zk-arm circle{fill:#9fd8ff}.zk-feet rect{fill:#7cc4f0}
+.zk-bulb{fill:#ffd66b;animation:zk-glow 1.6s ease-in-out infinite}
+@keyframes zk-glow{0%,100%{opacity:.5}50%{opacity:1}}
+.zk-sh{fill:rgba(0,0,0,.28)}
+.zk-arm{transform-origin:top center}
+.zk-eyes{display:none}
+.guide[data-mood=happy] .zk-e-happy,.guide[data-mood=normal] .zk-e-normal,.guide[data-mood=love] .zk-e-love,.guide[data-mood=think] .zk-e-think{display:block}
+.guide:not([data-mood]) .zk-e-happy{display:block}
+.ow-body{fill:#8b5e34;stroke:#6f4a28;stroke-width:2}.ow-belly{fill:#f3d9b4}
+.ow-wing path{fill:#744e2b}.ow-eye{fill:#fff}.ow-pup{fill:#2a1c10}
+.ow-glass circle,.ow-glass line{stroke:#ffd66b}.ow-beak{fill:#ffb347}.ow-tuft{fill:#744e2b}
+.ow-feet path{stroke:#ffb347}
+.ow-wing{transform-origin:top center}
+.guide[data-state=greet] .zk-arm-r{animation:zk-wave .7s ease-in-out infinite;transform-origin:136px 100px}
+.guide[data-state=greet] .ow-wing-r{animation:zk-wave .7s ease-in-out infinite;transform-origin:126px 100px}
+@keyframes zk-wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-26deg)}}
+.guide[data-state=point] .zk-arm-l{transform:rotate(32deg);transform-origin:34px 100px}
+.guide[data-state=point] .char-svg{transform:rotate(-3deg)}
+.guide[data-state=think] .char-svg{transform:rotate(-7deg)}
+.guide[data-state=think] .zk-arm-r{transform:rotate(-40deg);transform-origin:136px 100px}
+.guide[data-state=celebrate] .char-svg{animation:ch-jump .5s ease-in-out infinite}
+@keyframes ch-jump{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px)}}
+.guide[data-state=celebrate] .zk-arm{animation:zk-wave .35s ease-in-out infinite;transform-origin:top center}
+.guide.giggle .char-svg{animation:ch-giggle .5s ease}
+@keyframes ch-giggle{0%,100%{transform:rotate(0)}25%{transform:rotate(9deg)}75%{transform:rotate(-9deg)}}
+.guide-conf{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.guide[data-state=celebrate] .guide-conf::before,.guide[data-state=celebrate] .guide-conf::after{content:'✨🎉⭐';position:absolute;top:-6px;font-size:18px;animation:conf-rise 1.2s ease-out infinite}
+.guide[data-state=celebrate] .guide-conf::before{left:0}.guide[data-state=celebrate] .guide-conf::after{right:0;animation-delay:.3s}
+@keyframes conf-rise{0%{opacity:0;transform:translateY(10px) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translateY(-40px) scale(1.1)}}
+@media(max-width:520px){.guide-l .char-svg{width:104px}.guide-bubble{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.char-svg,.zk-eyes,.ow-pupils,.zk-bulb,.zk-arm,.ow-wing{animation:none!important}}
 .dsec.dsoon{opacity:.72}
 .dsec{--c:#38bdf8;display:flex;align-items:center;gap:15px;text-decoration:none;color:#eaf0ff;
   background:linear-gradient(170deg,#13224e,#0c1733);border:1px solid color-mix(in srgb,var(--c) 34%,#2a3a6a);
