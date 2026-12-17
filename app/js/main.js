@@ -418,7 +418,7 @@ async function publicHome() {
       <div class="dchips"><span>${ico('check')} ${toAr(S.sections.length)} أقسام</span><span>${ico('book')} ${toAr(L.length)} درساً</span><span>${ico('quiz')} ${toAr(Q.length)} اختباراً</span></div>
     </div>
     <div class="dprog" title="تقدّم تجريبي — يُفعَّل بالمتابعة الفعلية لاحقاً">
-      <div class="dpi"><div class="dpt">التقدّم اليومي: ٧٥٪</div><div class="dmed">🥇🥈🥉</div><div class="dstreak">🔥 ٥ أيام متتالية</div></div>
+      <div class="dpi"><div class="dpt">${prof ? esc(prof.split(' ')[0]) : 'الطالب'} · المستوى المتقدّم</div><div class="dpstats"><span class="dps">📖 الورد اليومي: صفحة</span><span class="dps">🧠 محفوظات: ٣ أجزاء</span><span class="dps">⭐ النقاط: ٤٨٠</span></div><div class="dmed">🥇🥈🥉</div><div class="dstreak">🔥 ٥ أيام متتالية</div></div>
       <div class="dring"><svg width="128" height="128" viewBox="0 0 128 128"><circle class="rbg" cx="64" cy="64" r="54" fill="none" stroke="#1c2a55" stroke-width="12"/><circle class="rfg" cx="64" cy="64" r="54" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="85" transform="rotate(-90 64 64)"/><defs><linearGradient id="dgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#4f7cff"/></linearGradient></defs></svg><span class="drpct">٧٥٪</span></div>
     </div>
   </div>
