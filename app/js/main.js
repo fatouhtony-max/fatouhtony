@@ -394,12 +394,13 @@ const lemoji = (t = '') => {
   for (const [re, e] of m) if (re.test(t)) return e;
   return '📘';
 };
+// عرض دروس/اختبارات الأقسام القديمة بنفس البطاقات الملوّنة الجديدة مع الأيقونات
 const tilesOf = (rows, kind) => S.sections.map((s) => [s, rows.filter((r) => r.section === s.id)]).filter(([, r]) => r.length)
   .map(([s, items]) => `<h3 class="qgh"><span style="--c:${esc(s.color)}">${ico(s.icon)}</span>${esc(s.title)}</h3>
-  <div class="lcards">${items.map((x, i) => `<a class="lcard ${kind}" style="--c:${esc(s.color)}" href="/${kind}/${x.id}" data-link>
-    <span class="lcnum lcemoji">${kind === 'quiz' ? '📝' : lemoji(x.title)}</span>
-    <span class="lcbody"><b>${esc(kind === 'quiz' ? x.title.replace(/^اختبار:\s*/, '') : x.title)}</b><span class="lctype">${kind === 'quiz' ? 'اختبار تفاعلي بتصحيح فوري' : 'درس — اقرأ ثم اختبر نفسك'}</span></span>
-    <span class="lcgo">${CHEV}</span></a>`).join('')}</div>`).join('');
+  <div class="edugrid">${items.map((x) => {
+    const t = kind === 'quiz' ? x.title.replace(/^اختبار:\s*/, '') : x.title;
+    return `<a class="educard" style="--c:${esc(s.color)}" href="/${kind}/${x.id}" data-link data-k="${esc(x.title)}"><div class="ecrow"><span class="ecico">${kind === 'quiz' ? '📝' : lemoji(x.title)}</span></div><h3 class="ectitle">${esc(t)}</h3><p class="ecdesc">${kind === 'quiz' ? 'اختبار تفاعلي بتصحيح فوري.' : 'درس تفاعلي — اقرأ ثم اختبر نفسك.'}</p><div class="ecfoot"><span class="ecava"><i>🧑</i><i>👩</i></span><span class="ecbtn">${kind === 'quiz' ? 'ابدأ الاختبار' : 'ابدأ الدرس'} ‹</span></div></a>`;
+  }).join('')}</div>`).join('');
 async function centralContent() {
   if (!S.cache.pub) {
     const [ls, qs] = await Promise.all([
@@ -459,12 +460,12 @@ async function publicHome() {
   </div>
 
   <div class="dlearn" id="learn"><h2 class="dsh">ذاكر الآن بدون تسجيل</h2>
-    <h3 class="qgh"><span style="--c:#f6c343">${ico('star')}</span>دروس تفاعلية</h3>
-    <div class="lcards">
-      <a class="lcard lesson" style="--c:#0f5132" href="/quran" data-link><span class="lcnum">🕌</span><span class="lcbody"><b>تحفيظ القرآن الكريم</b><span class="lctype">طرق الحفظ + الآيات والتفسير + عرض سينمائي وتصفّح صفحات</span></span><span class="lcgo">${CHEV}</span></a>
-      <a class="lcard lesson" style="--c:#a855f7" href="/laam" data-link><span class="lcnum">☀️🌙</span><span class="lcbody"><b>اللام الشمسية والقمرية</b><span class="lctype">القاعدتان والعائلتان مع لعبة تمييز</span></span><span class="lcgo">${CHEV}</span></a>
-      <a class="lcard lesson" style="--c:#2ecc71" href="/memory" data-link><span class="lcnum">🧠</span><span class="lcbody"><b>لعبة الذاكرة: المرادفات والأضداد</b><span class="lctype">طابق الكلمة بمرادفها أو بعكسها</span></span><span class="lcgo">${CHEV}</span></a>
-      <a class="lcard lesson" style="--c:#f6c343" href="/connect" data-link><span class="lcnum">🔗</span><span class="lcbody"><b>لعبة التوصيل: الكلمة وصورتها</b><span class="lctype">وصّل الكلمة بمرادفها أو عكسها — بصور تصف كل كلمة</span></span><span class="lcgo">${CHEV}</span></a>
+    <h3 class="qgh"><span style="--c:#f6c343">${ico('star')}</span>دروس وألعاب تفاعلية</h3>
+    <div class="edugrid">
+      ${ecard('#0f5132', '🕌', 'تحفيظ القرآن الكريم', 'طرق الحفظ + الآيات والتفسير + عرض سينمائي.', 'ابدأ الحفظ', '/quran', '')}
+      ${ecard('#a855f7', '🌙', 'اللام الشمسية والقمرية', 'القاعدتان والعائلتان مع لعبة تمييز ممتعة.', 'ابدأ الدرس', '/laam', '')}
+      ${ecard('#2ecc71', '🧠', 'لعبة الذاكرة: المرادفات والأضداد', 'طابِق الكلمة بمرادفها أو بعكسها.', 'العب الآن', '/memory', '')}
+      ${ecard('#f6c343', '🔗', 'لعبة التوصيل: الكلمة وصورتها', 'وصّل الكلمة بمرادفها أو عكسها بالصور.', 'العب الآن', '/connect', '')}
     </div>
     ${L.length ? tilesOf(L, 'lesson') : '<p class="dmutp">لا توجد دروس بعد.</p>'}
     ${Q.length ? `<h3 class="dsh sub">${ico('quiz')} الاختبارات</h3>${tilesOf(Q, 'quiz')}` : ''}
