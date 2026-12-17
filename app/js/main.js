@@ -494,20 +494,10 @@ async function sectionPage(id) {
 }
 async function boardPage(type) {
   await sections();
-  if (!type) return boardChooser();
-  if (type === 'teach') { // السبورة التفاعلية اللانهائية الجديدة (معزولة في إطار)
-    document.documentElement.classList.add('dashmode');
-    app.innerHTML = `<div class="wbframe"><iframe src="/whiteboard.html" title="السبورة التفاعلية اللانهائية"></iframe><a class="wbexit" href="/board" data-link title="رجوع لاختيار السبورة">✕</a></div>`;
-    return;
-  }
   document.documentElement.classList.add('dashmode');
-  app.innerHTML = '<div class="dashpage"><div class="dashin boardwrap"></div></div>';
-  const host = app.querySelector('.boardwrap');
-  const scope = S.tenant?.id || 'central', canEdit = S.tenant ? isStaff() : !!S.session;
-  if (type === 'kanban') return renderKanban(host, { scope, canEdit });
-  if (type === 'matrix') return renderMatrix(host, { scope, canEdit });
-  if (type === 'canvas') return renderCanvas(host, { scope, canEdit });
-  go('/board');
+  // أُلغيت الأنواع الأخرى (كانبان/اللانهائية/المصفوفة) من الواجهة؛ /board يفتح السبّورة التفاعلية مباشرةً.
+  // ملفاتها ودوالها (renderKanban/renderMatrix/renderCanvas) باقية كما هي دون حذف، لكن بلا وصول من الواجهة.
+  app.innerHTML = `<div class="wbframe"><iframe src="/whiteboard.html" title="السبورة التفاعلية اللانهائية"></iframe><a class="wbexit" href="/" data-link title="رجوع للرئيسية">✕</a></div>`;
 }
 // منتقي نوع السبورة: المعلم يختار، مع إبقاء السبورة الحالية كخيار
 function boardChooser() {
