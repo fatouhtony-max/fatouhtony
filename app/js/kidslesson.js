@@ -38,6 +38,13 @@ export const KIDS_LESSONS = {
   },
 };
 
+// تحميل الدروس المولّدة (من الملفات) المحفوظة محليًّا + تسجيل درس جديد
+try { Object.assign(KIDS_LESSONS, JSON.parse(localStorage.getItem('imt_gen_lessons') || '{}')); } catch { /* تجاهل */ }
+export function registerKidsLesson(id, obj) {
+  KIDS_LESSONS[id] = obj;
+  try { const s = JSON.parse(localStorage.getItem('imt_gen_lessons') || '{}'); s[id] = obj; localStorage.setItem('imt_gen_lessons', JSON.stringify(s)); } catch { /* ممتلئ */ }
+}
+
 const STATIONS = [
   { k: 'story', name: 'القصة', emoji: '📖' },
   { k: 'discovery', name: 'البطاقات', emoji: '🃏' },
@@ -108,9 +115,10 @@ function stDiscovery() {
   </div>`;
 }
 
-// ---------------- 3) التجربة العملية (تصنيف) ----------------
+// ---------------- 3) التجربة العملية ----------------
 function stLab() {
   const lab = S.L.lab;
+  if (lab.type === 'read') return stLabRead(lab);
   const done = Object.keys(S.placed).length;
   stage().innerHTML = `<div class="kcard">
     ${guide('faseeh', 'point', 'normal', esc(lab.prompt))}
@@ -120,6 +128,17 @@ function stLab() {
   }).join('')}</div>
     <div class="krow"><button class="kbtn" id="klab-next" ${done < lab.items.length ? 'disabled' : ''}>تحدّي الـ٦٠ ثانية ‹</button></div>
     <p class="khint">صنّفت ${toArNum(done)}/${toArNum(lab.items.length)}</p>
+  </div>`;
+}
+
+// تجربة «اقرأ واضغط ✔️» (للدروس المولّدة من الملفات)
+function stLabRead(lab) {
+  const done = Object.keys(S.placed).length;
+  stage().innerHTML = `<div class="kcard">
+    ${guide('ziko', 'point', 'happy', esc(lab.prompt || 'اقرأ كل كلمة بصوت عالٍ ثم اضغط ✔️'))}
+    <div class="klab">${lab.items.map((it, i) => `<div class="klab-item${S.placed[i] ? ' ok' : ''}" data-it="${i}"><span class="klab-w">${esc(it.t)}</span>${S.placed[i] ? '<span class="klab-chk">✔️</span>' : `<button class="klab-pick" data-say2="${esc(it.t)}">🔊 استمع</button><button class="klab-pick" data-read="${i}">قرأتها ✔️</button>`}</div>`).join('')}</div>
+    <div class="krow"><button class="kbtn" id="klab-next" ${done < lab.items.length ? 'disabled' : ''}>تحدّي الـ٦٠ ثانية ‹</button></div>
+    <p class="khint">قرأت ${toArNum(done)}/${toArNum(lab.items.length)}</p>
   </div>`;
 }
 
@@ -165,7 +184,9 @@ function bindOnce() {
     if (e.target.closest('#kstory-next')) { if (S.storyLine < S.L.story.length - 1) { S.storyLine++; stStory(); } else { nextStation(); } return; }
     const fl = e.target.closest('[data-flip]'); if (fl) { const i = +fl.dataset.flip; fl.classList.toggle('flip'); S.flipped.add(i); const n = document.getElementById('kdisc-next'); if (S.flipped.size >= S.L.discovery.length && n) { n.disabled = false; document.getElementById('kdisc-hint').textContent = 'ممتاز! جاهز للتجربة 🎉'; } return; }
     if (e.target.closest('#kdisc-next')) { nextStation(); return; }
-    const pk = e.target.closest('.klab-pick'); if (pk) { labPick(pk.dataset.pick, pk); return; }
+    const s2 = e.target.closest('[data-say2]'); if (s2) { try { const u = new SpeechSynthesisUtterance(s2.dataset.say2); u.lang = 'ar-SA'; u.rate = 0.85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { /* تجاهل */ } return; }
+    const rd = e.target.closest('[data-read]'); if (rd) { readTap(+rd.dataset.read); return; }
+    const pk = e.target.closest('.klab-pick'); if (pk && pk.dataset.pick) { labPick(pk.dataset.pick, pk); return; }
     if (e.target.closest('#klab-next')) { nextStation(); return; }
     const op = e.target.closest('.kch-opt'); if (op) { answerCh(+op.dataset.opt, op); return; }
     if (e.target.closest('#kch-again')) { S.st = 3; stChallenge(); markSteps(); return; }
@@ -188,6 +209,12 @@ function labPick(val, btn) {
     row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake');
     const g = document.querySelector('.kids-guide .guide'); setGuide(g, { state: 'think', mood: 'think', text: 'قريب! فكّر تاني 🤔 الحرف بعد اللام هو المفتاح.' });
   }
+}
+function readTap(idx) {
+  S.placed[idx] = 'ok'; setStars(S.stars + 1); saveStars();
+  const n = S.L.lab.items.length;
+  if (Object.keys(S.placed).length >= n) { stLabRead(S.L.lab); const b = document.getElementById('klab-next'); if (b) b.disabled = false; }
+  else stLabRead(S.L.lab);
 }
 function answerCh(i, btn) {
   const q = S.L.challenge[S.chIndex];
