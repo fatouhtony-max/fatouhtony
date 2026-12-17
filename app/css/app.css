@@ -568,6 +568,8 @@ html.living{overflow:hidden}
 .dprog{position:relative;z-index:1;display:flex;align-items:center;gap:18px}
 .dpi{text-align:center}
 .dpt{font-size:14px;color:#c3d0ee;font-weight:700;margin-bottom:8px}
+.dpstats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px;justify-content:flex-end}
+.dps{background:#141f40;border:1px solid #243357;color:#dbe6ff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
 .dmed{font-size:24px;letter-spacing:2px;margin-bottom:6px}
 .dstreak{color:var(--gold2,#ffe39a);font-weight:800;font-size:14px}
 .dring{position:relative;width:128px;height:128px;display:grid;place-items:center;flex:0 0 auto}
