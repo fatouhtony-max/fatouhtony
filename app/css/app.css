@@ -900,6 +900,15 @@ html[data-cardstyle=outline] .ecava i{border-color:var(--c)}
 .al{text-align:center}
 .al-card{font-size:clamp(34px,8vw,64px);font-weight:900;color:#ffd166;background:#0e1830;border:2px solid #243357;border-radius:18px;padding:30px;margin:12px 0;text-shadow:0 0 18px rgba(255,209,102,.4)}
 .al-row{display:flex;gap:10px;justify-content:center}.al-row .kbtn{--kc:#14b8a6}
+/* ===== مكرِّر الآيات للحفظ ===== */
+.qrep{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#0e1830;border:1px solid #243357;border-radius:14px;padding:12px 14px;margin:10px 0}
+.qrep-ttl{font-weight:900;color:#ffd166}
+.qrep label{color:#9fb0d8;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.qsel.sm{min-width:auto;padding:6px 10px}
+.qrep-go{background:linear-gradient(90deg,#16a34a,#0f7b5f)!important;color:#fff!important}
+.qrep-stop{background:linear-gradient(90deg,#e11d48,#9f1239)!important;color:#fff!important}
+.qrep-status{color:#dbe6ff;font-weight:800;font-size:13px}
+.qverse.qreph{outline:3px solid #ffd166;outline-offset:2px;border-radius:12px;background:color-mix(in srgb,#ffd166 14%,transparent);transition:background .2s}
 .dsec.dsoon{opacity:.72}
 .dsec{--c:#38bdf8;display:flex;align-items:center;gap:15px;text-decoration:none;color:#eaf0ff;
   background:linear-gradient(170deg,#13224e,#0c1733);border:1px solid color-mix(in srgb,var(--c) 34%,#2a3a6a);

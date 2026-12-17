@@ -84,6 +84,15 @@ export function quranPage() {
         <button class="qbtn qcin-open" id="qcinema" title="عرض كل آية على حدة بملء الشاشة">🎬 عرض سينمائي</button>
         <button class="qbtn qtest" id="qtest" aria-pressed="false" title="أخفِ نص الآيات لاختبار حفظك">🙈 اختبر حفظي</button>
       </div>
+      <div class="qrep" id="qrep">
+        <span class="qrep-ttl">🔁 مكرِّر الآيات للحفظ</span>
+        <label>من آية <select id="qrep-from" class="qsel sm"></select></label>
+        <label>إلى <select id="qrep-to" class="qsel sm"></select></label>
+        <label>التكرار <select id="qrep-n" class="qsel sm"><option value="3">٣ مرّات</option><option value="5">٥ مرّات</option><option value="7">٧ مرّات</option><option value="10">١٠ مرّات</option><option value="999">بلا توقّف</option></select></label>
+        <button class="qbtn qrep-go" id="qrep-go">▶ ابدأ التكرار</button>
+        <button class="qbtn qrep-stop" id="qrep-stop" hidden>⏹ إيقاف</button>
+        <span class="qrep-status" id="qrep-status"></span>
+      </div>
       <div class="qversebox" id="qverses"><div class="qloading">جارٍ تحميل الآيات…</div></div>
     </section>
 
@@ -109,6 +118,13 @@ export function quranPage() {
   // تفويض الأحداث داخل صندوقَي الآيات (السورة والصفحة)
   box.addEventListener('click', verseBoxClick);
 
+  // مكرِّر الآيات للحفظ
+  document.getElementById('qrep-go').addEventListener('click', () => {
+    const from = +document.getElementById('qrep-from').value, to = +document.getElementById('qrep-to').value, times = +document.getElementById('qrep-n').value;
+    startRepeat(from, to, times, box);
+  });
+  document.getElementById('qrep-stop').addEventListener('click', stopRepeat);
+
   // عرض سينمائي للسورة الحالية — آية آية بملء الشاشة
   document.getElementById('qcinema').addEventListener('click', async () => {
     const n = +sel.value, nm = (SURAHS.find((s) => s[0] === n) || [])[1] || '';
@@ -132,7 +148,46 @@ function verseBoxClick(e) {
   if (b.dataset.q === 'taf') { const p = card.querySelector('.qtaf'); const sh = p.hidden; p.hidden = !sh; b.setAttribute('aria-expanded', sh); b.classList.toggle('on', sh); }
   else if (b.dataset.q === 'hide') { card.classList.toggle('qhide'); }
   else if (b.dataset.q === 'play') { playAudio(b.dataset.src, b); }
+  else if (b.dataset.q === 'rep1') { const num = +b.dataset.aya, box = document.getElementById('qverses'), times = +(document.getElementById('qrep-n')?.value || 5); startRepeat(num, num, times, box); }
 }
+
+// ----- مكرِّر الآيات للحفظ -----
+let curAyat = [], repState = null;
+function fillRepeat(ayat) {
+  const f = document.getElementById('qrep-from'), t = document.getElementById('qrep-to');
+  if (!f || !t) return;
+  const opts = ayat.map((a) => `<option value="${a.num}">${toAr(a.num)}</option>`).join('');
+  f.innerHTML = opts; t.innerHTML = opts; if (ayat.length) t.value = String(ayat[Math.min(ayat.length - 1, 4)].num);
+}
+function startRepeat(from, to, times, box) {
+  stopRepeat();
+  if (from > to) { const x = from; from = to; to = x; }
+  const range = curAyat.filter((a) => a.num >= from && a.num <= to && a.audio);
+  if (!range.length) { setRepStatus('لا توجد تلاوة متاحة لهذه الآيات.'); return; }
+  const seq = []; for (let r = 0; r < times; r++) for (const a of range) seq.push(a);
+  repState = { seq, idx: 0, times, range, box };
+  const g = document.getElementById('qrep-go'), s = document.getElementById('qrep-stop'); if (g) g.hidden = true; if (s) s.hidden = false;
+  playRepStep();
+}
+function playRepStep() {
+  if (!repState) return;
+  if (repState.idx >= repState.seq.length) { if (repState.times >= 999) repState.idx = 0; else { setRepStatus('تمّ ✓ أحسنت!'); stopRepeat(); return; } }
+  const a = repState.seq[repState.idx];
+  highlightAya(a.num, repState.box);
+  const round = Math.floor(repState.idx / repState.range.length) + 1;
+  setRepStatus(`آية ${toAr(a.num)} — جولة ${toAr(Math.min(round, repState.times))}${repState.times < 999 ? '/' + toAr(repState.times) : ''}`);
+  if (curAudio) curAudio.pause();
+  const au = new Audio(a.audio); curAudio = au; repState.audio = au;
+  au.onended = () => { if (repState) { repState.idx++; playRepStep(); } };
+  au.play().catch(() => { if (repState) { repState.idx++; setTimeout(playRepStep, 400); } });
+}
+function stopRepeat() {
+  if (repState) { if (repState.audio) repState.audio.pause(); clearAyaHl(repState.box); repState = null; }
+  const g = document.getElementById('qrep-go'), s = document.getElementById('qrep-stop'); if (g) g.hidden = false; if (s) s.hidden = true;
+}
+function setRepStatus(t) { const el = document.getElementById('qrep-status'); if (el) el.textContent = t; }
+function highlightAya(num, box) { clearAyaHl(box); const el = box && box.querySelector(`.qverse[data-aya="${num}"]`); if (el) { el.classList.add('qreph'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
+function clearAyaHl(box) { if (box) box.querySelectorAll('.qreph').forEach((e) => e.classList.remove('qreph')); }
 
 let curAudio = null;
 function playAudio(src, btn) {
@@ -150,18 +205,21 @@ async function loadSurah(n, box) {
   const tb = document.getElementById('qtest'); if (tb) { tb.setAttribute('aria-pressed', 'false'); tb.textContent = '🙈 اختبر حفظي'; }
   try {
     const ayat = await fetchSurah(n);
+    curAyat = ayat; stopRepeat();
     const basmala = n !== 1 && n !== 9 ? '<div class="qbasmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>' : '';
-    box.innerHTML = basmala + ayat.map((ay) => `<article class="qverse">
+    box.innerHTML = basmala + ayat.map((ay) => `<article class="qverse" data-aya="${ay.num}">
       <div class="qline">
         <p class="qtext">${esc(ay.text)} <span class="qnum">${toAr(ay.num)}</span></p>
         <div class="qtools">
           ${ay.audio ? `<button class="qtbtn" data-q="play" data-src="${esc(ay.audio)}" title="استمع" aria-label="استمع">▶</button>` : ''}
+          ${ay.audio ? `<button class="qtbtn" data-q="rep1" data-aya="${ay.num}" title="كرّر هذه الآية للحفظ" aria-label="تكرار">🔁</button>` : ''}
           <button class="qtbtn" data-q="hide" title="إخفاء الآية للاختبار" aria-label="إخفاء">👁️</button>
           <button class="qtbtn qtaf-b" data-q="taf" aria-expanded="false" title="تفسير الآية">📖 تفسير</button>
         </div>
       </div>
       <p class="qtaf" hidden>${esc(ay.tafsir)}</p>
     </article>`).join('');
+    fillRepeat(ayat);
   } catch {
     box.innerHTML = `<div class="qerr">تعذّر تحميل الآيات الآن — تأكّد من اتصال الإنترنت ثم أعد المحاولة.<br><button class="qbtn" id="qretry">إعادة المحاولة</button></div>`;
     const r = document.getElementById('qretry'); if (r) r.onclick = () => loadSurah(n, box);
