@@ -408,42 +408,44 @@ async function publicHome() {
   const scrollTo = location.hash.slice(1);
   const prof = S.profile?.full_name || '';
   document.documentElement.classList.add('dashmode'); // وضع اللوحة الكامل: يخفي الهيدر والدوك القديمين
+  // إيجاد قسم حسب كلمة مفتاحية لربط بطاقات علوم اللغة بمساراتها الحقيقية
+  const findSec = (kw) => S.sections.find((x) => x.id !== 'quran' && (x.title || '').includes(kw));
+  const secHref = (kw, fb) => { const s = findSec(kw); return s ? '/s/' + s.id : fb; };
+  // بطاقة مسطّحة ملوّنة على طراز النموذج المرجعي (أيقونة إيموجي + صفّ متعلّمين + زر إجراء)
+  const ecard = (c, emoji, title, desc, btn, href, badge) => `<a class="educard${badge === 'soon' ? ' ecsoon' : ''}" style="--c:${c}" href="${href}"${href[0] === '/' ? ' data-link' : ''} data-k="${esc(title + ' ' + desc)}"><div class="ecrow"><span class="ecico">${emoji}</span>${badge === 'live' ? '<span class="eclive">● بثّ مباشر</span>' : badge === 'soon' ? '<span class="eclive ecsoonb">قريبًا</span>' : ''}</div><h3 class="ectitle">${title}</h3><p class="ecdesc">${desc}</p><div class="ecfoot"><span class="ecava"><i>🧑</i><i>👩</i><i>🧒</i></span><span class="ecbtn">${btn} ‹</span></div></a>`;
   app.innerHTML = `<div class="dashpage"><div class="dashin">
 
-  <div class="dwelcome">
-    <div class="dwtx">
-      <h1>أهلًا${prof ? ' يا ' + esc(prof.split(' ')[0]) : ' بك'} في رحلة التعلّم! 👋</h1>
-      <p>أكمل دروسك اليوم واكتشف جمال اللغة العربية.</p>
-      <div class="dcta"><a class="dstart" href="#learn">▶ ابدأ التعلّم الآن</a></div>
-      <div class="dchips"><span>${ico('check')} ${toAr(S.sections.length)} أقسام</span><span>${ico('book')} ${toAr(L.length)} درساً</span><span>${ico('quiz')} ${toAr(Q.length)} اختباراً</span></div>
-    </div>
-    <div class="dprog" title="تقدّم تجريبي — يُفعَّل بالمتابعة الفعلية لاحقاً">
-      <div class="dpi"><div class="dpt">${prof ? esc(prof.split(' ')[0]) : 'الطالب'} · المستوى المتقدّم</div><div class="dpstats"><span class="dps">📖 الورد اليومي: صفحة</span><span class="dps">🧠 محفوظات: ٣ أجزاء</span><span class="dps">⭐ النقاط: ٤٨٠</span></div><div class="dmed">🥇🥈🥉</div><div class="dstreak">🔥 ٥ أيام متتالية</div></div>
-      <div class="dring"><svg width="128" height="128" viewBox="0 0 128 128"><circle class="rbg" cx="64" cy="64" r="54" fill="none" stroke="#1c2a55" stroke-width="12"/><circle class="rfg" cx="64" cy="64" r="54" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="85" transform="rotate(-90 64 64)"/><defs><linearGradient id="dgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#4f7cff"/></linearGradient></defs></svg><span class="drpct">٧٥٪</span></div>
+  <div class="eduhdr"><span class="eduhdr-orn">۞</span><div class="eduhdr-t">منصة الامتياز لتعليم اللغة العربية وتحفيظ القرآن الكريم — الصفحة التعليمية التفاعلية</div><span class="eduhdr-orn">۞</span></div>
+
+  <div class="edustat" title="بيانات تجريبية — تُربَط بتتبّع تقدّم الطالب الفعلي لاحقاً">
+    <div class="edustat-row"><span class="esi"><b>الطالب:</b> ${prof ? esc(prof) : 'أحمد محمد'}</span><span class="esi"><b>المستوى:</b> المتقدّم</span><span class="esi">🏅 <b>الحفظ:</b> ١٢ جزءًا</span><span class="esi es-xp">XP ١٬٤٥٠</span></div>
+    <div class="edustat-row sub"><span class="esi">📘 الدروس المنجزة: ٨٥٪</span><span class="esi">🔊 سورة مراجعة اليوم: الأنفال</span><span class="esi">⏱️ ساعات التفاعل المباشر: ٢٤ ساعة</span><span class="esi">🎤 مستوى النطق والتجويد: ٩٢٪</span></div>
+  </div>
+
+  <div class="eduwrap"><h2 class="edsh">📖 مسارات تحفيظ القرآن الكريم والتجويد <span class="edsh-sub">بثّ وتفاعل مباشر</span></h2>
+    <div class="edugrid">
+      ${ecard('#16a34a', '🎙️', 'حلقة التسميع التفاعلي المباشر', 'تسميع مباشر مع المعلّم وتصحيح الحفظ لحظيًّا.', 'ابدأ الحلقة', '/board', 'live')}
+      ${ecard('#0d9488', '🔁', 'لوحة التكرار والتثبيت الذكي', 'تكرار الآيات وتسجيل واستماع لترسيخ الحفظ.', 'تسجيل واستماع', '/quran', '')}
+      ${ecard('#e11d48', '👄', 'مخارج الحروف والتجويد', 'تمرين نطق الحروف والمدود مع تصحيح مبسّط.', 'ابدأ التمرين', '/laam', '')}
+      ${ecard('#2563eb', '🏆', 'مسابقة المتنافسين (تسميع جماعي)', 'تحدّي الأقران الفوري في الحفظ والتسميع.', 'ادخل التحدّي', '#learn', '')}
     </div>
   </div>
 
-  <div class="dsecwrap"><h2 class="dsh">📖 مسارات تحفيظ القرآن والتجويد</h2>
-    <div class="dgrid">
-      <a class="dsec" style="--c:#0f9d58" href="/board" data-link data-k="حلقة تلاوة تجويد تسميع مباشر سبورة"><span class="dglyph">🕌</span><span class="dbody"><b>حلقة التلاوة والتجويد</b><span class="dd">سبّورة تفاعلية للتسميع المباشر وأحكام التجويد.</span><span class="dfoot"><span class="dtag">🎤 تسميع مباشر</span></span></span></a>
-      <a class="dsec" style="--c:#10b981" href="/quran" data-link data-k="حفظ مراجعة تفسير قرآن تكرار"><span class="dglyph">📖</span><span class="dbody"><b>الحفظ والمراجعة والتفسير</b><span class="dd">طرق الحفظ الحديثة مع الآيات والتفسير وعرض سينمائي.</span><span class="dfoot"><span class="dtag">🔁 تكرار ومراجعة</span></span></span></a>
-      <a class="dsec" style="--c:#14b8a6" href="/laam" data-link data-k="أحكام اللام الشمسية القمرية تجويد مخارج الحروف"><span class="dglyph">🔤</span><span class="dbody"><b>أحكام اللام والمخارج</b><span class="dd">اللام الشمسية والقمرية بطريقة مبسّطة مع لعبة تمييز.</span><span class="dfoot"><span class="dtag">✨ مبسّط للأطفال</span></span></span></a>
-      <a class="dsec" style="--c:#22c55e" href="#learn" data-k="تسميع جماعي مسابقة اختبار منافسة"><span class="dglyph">👥</span><span class="dbody"><b>التسميع الجماعي والمسابقات</b><span class="dd">نافس زملاءك في الحفظ عبر الاختبارات السريعة.</span><span class="dfoot"><span class="dtag">🏆 تحدّي ممتع</span></span></span></a>
+  <div class="eduwrap" id="sections"><h2 class="edsh">📚 أقسام علوم اللغة العربية والبلاغة</h2>
+    <div class="edugrid">
+      ${ecard('#d97706', '✒️', 'النحو والصرف التفاعلي', 'إعراب تفاعلي بالسحب والإفلات خطوة بخطوة.', 'تقييم تفاعلي', secHref('نحو', '#learn'), '')}
+      ${ecard('#e11d48', '📜', 'البلاغة والأدب القرآني', 'تحليل البيان والتصوير الجمالي في الآيات.', 'اكتشف الإبداع', secHref('بلاغ', '#learn'), '')}
+      ${ecard('#7c3aed', '✍️', 'ورشة الإملاء والكتابة الحية', 'كتابة حية مع تصحيح تلقائي فوري.', 'تقييم فوري', secHref('إملاء', '#learn'), '')}
+      ${ecard('#2563eb', '🔖', 'قاموس المفردات والجذور', 'تطوّر الكلمات العربية واشتقاقها ببطاقات.', 'بطاقات الاستذكار', '/connect', '')}
     </div>
   </div>
 
-  <div class="dsecwrap" id="sections"><h2 class="dsh">📚 علوم اللغة العربية والبلاغة</h2>
-    <div class="dgrid" id="dgrid">
-      ${S.sections.filter((x) => x.id !== 'quran').map((x) => { const nl = L.filter((l) => l.section === x.id).length, nq = Q.filter((q2) => q2.section === x.id).length; return `<a class="dsec" style="--c:${esc(x.color)}" href="/s/${esc(x.id)}" data-link data-k="${esc(x.title + ' ' + (x.description || ''))}"><span class="dglyph">${ico(x.icon)}</span><span class="dbody"><b>${esc(x.title)}</b><span class="dd">${esc(x.description || 'ابدأ هذا القسم خطوة بخطوة.')}</span><span class="dfoot"><span class="dpill">${toAr(nl)} دروس${nq ? ' · ' + toAr(nq) + ' اختبار' : ''}</span></span></span></a>`; }).join('')}
-    </div>
-  </div>
-
-  <div class="dsecwrap"><h2 class="dsh">🛠️ أدوات التدريس التفاعلي عن بُعد</h2>
-    <div class="dgrid">
-      <a class="dsec" style="--c:#f6c343" href="/board" data-link data-k="سبورة رقمية تفاعلية أدوات الشرح"><span class="dglyph">🖊️</span><span class="dbody"><b>السبورة الرقمية التفاعلية</b><span class="dd">شرح وكتابة وأدوات تجويد ورياضيات ومؤقّت.</span><span class="dfoot"><span class="dtag">✍️ أدوات المعلم</span></span></span></a>
-      <a class="dsec" style="--c:#3b82f6" href="#learn" data-k="اختبارات مسابقات سريعة تقييم"><span class="dglyph">⚡</span><span class="dbody"><b>الاختبارات والمسابقات</b><span class="dd">قِس فهمك بتحديات قصيرة وممتعة مع تغذية فورية.</span><span class="dfoot"><span class="dtag">🎯 تقييم فوري</span></span></span></a>
-      <a class="dsec" style="--c:#8b5cf6" href="/connect" data-link data-k="ألعاب مفردات توصيل ذاكرة"><span class="dglyph">🧩</span><span class="dbody"><b>ألعاب المفردات التفاعلية</b><span class="dd">توصيل الكلمة بصورتها ولعبة الذاكرة للمرادفات والأضداد.</span><span class="dfoot"><span class="dtag">🎲 تعلّم باللعب</span></span></span></a>
-      <a class="dsec dsoon" style="--c:#64748b" href="#sections" data-k="ملف الإنجاز التقييم تقدم الطالب"><span class="dglyph">📈</span><span class="dbody"><b>ملف الإنجاز والتقييم</b><span class="dd">متابعة تقدّم الطالب ومحفوظاته وتقاريره.</span><span class="dfoot"><span class="dtag">🚧 قريبًا</span></span></span></a>
+  <div class="eduwrap"><h2 class="edsh">🛠️ أدوات التدريس التفاعلي عن بُعد <span class="edsh-sub">Remote Learning Tools</span></h2>
+    <div class="edugrid">
+      ${ecard('#7c3aed', '🖊️', 'السبورة الرقمية التفاعلية', 'شرح وكتابة ومشاركة السبورة مع المعلّم.', 'افتح السبورة', '/board', '')}
+      ${ecard('#0d9488', '⚡', 'الاختبارات والمسابقات الحية', 'أسئلة سريعة وجوائز فورية بأسلوب تفاعلي.', 'ابدأ التحدّي', '#learn', '')}
+      ${ecard('#e11d48', '📿', 'المقرأة الإلكترونية الجماعية', 'ورد جماعي وتسميع متصل مع الحلقة.', 'انضمّ للمقرأة', '/board', '')}
+      ${ecard('#334155', '📈', 'ملف الإنجاز والتقييم الفوري', 'تقارير الحفظ والتقدّم ومتابعة الطالب.', 'قريبًا', '#sections', 'soon')}
     </div>
   </div>
 
