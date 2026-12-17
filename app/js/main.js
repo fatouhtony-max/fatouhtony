@@ -93,6 +93,14 @@ function publicChrome(active = 'home') {
     </div>`;
   const nds = nav.querySelector('#ndsearch');
   if (nds) nds.addEventListener('click', (e) => { e.stopPropagation(); openSearch(); });
+  // أيقونتا الدخول السريع (معلّم/طالب) أعلى اليسار بشكل الأيقونات الجديد — للزائر فقط
+  document.getElementById('loginquick')?.remove();
+  if (!S.session) {
+    const lq = document.createElement('div'); lq.id = 'loginquick'; lq.className = 'loginquick';
+    lq.innerHTML = `<a class="lqk" style="--c:#2563eb" href="/login#teacher" data-link title="دخول المعلّم" aria-label="دخول المعلّم"><span class="lqk-ic">👨‍🏫</span><span class="lqk-t">دخول المعلّم</span></a>
+    <a class="lqk" style="--c:#0f9d58" href="/login#student" data-link title="دخول الطالب" aria-label="دخول الطالب"><span class="lqk-ic">🧑‍🎓</span><span class="lqk-t">دخول الطالب</span></a>`;
+    document.body.appendChild(lq);
+  }
   setupChromeReveal();
   startPresence({ scope: S.tenant?.id || 'central', name: S.profile?.full_name || 'زائر', staff: S.tenant ? isStaff() : !!S.session, tenantName: S.tenant?.name || 'منصة الامتياز' });
 }
@@ -143,11 +151,16 @@ function footer() {
 // ---------------------------------------------------------------- الدخول
 // الدخول: اختياران فقط — معلم (بالبريد) أو طالب (بالكود التعريفي)
 function loginChoice(title) {
-  return `<div class="auth"><div class="card"><div style="text-align:center"><span class="lg">${LOGO}</span><h2 class="ttl">${esc(title || 'الدخول إلى المنصة')}</h2><p class="mut">اختر طريقة الدخول</p></div>
-  <div class="who2"><button class="whob" id="as-t"><span class="sic" style="--c:var(--royal)">${ico('user')}</span><b>أنا معلم</b><small>أدخل ببريدي وأضيف طلابي</small></button>
-  <button class="whob" id="as-s"><span class="sic" style="--c:#0f7b5f">${ico('star')}</span><b>أنا طالب</b><small>أدخل بالكود من معلمي</small></button></div>
-  <div id="lbody"></div>
-  <p class="sm mut center" style="margin-top:14px">أو <a href="/" data-link>ذاكر بدون تسجيل</a></p></div></div>`;
+  return `<div class="dashpage"><div class="dashin authnew">
+    <div class="eduhdr"><span class="eduhdr-orn">۞</span><div class="eduhdr-t">${esc(title || 'الدخول إلى منصة الامتياز')}</div><span class="eduhdr-orn">۞</span></div>
+    <p class="authnew-sub">اختر طريقة الدخول</p>
+    <div class="edugrid authpick">
+      <button class="educard as-choice" id="as-t" style="--c:#2563eb" aria-label="دخول المعلّم"><div class="ecrow"><span class="ecico">👨‍🏫</span></div><h3 class="ectitle">أنا معلّم</h3><p class="ecdesc">أدخل ببريدي وأضيف طلابي وأدير الدروس.</p></button>
+      <button class="educard as-choice" id="as-s" style="--c:#0f9d58" aria-label="دخول الطالب"><div class="ecrow"><span class="ecico">🧑‍🎓</span></div><h3 class="ectitle">أنا طالب</h3><p class="ecdesc">أدخل بالكود التعريفي من معلّمي.</p></button>
+    </div>
+    <div id="lbody" class="authbody"></div>
+    <p class="sm mut center" style="margin-top:14px">أو <a href="/" data-link>ذاكر بدون تسجيل</a></p>
+  </div></div>`;
 }
 function bindChoice() {
   const pick = (t) => {
@@ -157,6 +170,9 @@ function bindChoice() {
   };
   $('#as-t').onclick = () => pick(true);
   $('#as-s').onclick = () => pick(false);
+  // فتح النموذج المناسب تلقائياً حسب أيقونة الدخول المختارة (#teacher / #student)
+  if (location.hash === '#student') pick(false);
+  else if (location.hash === '#teacher') pick(true);
 }
 function studentForm() {
   return `<form id="f-kid"><label for="kc">الكود التعريفي من معلمك</label><input id="kc" required dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX" maxlength="14" style="font:800 24px/1 monospace;letter-spacing:3px;text-align:center"><div class="err" id="ke" role="alert"></div><button class="btn gold wide">دخول</button></form>`;
@@ -313,6 +329,7 @@ async function route() {
   document.documentElement.classList.remove('boarding'); // تنظيف وضع السبورة الغامر عند أي تنقّل
   document.documentElement.classList.remove('dashmode'); // تنظيف وضع اللوحة الرئيسية الكاملة
   hideCallBtn(); // يُعاد إظهار زر الاتصال في صفحات المحتوى عبر startPresence
+  document.getElementById('loginquick')?.remove(); // أيقونات الدخول السريعة تُعاد في الصفحات العامة فقط
   if (!configured) {
     header(); app.innerHTML = `<div class="auth"><div class="card"><h2>المنصة غير مهيّأة بعد</h2><p>ضع متغيرات البيئة <code>VITE_SUPABASE_URL</code> و <code>VITE_SUPABASE_ANON_KEY</code> في إعدادات Cloudflare Pages ثم أعد النشر.</p></div></div>`;
     return;
@@ -341,8 +358,8 @@ async function route() {
 
   if (!parts.length) {
     if (!S.session) { publicChrome('home'); return publicHome(); }
-    header(); publicDock('home');
-    if (S.mems.length === 1 && !S.profile?.is_super_admin) return go('/' + S.mems[0].slug);
+    if (S.mems.length === 1 && !S.profile?.is_super_admin) { header(); publicDock('home'); return go('/' + S.mems[0].slug); }
+    publicChrome('home'); // الهيكل الجديد لصفحة اختيار الجهة بعد الدخول
     return chooser();
   }
 
@@ -554,8 +571,15 @@ async function loadBoardLessons() {
 
 function chooser() {
   if (!S.mems.length && !S.profile?.is_super_admin) return createClass();
-  const items = S.mems.map((m) => `<a class="item" href="/${esc(m.slug)}" data-link><span class="aic">${ico('home')}</span><div><h4>${esc(m.name)}</h4><p>${m.roles.map((r) => ROLE_AR[r]).join('، ')}</p></div></a>`).join('');
-  app.innerHTML = `<div class="auth"><div class="card"><h2>اختر الجهة</h2><div class="list">${items || empty('حسابك غير مضاف لأي جهة بعد. اطلب من إدارة مدرستك إضافتك ببريدك.')}</div>${S.profile?.is_super_admin ? `<a class="btn gold wide" href="/admin" data-link>لوحة المدير العام</a>` : ''}</div></div>`;
+  const items = S.mems.map((m) => `<a class="educard" style="--c:#2563eb" href="/${esc(m.slug)}" data-link data-k="${esc(m.name)}"><div class="ecrow"><span class="ecico">🏫</span></div><h3 class="ectitle">${esc(m.name)}</h3><p class="ecdesc">${m.roles.map((r) => ROLE_AR[r]).join('، ')}</p><div class="ecfoot"><span class="ecava"><i>🧑</i><i>👩</i></span><span class="ecbtn">دخول ‹</span></div></a>`).join('');
+  const adminCard = S.profile?.is_super_admin ? `<a class="educard" style="--c:#f6c343" href="/admin" data-link><div class="ecrow"><span class="ecico">🛡️</span></div><h3 class="ectitle">لوحة المدير العام</h3><p class="ecdesc">إدارة المنصة والجهات والإحصاءات.</p><div class="ecfoot"><span class="ecava"></span><span class="ecbtn">فتح ‹</span></div></a>` : '';
+  app.innerHTML = `<div class="dashpage"><div class="dashin">
+    <div class="eduhdr"><span class="eduhdr-orn">۞</span><div class="eduhdr-t">مرحباً ${esc(S.profile?.full_name || '')} — اختر وجهتك</div><span class="eduhdr-orn">۞</span></div>
+    <div class="eduwrap"><h2 class="edsh">🏫 جهاتي ولوحاتي</h2>
+      <div class="edugrid">${items}${adminCard}</div>
+      ${(!items && !adminCard) ? empty('حسابك غير مضاف لأي جهة بعد. اطلب من إدارة مدرستك إضافتك ببريدك.') : ''}
+    </div>
+  </div></div>`;
 }
 
 function createClass() {

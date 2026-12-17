@@ -677,6 +677,22 @@ html[data-cardstyle=outline] .ecava i{border-color:var(--c)}
 .fantoast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);z-index:140;background:#0b1430;border:1px solid #2a3a6a;color:#fff;font-weight:700;font-size:13px;padding:10px 16px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .fantoast.show{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){.fsub{animation:none;opacity:1;transform:none}}
+/* ===== أيقونتا الدخول السريع أعلى اليسار (شكل الأيقونات الجديد) ===== */
+.loginquick{position:fixed;top:14px;left:14px;z-index:58;display:flex;flex-direction:column;gap:9px}
+.lqk{--c:#2563eb;display:flex;align-items:center;gap:9px;text-decoration:none;cursor:pointer;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--c) 90%,#fff 0%),color-mix(in srgb,var(--c) 72%,#000 18%));
+  color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:8px 13px 8px 10px;font-weight:800;font-size:13px;
+  box-shadow:0 8px 20px rgba(0,0,0,.3);transition:transform .15s,box-shadow .15s}
+.lqk:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.4)}
+.lqk-ic{width:34px;height:34px;flex:none;display:grid;place-items:center;font-size:19px;border-radius:10px;background:rgba(255,255,255,.22)}
+@media(max-width:560px){.lqk-t{display:none}.lqk{padding:8px}}
+/* ===== صفحة الدخول واختيار الجهة بالستايل الجديد ===== */
+.authnew{max-width:720px;margin-inline:auto}
+.authnew-sub{text-align:center;color:var(--ink,#9fb0d8);font-weight:700;margin:-6px 0 16px}
+.authpick .as-choice{cursor:pointer;text-align:right;font:inherit;min-height:120px}
+.authpick .as-choice.on{outline:3px solid #fff;outline-offset:2px}
+.authbody{max-width:420px;margin:16px auto 0}
+.authbody:empty{margin:0}
 .dsec.dsoon{opacity:.72}
 .dsec{--c:#38bdf8;display:flex;align-items:center;gap:15px;text-decoration:none;color:#eaf0ff;
   background:linear-gradient(170deg,#13224e,#0c1733);border:1px solid color-mix(in srgb,var(--c) 34%,#2a3a6a);
