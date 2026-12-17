@@ -53,6 +53,8 @@ const ANT = [
 ];
 
 const MODES = { syn: { pool: SYN, name: 'المرادفات', ico: '🔁', rel: 'مترادفتان', tip: 'طابق كل كلمة بمرادفها (كلمة تحمل المعنى نفسه).' }, ant: { pool: ANT, name: 'الأضداد', ico: '↔️', rel: 'متضادّتان', tip: 'طابق كل كلمة بعكسها (ضدّها في المعنى).' } };
+const CHEERS = ['أحسنت! 🌟', 'ممتاز! 👏', 'رائع! 🎉', 'بطل! 💪', 'تطابُق موفّق! ✅', 'عظيم! ✨', 'مطابقة صحيحة! 👍', 'جميل جدًا! 🤩', 'ذاكرة قويّة! 🧠', 'استمرّ! 🔥'];
+function cheer() { const b = document.getElementById('mmboard'); if (!b) return; const t = document.createElement('div'); t.className = 'mmtoast'; t.textContent = CHEERS[Math.floor(Math.random() * CHEERS.length)]; b.appendChild(t); setTimeout(() => t.remove(), 1100); }
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 let G = null, timer = null;
@@ -135,7 +137,7 @@ function flip(el) {
     G.cards[a].done = G.cards[bI].done = true; G.matched++;
     const board = document.getElementById('mmboard');
     [a, bI].forEach((k) => board.querySelector(`[data-i="${k}"]`).classList.add('done'));
-    G.flipped = []; renderStats();
+    G.flipped = []; renderStats(); cheer();
     if (G.matched === G.n) win();
   } else {
     G.lock = true;

@@ -23,11 +23,15 @@ export const SKINS3 = [
 // الثيمات الفاتحة (تحتاج قلب ألوان الأسطح والنصوص)
 export const LIGHT_SKINS = new Set(['daylight', 'cream', 'mint', 'rosy', 'lavender']);
 // الخلفيات المتحركة (خفيفة: تحريك transform و opacity فقط، وتتوقف لمن يفضّل تقليل الحركة)
-const BGFX = [['none', 'بدون'], ['aurora', 'شفق'], ['waves', 'أمواج'], ['stars', 'نجوم'], ['pattern', 'زخرفة'], ['letters', 'حروف عربية'], ['bubbles', 'فقاعات']];
+const BGFX = [['none', 'بدون'], ['aurora', 'شفق'], ['waves', 'أمواج'], ['stars', 'نجوم'], ['pattern', 'زخرفة'], ['letters', 'حروف عربية'], ['bubbles', 'فقاعات'], ['grid', 'شبكة'], ['rain', 'مطر'], ['confetti', 'قصاصات'], ['glow', 'توهّج'], ['dots', 'نقاط']];
 const FONTS = [['Cairo', 'القاهرة'], ['Tajawal', 'تجوال'], ['Almarai', 'المراعي'], ['IBM Plex Sans Arabic', 'بلكس'], ['El Messiri', 'المسيري'],
   ['Changa', 'شانجا'], ['Noto Naskh Arabic', 'النسخ'], ['Amiri', 'أميري'], ['Scheherazade New', 'نسخ تقليدي'], ['Aref Ruqaa', 'الرقعة'],
-  ['Marhey', 'مرهي'], ['Lemonada', 'ليموناضة'], ['Baloo Bhaijaan 2', 'بالو']];
-const LOOK0 = { skin: 'midnight', font: 'Cairo', z: 100, aura: true, lg: 130, bgfx: 'none', logoPos: 'tr', dockPos: 'br', dockSize: 'm', dockMode: 'reveal' };
+  ['Marhey', 'مرهي'], ['Lemonada', 'ليموناضة'], ['Baloo Bhaijaan 2', 'بالو'],
+  ['Noto Kufi Arabic', 'كوفي نوتو'], ['Reem Kufi Fun', 'ريم مرِح'], ['Lateef', 'لطيف'], ['Markazi Text', 'مركزي'], ['Lalezar', 'لاله‌زار'],
+  ['Readex Pro', 'ريدكس'], ['Rakkas', 'ركّاس'], ['Mada', 'مدى'], ['Harmattan', 'هرمتّان'], ['Gulzar', 'كلزار']];
+// ألوان جاهزة لخيارات لون الخلفية/النص/الإطار
+const UCOLORS = ['#0b1222', '#10233f', '#1a132e', '#0f2a22', '#2a1012', '#13161d', '#ffffff', '#f5efe0', '#e8f0ff', '#fde9f1', '#eafaf1'];
+const LOOK0 = { skin: 'midnight', font: 'Cairo', z: 100, aura: true, lg: 130, bgfx: 'none', logoPos: 'tr', dockPos: 'br', dockSize: 'm', dockMode: 'reveal', bg: '', ink: '', line: '', ishape: 'circle' };
 const KEY = 'imt_look';
 export let auraColor = '#38bdf8'; // لون طيف الماوس يتبع الثيم النشط
 
@@ -52,6 +56,10 @@ export function applyLook() {
   r.dataset.dock = L.dockPos || 'br';
   r.dataset.docksize = L.dockSize || 'm';
   r.dataset.dockmode = L.dockMode || 'reveal';
+  r.dataset.ishape = L.ishape || 'circle';
+  // تجاوزات ألوان المستخدم: الخلفية والنص والإطارات (فارغ = حسب الثيم)
+  const ov = (name, cls, val) => { if (val) { r.style.setProperty(name, val); r.classList.add(cls); } else { r.style.removeProperty(name); r.classList.remove(cls); } };
+  ov('--ubg', 'ubg', L.bg); ov('--uink', 'uink', L.ink); ov('--uline', 'uline', L.line);
   const coarse = matchMedia('(pointer:coarse)').matches, rm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   r.classList.toggle('aura', !!L.aura && !coarse && !rm);
   setBgfx(L.bgfx || 'none');
@@ -70,6 +78,10 @@ function setBgfx(kind) {
   else if (kind === 'pattern') el.innerHTML = '';
   else if (kind === 'letters') { const L = 'أبتثجحخدذرزسشصضطظعغفقكلمنهوي'; el.innerHTML = Array.from({ length: 22 }, () => `<i style="left:${rnd(0, 96)}%;font-size:${rnd(28, 72).toFixed(0)}px;animation-duration:${rnd(18, 34).toFixed(0)}s;animation-delay:${rnd(-34, 0).toFixed(0)}s">${L[Math.floor(Math.random() * L.length)]}</i>`).join(''); }
   else if (kind === 'bubbles') el.innerHTML = Array.from({ length: 18 }, () => { const d = rnd(14, 70); return `<i style="left:${rnd(0, 96)}%;width:${d}px;height:${d}px;animation-duration:${rnd(14, 28).toFixed(0)}s;animation-delay:${rnd(-28, 0).toFixed(0)}s"></i>`; }).join('');
+  else if (kind === 'glow') el.innerHTML = '<i></i><i></i><i></i>';
+  else if (kind === 'grid' || kind === 'dots') el.innerHTML = '';
+  else if (kind === 'rain') el.innerHTML = Array.from({ length: 50 }, () => `<i style="left:${rnd(0, 100)}%;height:${rnd(40, 100).toFixed(0)}px;animation-duration:${rnd(0.6, 1.4).toFixed(2)}s;animation-delay:${rnd(-2, 0).toFixed(2)}s"></i>`).join('');
+  else if (kind === 'confetti') { const cs = ['var(--gold)', 'var(--gold2)', 'var(--royal)', '#fb7185', '#38bdf8', '#2ecc71']; el.innerHTML = Array.from({ length: 36 }, () => `<i style="left:${rnd(0, 100)}%;background:${cs[Math.floor(Math.random() * cs.length)]};animation-duration:${rnd(4, 9).toFixed(1)}s;animation-delay:${rnd(-9, 0).toFixed(1)}s;transform:rotate(${rnd(0, 360).toFixed(0)}deg)"></i>`).join(''); }
 }
 function setLook(p) {
   const L = { ...lookNow(), ...p };
@@ -94,6 +106,10 @@ export function lookPanel(keep) {
   <div class="lk">موضع أيقونات المهام</div><div class="fws">${[['br', 'يمين أسفل'], ['cr', 'يمين وسط'], ['bl', 'يسار أسفل'], ['tr', 'يمين أعلى']].map(([k, n]) => `<button class="fw ${(L.dockPos || 'br') === k ? 'on' : ''}" data-look="dockpos" data-id="${k}">${n}</button>`).join('')}</div>
   <div class="lk">حجم أيقونات المهام</div><div class="fws">${[['s', 'صغير'], ['m', 'متوسط'], ['l', 'كبير']].map(([k, n]) => `<button class="fw ${(L.dockSize || 'm') === k ? 'on' : ''}" data-look="docksize" data-id="${k}">${n}</button>`).join('')}</div>
   <div class="lk">طريقة عرض الأيقونات</div><div class="fws">${[['reveal', 'عند قرب الماوس'], ['always', 'ثابتة دائمًا'], ['hidden', 'بالمقبض فقط']].map(([k, n]) => `<button class="fw ${(L.dockMode || 'reveal') === k ? 'on' : ''}" data-look="dockmode" data-id="${k}">${n}</button>`).join('')}</div>
+  <div class="lk">شكل الأيقونات</div><div class="fws">${[['circle', 'دائرة'], ['round', 'مربع مدوّر'], ['square', 'مربع']].map(([k, n]) => `<button class="fw ${(L.ishape || 'circle') === k ? 'on' : ''}" data-look="ishape" data-id="${k}">${n}</button>`).join('')}</div>
+  <div class="lk">لون الخلفية</div><div class="lcol"><input type="color" class="lci" data-look="bgc" value="${L.bg || '#0b1222'}" aria-label="لون الخلفية"><button class="fw ${!L.bg ? 'on' : ''}" data-look="bgreset">تلقائي</button></div>
+  <div class="lk">لون النص في الصفحة كلها</div><div class="lcol"><input type="color" class="lci" data-look="inkc" value="${L.ink || '#eaf0ff'}" aria-label="لون النص"><button class="fw ${!L.ink ? 'on' : ''}" data-look="inkreset">تلقائي</button></div>
+  <div class="lk">لون الإطارات</div><div class="lcol"><input type="color" class="lci" data-look="linec" value="${L.line || '#2a3a6a'}" aria-label="لون الإطارات"><button class="fw ${!L.line ? 'on' : ''}" data-look="linereset">تلقائي</button></div>
   <label class="row" style="font-weight:700;margin-top:10px;cursor:pointer;font-size:14px"><input type="checkbox" data-look="aura" ${L.aura ? 'checked' : ''} style="width:18px;min-height:18px"> الطيف التفاعلي مع الماوس</label>
   <div class="row" style="margin-top:10px;gap:6px"><button class="btn sm ghost" data-look="reset" style="min-height:34px">الافتراضي</button></div><span class="lpar" aria-hidden="true"></span>`;
   if (!el) document.body.appendChild(host);
@@ -112,7 +128,7 @@ export function placeLook() {
 addEventListener('resize', () => placeLook());
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-look]');
-  if (!b || b.tagName === 'SELECT' || b.type === 'checkbox') return;
+  if (!b || b.tagName === 'SELECT' || b.type === 'checkbox' || b.type === 'color') return;
   const k = b.dataset.look, id = b.dataset.id;
   if (k === 'x') lookPanel();
   else if (k === 'skin') setLook({ skin: id });
@@ -123,12 +139,19 @@ document.addEventListener('click', (e) => {
   else if (k === 'dockpos') setLook({ dockPos: id });
   else if (k === 'docksize') setLook({ dockSize: id });
   else if (k === 'dockmode') setLook({ dockMode: id });
+  else if (k === 'ishape') setLook({ ishape: id });
+  else if (k === 'bgreset') setLook({ bg: '' });
+  else if (k === 'inkreset') setLook({ ink: '' });
+  else if (k === 'linereset') setLook({ line: '' });
   else if (k === 'reset') { try { localStorage.removeItem(KEY); } catch { /* لا شيء */ } applyLook(); lookPanel(true); }
 });
 document.addEventListener('change', (e) => {
   const t = e.target;
   if (t.dataset.look === 'font') setLook({ font: t.value });
   if (t.dataset.look === 'aura') setLook({ aura: t.checked });
+  if (t.dataset.look === 'bgc') setLook({ bg: t.value });
+  if (t.dataset.look === 'inkc') setLook({ ink: t.value });
+  if (t.dataset.look === 'linec') setLook({ line: t.value });
 });
 
 // ---------------------------------------------------------------- طيف الماوس: هالة ذهبية + شرارات
