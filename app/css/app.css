@@ -862,6 +862,41 @@ html[data-cardstyle=outline] .ecava i{border-color:var(--c)}
 .sbsep-clear,.sbsep-close{cursor:pointer;background:#223154;border:none;color:#fff;border-radius:9px;padding:7px 12px;font:inherit;font-weight:800;font-size:13px}
 .sbsep-cv{flex:1;width:100%;background:#fff;touch-action:none;cursor:crosshair}
 @media print{.sbrd-top,.sbrd-switch,.sbrd-tools,.sbrd-x{display:none!important}.sbrd{position:static}}
+/* ===== مكتبة الملفات (رفع ومعالجة PDF/Word/Excel) ===== */
+.fi-top{margin-bottom:12px}
+.fi-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;cursor:pointer;border:2px dashed #2a3a6a;border-radius:18px;padding:30px 16px;background:#0e1830;color:#dbe6ff;transition:.15s}
+.fi-drop:hover,.fi-drop.over{border-color:#3b82f6;background:color-mix(in srgb,#3b82f6 12%,#0e1830)}
+.fi-drop-ic{font-size:40px}
+.fi-drop b{font-size:16px}.fi-drop span{color:#9fb0d8;font-size:13px}
+.fi-prog{margin-top:12px;display:flex;align-items:center;gap:10px}
+.fi-prog-bar{flex:1;height:10px;background:#141f3c;border-radius:999px;overflow:hidden}
+.fi-prog-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3b82f6,#06b6d4);transition:width .3s}
+.fi-prog span{color:#9fb0d8;font-size:12px;font-weight:700;white-space:nowrap}
+.fi-list{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.fi-item{--c:#64748b;display:flex;align-items:center;gap:12px;background:#111c35;border:1px solid #243357;border-inline-start:5px solid var(--c);border-radius:14px;padding:12px 14px;flex-wrap:wrap}
+.fi-ic{font-size:30px;flex:none}
+.fi-meta{flex:1;min-width:140px}.fi-meta b{color:#fff;font-weight:800;display:block}.fi-meta span{color:#9fb0d8;font-size:12.5px}
+.fi-acts{display:flex;gap:6px;flex-wrap:wrap}
+/* العارض */
+.fv{position:fixed;inset:0;z-index:155;background:rgba(5,9,20,.72);display:grid;place-items:center;padding:16px;backdrop-filter:blur(6px)}
+.fv-card{background:linear-gradient(160deg,#101a30,#0b1326);border:1px solid #2a3a6a;border-radius:18px;width:min(900px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.fv-bar{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #223154}
+.fv-bar b{flex:1;color:#fff;font-size:15px}
+.fv-barbtns{display:flex;gap:6px}
+.fv-body{padding:16px;overflow:auto;color:#eaf1ff;line-height:1.8}
+.fv-pdfpage{background:#0e1830;border:1px solid #223154;border-radius:12px;padding:12px;margin-bottom:12px}
+.fv-pageh{color:#8fa6d8;font-weight:800;font-size:12px;margin-bottom:6px}
+.fv-word{background:#fff;color:#111;border-radius:10px;padding:18px}
+.fv-word *{max-width:100%}
+.fv-xlsx .fv-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.fv-tab{cursor:pointer;background:#182544;border:1px solid #2a3a6a;color:#dbe6ff;border-radius:9px;padding:6px 12px;font:inherit;font-weight:700;font-size:13px}
+.fv-tab.on{background:#16a34a;color:#fff;border:none}
+.fv-sheet{display:none;overflow:auto}.fv-sheet.on{display:block}
+.fv-sheet table{border-collapse:collapse;width:100%;background:#fff;color:#111;font-size:13px}
+.fv-sheet td,.fv-sheet th{border:1px solid #cbd5e1;padding:5px 8px}
+.al{text-align:center}
+.al-card{font-size:clamp(34px,8vw,64px);font-weight:900;color:#ffd166;background:#0e1830;border:2px solid #243357;border-radius:18px;padding:30px;margin:12px 0;text-shadow:0 0 18px rgba(255,209,102,.4)}
+.al-row{display:flex;gap:10px;justify-content:center}.al-row .kbtn{--kc:#14b8a6}
 .dsec.dsoon{opacity:.72}
 .dsec{--c:#38bdf8;display:flex;align-items:center;gap:15px;text-decoration:none;color:#eaf0ff;
   background:linear-gradient(170deg,#13224e,#0c1733);border:1px solid color-mix(in srgb,var(--c) 34%,#2a3a6a);

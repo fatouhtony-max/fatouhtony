@@ -61,6 +61,15 @@ function saveWords(obj) { try { localStorage.setItem('imt_smart_words', JSON.str
 
 export function smartBoardPage(id) {
   const key = SMART_LESSONS[id] ? id : 'harakat';
+  // كلمات واردة من مكتبة الملفات (زر «للسبّورة») تُضاف لأول بطاقة
+  try {
+    const pend = JSON.parse(localStorage.getItem('imt_smart_pending') || 'null');
+    if (pend && pend.words && pend.words.length) {
+      const all = loadWords(); const arr = (all[key] = all[key] || []);
+      pend.words.forEach((w) => arr.push({ panel: 0, w, e: '📄' }));
+      saveWords(all); localStorage.removeItem('imt_smart_pending');
+    }
+  } catch { /* تجاهل */ }
   S = { id: key, L: SMART_LESSONS[key], stars: loadStars()[key] || 0, timer: 0, tick: null, pen: false, color: '#ffd166', extra: false };
   document.documentElement.classList.add('dashmode');
   render();
