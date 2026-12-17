@@ -19,9 +19,24 @@ export const SKINS3 = [
   ['mint', 'النعناع الفاتح', '#eafaf1', '#c9eed9', '#059669'],
   ['rosy', 'الوردي الفاتح', '#fdeef5', '#f8cfe0', '#db2777'],
   ['lavender', 'الأرجواني الفاتح', '#f2ecfd', '#dcd0f8', '#7c3aed'],
+  // ثيمات داكنة إضافية
+  ['deepsea', 'أعماق البحر', '#0d1b1e', '#123236', '#4fd1c5'],
+  ['dusk', 'الشفق البنفسجي', '#17141f', '#2b2440', '#c792ea'],
+  ['forest', 'الغابة الليلية', '#0f1a14', '#1b2e23', '#9ccc65'],
+  // ثيمات فاتحة إضافية
+  ['marble', 'الرخام الوردي', '#f6f5f2', '#2b2f36', '#b76e79'],
+  ['olive', 'الزيتون الدافئ', '#f6f4ea', '#3f4a2a', '#c0673f'],
+  ['nordic', 'الشمالي الهادئ', '#eef2f5', '#2e3a46', '#5fa8a0'],
+  ['sakura', 'أزهار الكرز', '#fbf3f4', '#5a2a3a', '#e08ea0'],
+  ['coffee', 'القهوة الكريمية', '#f5efe8', '#4b3426', '#c08552'],
+  ['graphite', 'الجرافيت الفاتح', '#f3f4f6', '#1f2937', '#6366f1'],
+  ['clay', 'الطين الدافئ', '#fbf1ea', '#6b3e2e', '#e07a5f'],
+  ['silver', 'الفضي السماوي', '#f8fafc', '#334155', '#0ea5e9'],
+  ['orchid', 'الأوركيد الفاتح', '#faf5ff', '#581c87', '#db2777'],
+  ['coral', 'المرجان الفاتح', '#fff7f2', '#264653', '#e76f51'],
 ];
 // الثيمات الفاتحة (تحتاج قلب ألوان الأسطح والنصوص)
-export const LIGHT_SKINS = new Set(['daylight', 'cream', 'mint', 'rosy', 'lavender']);
+export const LIGHT_SKINS = new Set(['daylight', 'cream', 'mint', 'rosy', 'lavender', 'marble', 'olive', 'nordic', 'sakura', 'coffee', 'graphite', 'clay', 'silver', 'orchid', 'coral']);
 // الخلفيات المتحركة (خفيفة: تحريك transform و opacity فقط، وتتوقف لمن يفضّل تقليل الحركة)
 const BGFX = [['none', 'بدون'], ['aurora', 'شفق'], ['waves', 'أمواج'], ['stars', 'نجوم'], ['pattern', 'زخرفة'], ['letters', 'حروف عربية'], ['bubbles', 'فقاعات'], ['grid', 'شبكة'], ['rain', 'مطر'], ['confetti', 'قصاصات'], ['glow', 'توهّج'], ['dots', 'نقاط']];
 const FONTS = [['Cairo', 'القاهرة'], ['Tajawal', 'تجوال'], ['Almarai', 'المراعي'], ['IBM Plex Sans Arabic', 'بلكس'], ['El Messiri', 'المسيري'],
