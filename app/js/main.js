@@ -17,6 +17,7 @@ import { startPresence, hideCallBtn } from './presence.js';
 import { renderKanban } from './kanban.js';
 import { renderMatrix } from './matrix.js';
 import { renderCanvas } from './canvas-board.js';
+import { fansHTML } from './lessonfan.js';
 import { quranPage } from './quran.js';
 import { openLessonEditor, deleteLesson, lessonFilesView } from './lessonedit.js';
 import { laamPage } from './laam.js';
@@ -458,6 +459,8 @@ async function publicHome() {
       ${ecard('#334155', '📈', 'ملف الإنجاز والتقييم الفوري', 'تقارير الحفظ والتقدّم ومتابعة الطالب.', 'قريبًا', '#sections', 'soon')}
     </div>
   </div>
+
+  ${fansHTML()}
 
   <div class="dlearn" id="learn"><h2 class="dsh">ذاكر الآن بدون تسجيل</h2>
     <h3 class="qgh"><span style="--c:#f6c343">${ico('star')}</span>دروس وألعاب تفاعلية</h3>

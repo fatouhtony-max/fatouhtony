@@ -627,6 +627,56 @@ html[data-cardstyle=outline] .ectitle{color:var(--c)}
 html[data-cardstyle=outline] .ecdesc{color:var(--ink,#cfe);opacity:.8}
 html[data-cardstyle=outline] .ecbtn{background:var(--c);color:#fff}
 html[data-cardstyle=outline] .ecava i{border-color:var(--c)}
+/* ===== الدروس الرئيسية التفاعلية (أيقونة رئيسية تتفرّع لأيقونات فرعية) ===== */
+.fangrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.fanbtn{--c:#6366f1;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;text-align:center;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,var(--surf,#0f1830)),color-mix(in srgb,var(--c) 10%,var(--surf,#0f1830)));
+  border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:18px;padding:16px 12px;color:var(--ink,#eaf1ff);transition:transform .15s,box-shadow .15s}
+.fanbtn:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.3)}
+.fanbtn[aria-expanded=true]{outline:2px solid var(--c);outline-offset:2px}
+.fanbtn-ic{width:58px;height:58px;display:grid;place-items:center;font-size:30px;border-radius:16px;background:color-mix(in srgb,var(--c) 30%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)}
+.fanbtn-t{font-weight:900;font-size:14px;line-height:1.3}
+.fanbtn-hint{font-size:11px;font-weight:700;color:var(--c)}
+/* اللوحة المنبثقة المشتركة */
+.fanpop{position:fixed;z-index:120;background:rgba(10,16,32,.96);border:1px solid color-mix(in srgb,var(--c,#6366f1) 45%,#223154);border-radius:16px;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.5);max-width:min(92vw,360px);max-height:86vh;overflow:auto}
+.fanpop[hidden]{display:none}
+.fanpop-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-weight:900;color:#fff}
+.fanpop-h span{font-size:20px}.fanpop-h b{flex:1;font-size:14px}
+.fanpop-x{width:28px;height:28px;border-radius:50%;background:#223154;color:#fff;border:none;cursor:pointer;font-size:16px}
+.fsub{--i:0;display:flex;align-items:center;gap:9px;text-decoration:none;cursor:pointer;background:#141f3c;border:1px solid #243357;color:#eaf1ff;border-radius:12px;padding:9px 12px;font:inherit;font-weight:700;font-size:13px;
+  opacity:0;transform:translateY(6px) scale(.96);animation:fsin .28s ease forwards;animation-delay:calc(var(--i)*60ms)}
+.fsub:hover{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,#141f3c)}
+.fsub-ic{width:34px;height:34px;flex:none;display:grid;place-items:center;font-size:19px;border-radius:9px;background:color-mix(in srgb,var(--c) 26%,transparent)}
+.fsub-l{line-height:1.3}
+.fsub-soon{opacity:.72}.fsub-soon .fsub-l::after{content:' • قريبًا';color:var(--c);font-size:11px}
+@keyframes fsin{to{opacity:1;transform:none}}
+/* نمط 1: سلّم متدرّج — عمود مع إزاحة متدرّجة */
+.fp-stepped .fanpop-items{display:flex;flex-direction:column;gap:9px}
+.fp-stepped .fsub:nth-child(2){margin-inline-end:22px}
+.fp-stepped .fsub:nth-child(3){margin-inline-end:44px}
+.fp-stepped .fsub:nth-child(4){margin-inline-end:66px}
+/* نمط 2: شبكة مدارية — توزيع حول المركز */
+.fp-orbital .fanpop-items{display:grid;grid-template-columns:1fr 1fr;gap:12px;place-items:center;width:240px;max-width:78vw}
+.fp-orbital .fsub{flex-direction:column;text-align:center;width:100%;animation-name:fsorb}
+.fp-orbital .fsub-ic{width:42px;height:42px;font-size:22px}
+@keyframes fsorb{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+/* نمط 3: مجلّد زجاجي — شبكة 2×2 بخلفية ضبابية */
+.fp-glass{background:rgba(12,18,38,.72);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);border-color:color-mix(in srgb,var(--c) 55%,#fff 10%)}
+.fp-glass .fanpop-items{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:300px;max-width:84vw}
+.fp-glass .fsub{background:rgba(255,255,255,.06);flex-direction:column;text-align:center}
+/* نمط 4: رف/مروحة مائلة — صف بميل متدرّج */
+.fp-fanned .fanpop-items{display:flex;gap:10px;align-items:flex-end}
+.fp-fanned .fsub{flex-direction:column;text-align:center;width:78px;transform-origin:bottom center;animation-name:fsfan}
+.fp-fanned .fsub:nth-child(1){transform:rotate(7deg)}
+.fp-fanned .fsub:nth-child(2){transform:rotate(2deg) translateY(-6px)}
+.fp-fanned .fsub:nth-child(3){transform:rotate(-2deg) translateY(-6px)}
+.fp-fanned .fsub:nth-child(4){transform:rotate(-7deg)}
+.fp-fanned .fsub-ic{width:40px;height:40px;font-size:21px}
+@keyframes fsfan{from{opacity:0;transform:translateY(14px)}to{opacity:1}}
+/* تلميح عابر */
+.fantoast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);z-index:140;background:#0b1430;border:1px solid #2a3a6a;color:#fff;font-weight:700;font-size:13px;padding:10px 16px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.fantoast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.fsub{animation:none;opacity:1;transform:none}}
 .dsec.dsoon{opacity:.72}
 .dsec{--c:#38bdf8;display:flex;align-items:center;gap:15px;text-decoration:none;color:#eaf0ff;
   background:linear-gradient(170deg,#13224e,#0c1733);border:1px solid color-mix(in srgb,var(--c) 34%,#2a3a6a);
