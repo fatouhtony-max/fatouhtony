@@ -744,6 +744,57 @@ html[data-cardstyle=outline] .ecava i{border-color:var(--c)}
 @keyframes conf-rise{0%{opacity:0;transform:translateY(10px) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translateY(-40px) scale(1.1)}}
 @media(max-width:520px){.guide-l .char-svg{width:104px}.guide-bubble{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.char-svg,.zk-eyes,.ow-pupils,.zk-bulb,.zk-arm,.ow-wing{animation:none!important}}
+/* ===== قالب درس الأطفال بأربع محطّات ===== */
+.kids{--kc:#14b8a6}
+.kids-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.kids-back{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;background:#182544;border:1px solid #2a3a6a;color:#fff;text-decoration:none;font-size:18px}
+.kids-ttl{flex:1;margin:0;font-size:clamp(17px,3vw,24px);font-weight:900;color:var(--ink,#fff)}
+.kids-stars{background:linear-gradient(90deg,#f6c343,#f0a500);color:#1a1200;font-weight:900;padding:6px 14px;border-radius:999px}
+.kids-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.kstep{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;background:#131f3c;border:2px solid #223154;border-radius:14px;padding:10px 4px;color:#9fb0d8;font:inherit;font-weight:800;font-size:12px;transition:.15s}
+.kstep span{font-size:22px;filter:grayscale(.4);opacity:.7}
+.kstep.on{border-color:var(--kc);color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.kstep.on span{filter:none;opacity:1}
+.kstep.done{border-color:#2ecc71;color:#bdf5d4}.kstep.done span{filter:none;opacity:1}
+.kcard{background:linear-gradient(160deg,#131f3c,#0e1830);border:1px solid #243357;border-radius:20px;padding:20px;animation:gb-pop .35s ease both}
+.kids-guide{margin-bottom:8px}
+.kids-guide .guide{max-width:100%}
+.krow{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.kbtn{cursor:pointer;background:linear-gradient(160deg,var(--kc),color-mix(in srgb,var(--kc) 70%,#000 20%));color:#fff;border:none;border-radius:14px;padding:12px 24px;font:inherit;font-weight:900;font-size:15px;box-shadow:0 8px 20px rgba(0,0,0,.3);transition:.15s}
+.kbtn:hover:not(:disabled){transform:translateY(-2px)}
+.kbtn:disabled{opacity:.45;cursor:not-allowed}
+.kbtn.ghost{background:#182544;border:1px solid #2a3a6a;text-decoration:none;display:inline-block}
+.khint{text-align:center;color:#9fb0d8;font-weight:700;font-size:13px;margin:12px 0 0}
+/* بطاقات تُقلب */
+.kflips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:6px}
+.kflip{aspect-ratio:3/2.4;background:none;border:none;padding:0;cursor:pointer;perspective:800px}
+.kflip-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s;display:block}
+.kflip.flip .kflip-in{transform:rotateY(180deg)}
+.kflip-f,.kflip-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;text-align:center;font-weight:800}
+.kflip-f{background:linear-gradient(160deg,var(--kc),color-mix(in srgb,var(--kc) 65%,#000 22%));color:#fff}
+.kflip-f b{font-size:34px}.kflip-f span{font-size:15px}
+.kflip-b{background:#0e1830;border:2px solid var(--kc);color:#dbe6ff;transform:rotateY(180deg);font-size:13px;line-height:1.6;font-weight:600}
+.kflip.done .kflip-f::after{content:'✔️';position:absolute;top:6px;inset-inline-end:8px;font-size:14px}
+/* تجربة التصنيف */
+.klab{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.klab-item{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#0e1830;border:1px solid #243357;border-radius:14px;padding:10px 14px}
+.klab-w{font-weight:900;font-size:17px;color:#fff;flex:1;min-width:90px}
+.klab-pick{cursor:pointer;background:#182544;border:1px solid #2a3a6a;color:#dbe6ff;border-radius:999px;padding:7px 14px;font:inherit;font-weight:800;font-size:13px}
+.klab-pick:hover{border-color:var(--kc);background:color-mix(in srgb,var(--kc) 20%,#182544)}
+.klab-item.ok{border-color:#2ecc71;background:color-mix(in srgb,#2ecc71 14%,#0e1830)}
+.klab-chk{font-size:18px}
+.klab-item.shake{animation:kshake .4s}
+@keyframes kshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+/* تحدّي */
+.kch-bar{display:flex;justify-content:space-between;font-weight:900;color:#fff;margin-bottom:10px}
+.kch-timer{background:#e11d48;color:#fff;padding:3px 12px;border-radius:999px}
+.kch-prog{color:#9fb0d8}
+.kch-opts{display:grid;gap:10px;margin-top:8px}
+.kch-opt{width:100%}
+.kch-opt.ok{background:linear-gradient(160deg,#2ecc71,#17935a)}
+.kch-opt.bad{background:linear-gradient(160deg,#e11d48,#9f1239)}
+.kdone{text-align:center}
+.kdone-stars{font-size:40px;margin:10px 0;letter-spacing:4px}
 .dsec.dsoon{opacity:.72}
 .dsec{--c:#38bdf8;display:flex;align-items:center;gap:15px;text-decoration:none;color:#eaf0ff;
   background:linear-gradient(170deg,#13224e,#0c1733);border:1px solid color-mix(in srgb,var(--c) 34%,#2a3a6a);

@@ -19,6 +19,7 @@ import { renderMatrix } from './matrix.js';
 import { renderCanvas } from './canvas-board.js';
 import { fansHTML } from './lessonfan.js';
 import { guideHTML } from './characters.js';
+import { kidsLessonPage } from './kidslesson.js';
 import { quranPage } from './quran.js';
 import { openLessonEditor, deleteLesson, lessonFilesView } from './lessonedit.js';
 import { laamPage } from './laam.js';
@@ -35,7 +36,7 @@ import { quizView, bindQuiz } from './quiz.js';
 const S = { session: null, profile: null, mems: [], sections: [], tenant: null, roles: [], cache: {} };
 const app = $('#app');
 const ROLE_AR = { tenant_admin: 'مدير الجهة', supervisor: 'مشرف', teacher: 'معلم', student: 'طالب', guardian: 'ولي أمر' };
-const RESERVED = new Set(['admin', 'k', 'login', 'lesson', 'quiz', 'board', 'quran', 'laam', 'memory', 'connect', 'css', 'js']);
+const RESERVED = new Set(['admin', 'k', 'login', 'lesson', 'quiz', 'board', 'quran', 'laam', 'memory', 'connect', 'kids', 'css', 'js']);
 const WA = 'https://wa.me/966566633920';
 
 // ---------------------------------------------------------------- التنقل
@@ -356,6 +357,7 @@ async function route() {
   if (parts[0] === 'laam') { publicChrome('learn'); return laamPage(); }
   if (parts[0] === 'memory') { publicChrome('learn'); return memoryPage(); }
   if (parts[0] === 'connect') { publicChrome('learn'); return connectPage(); }
+  if (parts[0] === 'kids') { publicChrome('learn'); return kidsLessonPage(parts[1]); }
 
   if (!parts.length) {
     if (!S.session) { publicChrome('home'); return publicHome(); }
@@ -485,6 +487,7 @@ async function publicHome() {
   <div class="dlearn" id="learn"><h2 class="dsh">ذاكر الآن بدون تسجيل</h2>
     <h3 class="qgh"><span style="--c:#f6c343">${ico('star')}</span>دروس وألعاب تفاعلية</h3>
     <div class="edugrid">
+      ${ecard('#14b8a6', '🤖', 'درس تفاعلي للأطفال (٤ محطّات)', 'قصة ← بطاقات ← تجربة ← تحدّي، يقوده زيكو!', 'العب وتعلّم', '/kids/laam-kids', 'live')}
       ${ecard('#0f5132', '🕌', 'تحفيظ القرآن الكريم', 'طرق الحفظ + الآيات والتفسير + عرض سينمائي.', 'ابدأ الحفظ', '/quran', '')}
       ${ecard('#a855f7', '🌙', 'اللام الشمسية والقمرية', 'القاعدتان والعائلتان مع لعبة تمييز ممتعة.', 'ابدأ الدرس', '/laam', '')}
       ${ecard('#2ecc71', '🧠', 'لعبة الذاكرة: المرادفات والأضداد', 'طابِق الكلمة بمرادفها أو بعكسها.', 'العب الآن', '/memory', '')}
