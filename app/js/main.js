@@ -22,6 +22,7 @@ import { guideHTML } from './characters.js';
 import { kidsLessonPage } from './kidslesson.js';
 import { smartBoardPage } from './smartboard.js';
 import { fileLibraryPage } from './fileimport.js';
+import { laamUnitPage } from './laamunit.js';
 import { quranPage } from './quran.js';
 import { openLessonEditor, deleteLesson, lessonFilesView } from './lessonedit.js';
 import { laamPage } from './laam.js';
@@ -38,7 +39,7 @@ import { quizView, bindQuiz } from './quiz.js';
 const S = { session: null, profile: null, mems: [], sections: [], tenant: null, roles: [], cache: {} };
 const app = $('#app');
 const ROLE_AR = { tenant_admin: 'مدير الجهة', supervisor: 'مشرف', teacher: 'معلم', student: 'طالب', guardian: 'ولي أمر' };
-const RESERVED = new Set(['admin', 'k', 'login', 'lesson', 'quiz', 'board', 'quran', 'laam', 'memory', 'connect', 'kids', 'smart', 'files', 'css', 'js']);
+const RESERVED = new Set(['admin', 'k', 'login', 'lesson', 'quiz', 'board', 'quran', 'laam', 'memory', 'connect', 'kids', 'smart', 'files', 'laam-unit', 'css', 'js']);
 const WA = 'https://wa.me/966566633920';
 
 // ---------------------------------------------------------------- التنقل
@@ -98,6 +99,7 @@ function publicChrome(active = 'home') {
   const nds = nav.querySelector('#ndsearch');
   if (nds) nds.addEventListener('click', (e) => { e.stopPropagation(); openSearch(); });
   // أيقونتا الدخول السريع (معلّم/طالب) أعلى اليسار بشكل الأيقونات الجديد — للزائر فقط
+  document.documentElement.classList.remove('immersive'); // تُعاد في الصفحات الغامرة لإخفاء أيقونات الدخول
   document.getElementById('loginquick')?.remove();
   if (!S.session) {
     const lq = document.createElement('div'); lq.id = 'loginquick'; lq.className = 'loginquick';
@@ -362,6 +364,7 @@ async function route() {
   if (parts[0] === 'kids') { publicChrome('learn'); return kidsLessonPage(parts[1]); }
   if (parts[0] === 'smart') { publicChrome('learn'); return smartBoardPage(parts[1]); }
   if (parts[0] === 'files') { publicChrome('learn'); return fileLibraryPage(); }
+  if (parts[0] === 'laam-unit') { publicChrome('learn'); return laamUnitPage(); }
 
   if (!parts.length) {
     if (!S.session) { publicChrome('home'); return publicHome(); }
@@ -467,7 +470,7 @@ async function publicHome() {
       ${ecard('#14b8a6', '🤖', 'درس تفاعلي للأطفال (٤ محطّات)', 'قصة ← بطاقات ← تجربة ← تحدّي، يقوده زيكو!', 'العب وتعلّم', '/kids/laam-kids', 'live')}
       ${ecard('#2563eb', '📂', 'مكتبة الملفات (PDF/Word/Excel)', 'ارفع ملف درس وحوّله تلقائيًّا لدرس تفاعلي.', 'ارفع درسًا', '/files', '')}
       ${ecard('#0f5132', '🕌', 'تحفيظ القرآن الكريم', 'طرق الحفظ + الآيات والتفسير + عرض سينمائي.', 'ابدأ الحفظ', '/quran', '')}
-      ${ecard('#a855f7', '🌙', 'اللام الشمسية والقمرية', 'القاعدتان والعائلتان مع لعبة تمييز ممتعة.', 'ابدأ الدرس', '/laam', '')}
+      ${ecard('#a855f7', '🌙', 'اللام القمرية والشمسية (وحدة متكاملة)', 'قصة وقاعدة وأمثلة وألعاب واختبار وشهادة.', 'ابدأ الوحدة', '/laam-unit', 'live')}
       ${ecard('#2ecc71', '🧠', 'لعبة الذاكرة: المرادفات والأضداد', 'طابِق الكلمة بمرادفها أو بعكسها.', 'العب الآن', '/memory', '')}
       ${ecard('#f6c343', '🔗', 'لعبة التوصيل: الكلمة وصورتها', 'وصّل الكلمة بمرادفها أو عكسها بالصور.', 'العب الآن', '/connect', '')}
       ${ecard('#8b5cf6', '🖊️', 'السبّورة الرقمية الحرّة', 'شرح وكتابة ورسم حرّ مع أدوات المعلّم.', 'افتح السبّورة', '/board', '')}
@@ -500,6 +503,7 @@ async function boardPage(type) {
   document.documentElement.classList.add('dashmode');
   // أُلغيت الأنواع الأخرى (كانبان/اللانهائية/المصفوفة) من الواجهة؛ /board يفتح السبّورة التفاعلية مباشرةً.
   // ملفاتها ودوالها (renderKanban/renderMatrix/renderCanvas) باقية كما هي دون حذف، لكن بلا وصول من الواجهة.
+  document.documentElement.classList.add('immersive');
   app.innerHTML = `<div class="wbframe"><iframe src="/whiteboard.html" title="السبورة التفاعلية اللانهائية"></iframe><a class="wbexit" href="/" data-link title="رجوع للرئيسية">✕</a></div>`;
 }
 // منتقي نوع السبورة: المعلم يختار، مع إبقاء السبورة الحالية كخيار

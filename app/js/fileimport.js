@@ -37,7 +37,7 @@ function store() { try { return JSON.parse(localStorage.getItem('imt_files') || 
 function setStore(a) { try { localStorage.setItem('imt_files', JSON.stringify(a)); } catch { /* قد تمتلئ */ } }
 
 export function fileLibraryPage() {
-  document.documentElement.classList.add('dashmode');
+  document.documentElement.classList.add('dashmode', 'immersive');
   const app = $('#app');
   app.innerHTML = `<div class="dashpage"><div class="dashin filib">
     <div class="eduhdr"><span class="eduhdr-orn">۞</span><div class="eduhdr-t">📚 مكتبة الملفات — ارفع درسًا بصيغة PDF أو Word أو Excel</div><span class="eduhdr-orn">۞</span></div>

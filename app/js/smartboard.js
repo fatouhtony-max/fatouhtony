@@ -109,7 +109,7 @@ export function smartBoardPage(id) {
     }
   } catch { /* تجاهل */ }
   S = { id: key, L: SMART_LESSONS[key], stars: loadStars()[key] || 0, timer: 0, tick: null, pen: false, color: '#ffd166', extra: false };
-  document.documentElement.classList.add('dashmode');
+  document.documentElement.classList.add('dashmode', 'immersive');
   render();
   clearInterval(S.tick); S.tick = setInterval(() => { S.timer++; const t = $('#sb-time'); if (t) t.textContent = fmt(S.timer); }, 1000);
 }
