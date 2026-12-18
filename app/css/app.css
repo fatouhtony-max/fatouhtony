@@ -1018,6 +1018,41 @@ html.immersive #loginquick{display:none}
 .lu-sum-c ul{color:#dbe6ff;line-height:1.9;padding-inline-start:20px;margin:8px 0 0}
 .lu-wk{color:#dbe6ff;line-height:2.1;padding-inline-start:20px}
 @media print{.lu-top,.lu-tabs,.lu-guide,.lu-row{display:none!important}.lu-card{border:none}}
+/* ===== الوضع السينمائي للام ===== */
+.luc{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;overflow:auto}
+.luc.light-night{background:radial-gradient(70vmax 60vmax at 50% 25%,#17305e,#0a1430 50%,#060b1c)}
+.luc.light-gold{background:radial-gradient(70vmax 60vmax at 50% 25%,#5a3a12,#2a1c0c 50%,#140c04)}
+.luc.light-twilight{background:radial-gradient(70vmax 60vmax at 50% 25%,#3d2a66,#221840 50%,#0f0a20)}
+.luc-close{position:absolute;top:14px;inset-inline-start:14px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:20px;cursor:pointer;z-index:2}
+.luc-count{position:absolute;top:18px;inset-inline-end:18px;color:rgba(255,255,255,.7);font-weight:800}
+.luc-stage{display:flex;align-items:stretch;gap:14px;flex-wrap:wrap;justify-content:center;animation:hzc-in .5s ease both}
+.luc-card{--c:#7cc0ff;flex:1;min-width:230px;max-width:340px;text-align:center;background:rgba(10,16,32,.5);border:2px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:22px;padding:20px;backdrop-filter:blur(6px);transition:border-color .3s,box-shadow .3s}
+.luc-card.q{--c:#60a5fa}.luc-card.s{--c:#f59e0b}
+.luc-card.done{border-color:var(--c);box-shadow:0 0 40px color-mix(in srgb,var(--c) 40%,transparent)}
+.luc-emo{font-size:46px}
+.luc-tag{color:var(--c);font-weight:900;font-size:15px;margin:4px 0}
+.luc-word{font-size:clamp(30px,7vw,52px);font-weight:900;color:#fff;margin:10px 0;min-height:1.4em;animation:luc-fade .5s ease}
+@keyframes luc-fade{from{opacity:0;transform:translateY(8px) scale(.96);filter:blur(3px)}to{opacity:1;filter:blur(0)}}
+.luc-chip{display:inline-block;background:color-mix(in srgb,var(--c) 20%,#0b1326);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);color:#fff;font-weight:800;font-size:13px;padding:5px 12px;border-radius:999px;opacity:0;transform:scale(.9);transition:.35s}
+.luc-chip.show{opacity:1;transform:scale(1)}
+.luc-say{display:block;margin:12px auto 0;cursor:pointer;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;font:inherit;font-weight:800;border-radius:12px;padding:8px 16px}
+.luc-vs{align-self:center;font-size:30px;color:rgba(255,255,255,.5)}
+.luc-hint{color:rgba(255,255,255,.75);font-weight:700;text-align:center;max-width:640px}
+.luc-cmp-wrap{width:min(680px,96vw)}
+.luc-cmp{width:100%;border-collapse:collapse;font-size:13px;background:rgba(10,16,32,.4);border-radius:12px;overflow:hidden}
+.luc-cmp th,.luc-cmp td{border:1px solid rgba(255,255,255,.1);padding:7px 9px;text-align:center;color:#eaf1ff}
+.luc-cmp tr{opacity:0;transform:translateY(6px);animation:luc-row .4s ease forwards;animation-delay:var(--d,0ms)}
+@keyframes luc-row{to{opacity:1;transform:none}}
+.luc-cmp tr.h th{background:rgba(255,255,255,.08);color:#ffd166;font-weight:900}
+.luc-cmp td.q{color:#9ec5ff}.luc-cmp td.s{color:#ffc670}
+.luc-cmp tr:not(.h):hover td{background:rgba(255,255,255,.06)}
+.luc-bar{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;background:rgba(5,8,18,.6);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px}
+.luc-b{cursor:pointer;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:11px;padding:9px 13px;font:inherit;font-weight:800;font-size:13px}
+.luc-b:hover{background:rgba(255,255,255,.2)}
+@media(prefers-reduced-motion:reduce){.luc-word,.luc-stage,.luc-cmp tr{animation:none;opacity:1;transform:none}}
+/* جدول مقارنة أنعم في تبويب القاعدة */
+.lu-cmp tr:not(.h):hover td{background:#17223f}
+.lu-cmp tr{transition:background .2s}
 /* ===== وحدة الحروف الهجائية + الوضع السينمائي ===== */
 .hz-introrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 .hz-cine-all{flex:none}
