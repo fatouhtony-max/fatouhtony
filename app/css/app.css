@@ -1119,6 +1119,65 @@ html.immersive #loginquick{display:none}
 .mad-pit b{color:#ff9a9a;display:block}.mad-pit span{color:#ffd166;font-weight:800;font-size:14px}.mad-pit p{color:#dbe6ff;font-size:12.5px;margin:5px 0 0;line-height:1.6}
 .mad-qword{font-size:34px;font-weight:900;color:#fff;margin:6px 0;display:flex;gap:10px;align-items:center;justify-content:center}
 .luc-qopts.row{flex-direction:row;flex-wrap:wrap;justify-content:center;width:auto}
+/* ===== وحدة التنوين: التلوين الإلزامي بالأجزاء + وضع المعلّم ===== */
+.tseg-target{color:#ff5a5a;font-weight:900;text-shadow:0 0 10px rgba(255,90,90,.35)}
+.tseg-extra{color:#5aa9ff;font-weight:900;position:relative}
+.tseg-extra::after{content:'';position:absolute;inset-inline:0;bottom:-6px;height:4px;border-radius:3px;background:linear-gradient(90deg,transparent,#5aa9ff,transparent);animation:mad-stretch 1.6s ease-in-out infinite}
+.tseg-rest{color:#e8eefc}.tseg-off{color:#e8eefc}
+.lu-btn2{cursor:pointer;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;font:inherit;font-weight:800;border-radius:14px;padding:10px 18px}
+.lu-btn2:hover{background:rgba(255,255,255,.14)}
+.tw-types{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.tw-typec{background:#0e1830;border:1px solid #243357;border-radius:14px;padding:12px 18px;text-align:center}
+.tw-typeg{font-size:40px;font-weight:900;color:#ffd166;display:block;line-height:1}
+.tw-typec b{color:#fff;display:block;margin:4px 0}.tw-types-h{color:#9fb0d8;font-size:12px}
+.tw-tag{color:#ffd166;font-weight:900;font-size:18px}
+.tw-bigglyph{font-size:clamp(90px,22vw,170px);font-weight:900;color:#ffd166;line-height:1;text-shadow:0 0 36px rgba(255,209,102,.45)}
+.tw-sound{margin:8px 0}
+.tw-say{cursor:pointer;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;font:inherit;font-weight:900;font-size:22px;border-radius:14px;padding:8px 18px}
+.tw-say.sm{font-size:14px;padding:4px 10px}
+.tw-rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;width:min(700px,94vw)}
+.tw-rule{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-inline-start:4px solid #22c55e;border-radius:12px;padding:12px}
+.tw-rule b{color:#7be3a3}.tw-rule p{color:#dbe6ff;font-size:13px;margin:6px 0 0;line-height:1.7}
+.tw-legend{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:800;margin-bottom:8px}
+.tw-exlist{display:flex;flex-direction:column;gap:10px;width:100%}
+.tw-exc{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px}
+.tw-exw{font-size:30px;font-weight:900;display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap}
+.tw-syl{display:flex;gap:4px;align-items:center;justify-content:center;margin-top:6px;font-size:20px;font-weight:800}
+.tw-syl i{color:#5f6b8c;font-style:normal}
+.tw-note{color:#9fb0d8;font-size:12.5px;text-align:center;margin-top:5px;line-height:1.6}
+.tw-qword{font-size:34px;font-weight:900;color:#fff;margin:6px 0;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.tw-badge{font-size:11px;font-weight:800;border-radius:8px;padding:2px 8px;vertical-align:middle}
+.tw-badge.add{background:rgba(34,197,94,.18);color:#7be3a3;border:1px solid rgba(34,197,94,.4)}
+.tw-badge.no{background:rgba(255,255,255,.08);color:#cdd8f2;border:1px solid rgba(255,255,255,.2)}
+.tw-badge.mine{background:rgba(255,209,102,.18);color:#ffd166;border:1px solid rgba(255,209,102,.4)}
+/* أزرار المعلّم */
+.tw-add{cursor:pointer;background:rgba(34,197,94,.16);border:1px solid rgba(34,197,94,.45);color:#7be3a3;font:inherit;font-weight:800;font-size:13px;border-radius:12px;padding:6px 12px;margin-inline-start:auto}
+.tw-ed{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.tw-ed.confirm{color:#ffd166;align-items:center;font-weight:800}
+.tw-edb{cursor:pointer;background:rgba(90,169,255,.14);border:1px solid rgba(90,169,255,.4);color:#9fccff;font:inherit;font-weight:800;font-size:13px;border-radius:10px;padding:5px 12px}
+.tw-del{cursor:pointer;background:rgba(255,90,90,.14);border:1px solid rgba(255,90,90,.4);color:#ff9a9a;font:inherit;font-weight:800;font-size:13px;border-radius:10px;padding:5px 12px}
+/* لوحة إدارة المعلّم */
+.twp{position:fixed;inset:0;z-index:240;background:rgba(6,10,24,.92);display:flex;align-items:center;justify-content:center;padding:14px}
+.twp-box{background:linear-gradient(165deg,#111c3c,#0a1226);border:1px solid #27365f;border-radius:18px;width:min(760px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.twp-top{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #27365f}
+.twp-top h3{margin:0;color:#ffd166;font-size:17px}
+.twp-tools{display:flex;gap:10px;padding:12px 18px;flex-wrap:wrap;border-bottom:1px solid #1c2a4d}
+.twp-scroll{overflow:auto;padding:14px 18px}
+.twp-sec{margin-bottom:16px}
+.twp-sh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.twp-sh b{color:#eaf1ff;font-size:15px}
+.twp-item{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 12px;margin-bottom:7px;font-size:22px}
+.twp-item .tw-ed{margin:0 0 0 auto}
+/* نموذج الإضافة/التعديل */
+.tw-modal{position:fixed;inset:0;z-index:260;background:rgba(6,10,24,.78);display:flex;align-items:center;justify-content:center;padding:14px}
+.tw-mbox{background:linear-gradient(165deg,#13203f,#0b1326);border:1px solid #2b3c66;border-radius:18px;width:min(520px,96vw);max-height:92vh;overflow:auto;padding:18px}
+.tw-mbox h4{margin:0 0 12px;color:#ffd166}
+.tw-mbox label{display:block;color:#cdd8f2;font-size:13px;font-weight:700;margin-bottom:10px}
+.tw-i{display:block;width:100%;margin-top:5px;background:#0a1430;border:1px solid #2b3c66;border-radius:10px;color:#fff;font:inherit;font-size:16px;padding:9px 11px;box-sizing:border-box}
+.tw-segb{border:1px solid #2b3c66;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.tw-segb legend{color:#7be3a3;font-size:13px;font-weight:800;padding:0 6px}
+.tw-prev{margin-top:6px;font-size:24px;font-weight:900;color:#9fb0d8;min-height:30px}
+.tw-mrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
 /* جدول مقارنة أنعم في تبويب القاعدة */
 .lu-cmp tr:not(.h):hover td{background:#17223f}
 .lu-cmp tr{transition:background .2s}
