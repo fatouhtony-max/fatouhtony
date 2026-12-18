@@ -1208,6 +1208,9 @@ html.immersive #loginquick{display:none}
 .hzc .hzc-card,.luc .luc-mid{transform:scale(var(--cin-card-scale,1));transform-origin:center top}
 .hzc .hzc-glyph,.luc .mad-bigglyph,.luc .tw-bigglyph,.luc .lu-twin{display:inline-block;transform:scale(var(--cin-glyph-scale,1));transform-origin:center}
 .luc .qkc-aya{font-size:calc(clamp(26px,5vw,44px)*var(--cin-glyph-scale,1))}
+.luc .thc-card{transform:scale(var(--cin-card-scale,1));transform-origin:center}
+.luc .mad-bigword{font-size:calc(clamp(26px,4.6vw,46px)*var(--cin-glyph-scale,1))}
+.cin-has-cardbg .thc-card{background:var(--cin-card-bg)!important}
 .cin-has-letter .hzc-glyph,.cin-has-letter .mad-bigglyph,.cin-has-letter .tw-bigglyph,.cin-has-letter .tw-typeg,.cin-has-letter .mad-sisg,.cin-has-letter .qkc-aya{color:var(--cin-letter)!important}
 .cin-has-cardbg .hzc-card,.cin-has-cardbg .mad-exc,.cin-has-cardbg .tw-exc,.cin-has-cardbg .luc-cert2,.cin-has-cardbg .tw-typec,.cin-has-cardbg .mad-sis,.cin-has-cardbg .qkc-card{background:var(--cin-card-bg)!important}
 .hzc.cin-stage-custom,.luc.cin-stage-custom{background:var(--cin-stage,#0b1020)!important}
@@ -2270,3 +2273,27 @@ html.lightskin .lsa{background:var(--surf);color:var(--ink)}
 .qk-confetti{position:fixed;inset:0;z-index:300;pointer-events:none;overflow:hidden}
 .qk-confetti i{position:absolute;top:-10px;width:10px;height:14px;border-radius:2px;animation:qkfall 2s linear forwards}
 @keyframes qkfall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+
+/* ======================= مسرح الكلمات السينمائي (المدود) ======================= */
+.thc-top{display:flex;flex-direction:column;gap:8px;align-items:center;padding:56px 10px 6px}
+.thc-seg{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.thc-b{cursor:pointer;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#eaf1ff;font:inherit;font-weight:800;font-size:14px;border-radius:11px;padding:8px 14px}
+.thc-b.sm{font-size:12.5px;padding:6px 11px}
+.thc-b:hover{background:rgba(255,255,255,.16)}
+.thc-b.on{background:linear-gradient(135deg,#1f9d63,#0f5132);border-color:#1f9d63;color:#fff}
+.thc-grid{flex:1;display:grid;gap:18px;align-content:center;justify-items:center;padding:10px clamp(12px,4vw,60px);overflow:auto}
+.thc-grid.g1{grid-template-columns:1fr}
+.thc-grid.g4{grid-template-columns:1fr 1fr}
+.thc-grid.g6{grid-template-columns:repeat(3,1fr)}
+@media(max-width:900px){.thc-grid.g6{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.thc-grid.g4,.thc-grid.g6{grid-template-columns:1fr}}
+.thc-card{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:clamp(16px,3vw,34px);display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:560px;box-shadow:0 10px 36px rgba(0,0,0,.3)}
+.thc-grid.g1 .thc-card{max-width:760px;padding:clamp(24px,5vw,56px)}
+.mad-bigword{margin:0;font-weight:900;line-height:1.9;text-align:center;display:flex;flex-direction:row-reverse;flex-wrap:wrap;justify-content:center;gap:0;direction:rtl}
+.thc-meta{display:flex;align-items:center;gap:10px}
+.thc-tag{font-size:12px;font-weight:800;color:#9fb0d8;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:9px;padding:3px 10px}
+/* عناصر المسرح المستقل لكل مد */
+.mad-rulebox{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);border-radius:12px;padding:10px 14px;color:#cdeedd;font-size:14px;line-height:1.8;max-width:640px}
+.mad-compare-mini{color:#dbe6ff;font-size:13.5px;line-height:1.7}
+.mad-mini-ex{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.mad-chip{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:6px 12px;font-weight:900;font-size:20px}

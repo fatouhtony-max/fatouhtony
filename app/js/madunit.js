@@ -6,8 +6,11 @@
 // rest محايد فاتح — مع زر تبديل لإظهار/إخفاء التلوين للاختبار.
 // ================================================================
 import { MAD } from './mad-data.js';
+import { MAD_WORDS, MAD_CATS } from './mad-words.js';
 import { guideHTML } from './characters.js';
 import { CC } from './cinema-controls.js';
+
+const MADSEL = [['mad-alif', 'المد بالألف', 'ا'], ['mad-waw', 'المد بالواو', 'و'], ['mad-ya', 'المد بالياء', 'ي']];
 
 const CFG = MAD.module.cinemaDefaults;
 const V = MAD.vowels;
@@ -38,7 +41,7 @@ function colorSyl(syl, madGlyph) {
 
 let S = null;
 export function madUnitPage() {
-  S = { color: true, cine: null };
+  S = { color: true, cine: null, th: null };
   document.documentElement.classList.add('dashmode', 'immersive');
   $('#app').innerHTML = `<div class="dashpage"><div class="dashin lu">
     <div class="lu-top">
@@ -48,8 +51,8 @@ export function madUnitPage() {
     <div class="lu-card">
       ${guide('greet', 'happy', esc(MAD.storyIntro.narrative))}
       <div class="mad-sisters">${V.map((v) => `<div class="mad-sis"><span class="mad-sisg">${esc(v.glyph)}</span><b>${esc(v.name)}</b><span class="mad-sisv">تحبّ ${esc(v.matchingShortVowel.name)}</span></div>`).join('')}</div>
-      <div class="lu-row"><button class="lu-btn" id="mad-play">🎬 ابدأ الرحلة السينمائية المتكاملة</button></div>
-      <p class="khint">القصة والحروف والأمثلة والألعاب والاختبار… كلها داخل الوضع السينمائي.</p>
+      <div class="lu-row"><button class="lu-btn" id="mad-play">🎬 الرحلة السينمائية (الدرس الكامل)</button><button class="lu-btn2" id="mad-theater">🎞️ سينما الكلمات (أكثر من ٣٠٠ كلمة)</button></div>
+      <p class="khint">الدرس: القصة والحروف والأمثلة والألعاب والاختبار. وسينما الكلمات: اختر المدّ ونوع الكلمة وعدد المربعات.</p>
     </div>
   </div></div>`;
   bindOnce();
@@ -97,10 +100,13 @@ function madScene(k) {
     return `<div class="luc-inner luc-mid">
       <div class="mad-tag">${esc(v.name)}</div>
       <div class="mad-bigglyph">${esc(v.glyph)}<span class="mad-bar"></span></div>
+      <div class="mad-rulebox">📌 القاعدة: حرفُ ${esc(v.name.replace('المد ب', ''))} مدٌّ طويلٌ يسبقه حرفٌ ممدودٌ بـ${esc(m.name)} (${esc(m.mark)})، وهو خالٍ من الحركات.</div>
       <div class="mad-morph"><button class="mad-say" data-mc="saysh">${esc(m.shortSample)}</button><span class="mad-arrow">⟵ يمتدّ</span><button class="mad-say long" data-mc="saylong">${esc(m.longSample)} 🔊</button></div>
+      <div class="mad-compare-mini">الحركةُ القصيرةُ نبضةٌ (${esc(m.shortSample)})، والمدُّ امتدادٌ مضاعفٌ (${esc(m.longSample)}).</div>
       <div class="mad-hook">🎬 ${esc(v.cinemaScene.hook)}</div>
-      <ul class="mad-cond">${v.conditions.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-      <div class="luc-simbar"><button class="luc-b" data-mc="vprev">⟶</button><span class="luc-scenen">${toArNum(c.vi + 1)}/${toArNum(V.length)}</span><button class="luc-b" data-mc="vnext">⟵</button></div></div>`; }
+      <ul class="mad-cond"><b>شروطه:</b>${v.conditions.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+      <div class="mad-mini-ex">${v.examples.slice(0, 3).map((ex) => `<span class="mad-chip">${colorWord(ex.word, ex.mamdood, v.glyph)}</span>`).join('')}</div>
+      <div class="luc-simbar"><button class="luc-b" data-mc="vprev">⟶</button><span class="luc-scenen">مدّ ${toArNum(c.vi + 1)}/${toArNum(V.length)}</span><button class="luc-b" data-mc="vnext">⟵</button></div></div>`; }
   if (k === 'examples') { const v = V[c.vi];
     return `<div class="luc-inner">
       <div class="mad-legend"><span class="mseg-mamdood">الممدود</span> <span class="mseg-mad">حرف المد</span> <span class="mseg-rest">الباقي</span></div>
@@ -133,6 +139,62 @@ function gPick(ans) { const c = S.cine; const it = c.gw[c.gi]; const ok = ans ==
 function qAns(ans) { const c = S.cine; const q = MAD.quizBank[c.qi]; const ok = (ans === 1) === q.hasMad; if (ok) c.qscore++; c.qfb = (ok ? '<span class="ok">أحسنت! ✔️ </span>' : '<span class="bad">لا بأس 🌱 </span>') + esc(q.reason); document.querySelectorAll('.luc-qopt').forEach((b) => { b.disabled = true; }); drawCine(); setTimeout(() => { if (S.cine) { S.cine.qi++; S.cine.qfb = ''; drawCine(); } }, 2000); }
 function closeCine() { const c = S.cine; if (c) { if (c.timer) clearTimeout(c.timer); CC.stopAuto(); c.ov.remove(); S.cine = null; } }
 
+// ================= مسرح الكلمات السينمائي (بنك ٣٠٠+ كلمة) =================
+function colorSegs(segments) {
+  if (!S.color) return `<span class="mseg-off">${esc(segments.map((s) => s.text).join(''))}</span>`;
+  return segments.map((s) => `<span class="mseg-${s.role}">${esc(s.text)}</span>`).join('');
+}
+function theaterWords() { const list = MAD_WORDS[S.th.madId] || []; return S.th.cat === 'الكل' ? list : list.filter((w) => w.lengthCategory === S.th.cat); }
+function openTheater() {
+  closeTheater(); closeCine();
+  const ov = document.createElement('div'); ov.id = 'luc'; document.body.appendChild(ov);
+  S.th = { madId: 'mad-alif', cat: 'الكل', count: 1, page: 0, light: 'gold', ov };
+  drawTheater();
+  if (!CC.get().manual) CC.startAuto(thNav, 6000);
+}
+function thCard(w) {
+  return `<div class="thc-card"><p class="mad-bigword">${colorSegs(w.segments)}</p>
+    <div class="thc-meta"><span class="thc-tag">${esc(w.lengthCategory)}${w.hasMultipleMads ? ' · متعددة' : ''}</span><button class="mad-say sm" data-say="${esc(w.word)}">🔊</button></div></div>`;
+}
+function drawTheater() {
+  const t = S.th; if (!t) return;
+  const words = theaterWords(); const per = t.count; const pages = Math.max(1, Math.ceil(words.length / per));
+  if (t.page >= pages) t.page = 0; const slice = words.slice(t.page * per, t.page * per + per);
+  t.ov.className = `luc light-${t.light}`;
+  t.ov.innerHTML = `
+    <button class="luc-close" data-th="close" title="إغلاق (Esc)">✕</button>
+    ${CC.arrowsHTML()}${CC.panelHTML()}
+    <div class="thc-top">
+      <div class="thc-seg" role="group" aria-label="نوع المد">${MADSEL.map(([id, nm]) => `<button class="thc-b${t.madId === id ? ' on' : ''}" data-th="mad:${id}">${esc(nm)}</button>`).join('')}</div>
+      <div class="thc-seg" role="group" aria-label="نوع الكلمة">${MAD_CATS.map((cc) => `<button class="thc-b sm${t.cat === cc ? ' on' : ''}" data-th="cat:${esc(cc)}">${esc(cc)}</button>`).join('')}</div>
+      <div class="thc-seg" role="group" aria-label="عدد المربعات">${[1, 4, 6].map((n) => `<button class="thc-b sm${per === n ? ' on' : ''}" data-th="count:${n}">${toArNum(n)}▦</button>`).join('')}</div>
+    </div>
+    <div class="thc-grid g${per}">${slice.map((w) => thCard(w)).join('') || '<p class="luc-hint">لا كلمات في هذه الفئة.</p>'}</div>
+    <div class="luc-bar">
+      <button class="luc-b" data-th="prev">⟶ السابق</button>
+      <button class="luc-b" data-th="color">${S.color ? '🎨 إخفاء التلوين' : '🎨 إظهار التلوين'}</button>
+      <span class="luc-scenen">صفحة ${toArNum(t.page + 1)}/${toArNum(pages)} · ${toArNum(words.length)} كلمة</span>
+      ${CC.autoBtn()}
+      <button class="luc-b" data-th="light">💡 ${t.light === 'night' ? 'ليلي' : t.light === 'gold' ? 'ذهبي' : 'شفق'}</button>
+      <button class="luc-b" data-th="next">التالي ⟵</button>
+    </div>`;
+  CC.applyVars(t.ov);
+}
+function thNav(d) { const t = S.th; if (!t) return; const words = theaterWords(); const pages = Math.max(1, Math.ceil(words.length / t.count)); t.page = (t.page + d + pages) % pages; drawTheater(); }
+const THCTX = () => ({ overlay: S.th.ov, onNav: thNav, redraw: drawTheater, interval: 6000 });
+function closeTheater() { if (S.th) { CC.stopAuto(); S.th.ov.remove(); S.th = null; } }
+function thCtl(a) {
+  const t = S.th; if (!t) return;
+  if (a === 'close') return closeTheater();
+  if (a === 'prev') return thNav(-1);
+  if (a === 'next') return thNav(1);
+  if (a === 'color') { S.color = !S.color; return drawTheater(); }
+  if (a === 'light') { const ks = ['night', 'gold', 'twilight']; t.light = ks[(ks.indexOf(t.light) + 1) % 3]; return drawTheater(); }
+  if (a.startsWith('mad:')) { t.madId = a.slice(4); t.page = 0; return drawTheater(); }
+  if (a.startsWith('cat:')) { t.cat = a.slice(4); t.page = 0; return drawTheater(); }
+  if (a.startsWith('count:')) { t.count = +a.slice(6); t.page = 0; return drawTheater(); }
+}
+
 function madCtl(a) {
   const c = S.cine; if (!c) return;
   if (a === 'close') return closeCine();
@@ -156,11 +218,14 @@ function bindOnce() {
   document.addEventListener('click', (e) => {
     if (!S) return;
     if (e.target.closest('#mad-play')) { openCine(); return; }
+    if (e.target.closest('#mad-theater')) { openTheater(); return; }
     const say = e.target.closest('.luc [data-say]'); if (say) { speak(say.dataset.say); return; }
-    const cc = e.target.closest('[data-cc]'); if (cc && S.cine) { CC.handle(cc.dataset.cc, CCTX()); return; }
+    const cc = e.target.closest('[data-cc]'); if (cc && (S.cine || S.th)) { CC.handle(cc.dataset.cc, S.th ? THCTX() : CCTX()); return; }
+    const th = e.target.closest('[data-th]'); if (th) { thCtl(th.dataset.th); return; }
     const mc = e.target.closest('[data-mc]'); if (mc) { madCtl(mc.dataset.mc); return; }
   });
   addEventListener('keydown', (e) => {
+    if (S && S.th) { if (e.key === 'Escape') closeTheater(); else if (e.key === 'ArrowRight') thNav(-1); else if (e.key === 'ArrowLeft') thNav(1); else if (e.key === ' ') { e.preventDefault(); const w = theaterWords()[S.th.page * S.th.count]; if (w) speak(w.word); } return; }
     if (!S || !S.cine) { if (e.key === 'Escape' && S) { const x = $('.lu-x'); if (x) x.click(); } return; }
     if (e.key === 'Escape') closeCine(); else if (e.key === 'ArrowRight') sceneNav(-1); else if (e.key === 'ArrowLeft') sceneNav(1);
     else if (e.key === ' ') { e.preventDefault(); const k = SCENES[S.cine.scene].k; if (k === 'letters' || k === 'examples') speak(V[S.cine.vi].matchingShortVowel.longSample); }
