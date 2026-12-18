@@ -120,51 +120,80 @@ const PAIRS = [
   { q: { parts: 'الْ + كِتاب', full: 'الْكِتاب', emo: '📖' }, s: { parts: 'الـ + رُمّان', full: 'الرُّمّان', emo: '🍈' } },
   { q: { parts: 'الْ + وَرْدَة', full: 'الْوَرْدَة', emo: '🌹' }, s: { parts: 'الـ + نَجْم', full: 'النَّجْم', emo: '⭐' } },
 ];
-function openCine(auto = true) {
+// مشغّل مشاهد سينمائي متكامل: الدرس والألعاب والأسئلة كلها داخل المسرح
+const SCENES = [{ k: 'story', n: 'القصة' }, { k: 'sim', n: 'المحاكاة' }, { k: 'examples', n: 'الأمثلة' }, { k: 'game', n: 'اللعبة' }, { k: 'quiz', n: 'الاختبار' }, { k: 'finale', n: 'الختام' }];
+function openCine() {
   closeCine();
-  const ov = document.createElement('div'); ov.id = 'luc'; ov.className = 'luc light-night';
-  document.body.appendChild(ov);
-  S.cine = { pair: 0, phase: 'parts', light: 'night', auto, timer: null, ov };
+  const ov = document.createElement('div'); ov.id = 'luc'; document.body.appendChild(ov);
+  S.cine = { scene: 0, pair: 0, phase: 'parts', light: 'night', auto: false, timer: null, ov,
+    gw: shuffle([...LAAM.examplesQ.map(([w]) => ({ w, t: 'q' })), ...LAAM.examplesS.map(([w]) => ({ w, t: 's' }))]).slice(0, 6), gi: 0, gscore: 0, gfb: '',
+    qi: 0, qscore: 0, qfb: '', qdone: false };
   drawCine();
-  if (auto) S.cine.timer = setTimeout(stepCine, 1700);
 }
 function drawCine() {
-  const c = S.cine; if (!c) return; const P = PAIRS[c.pair], full = c.phase === 'full';
+  const c = S.cine; if (!c) return; const sc = SCENES[c.scene];
   c.ov.className = `luc light-${c.light}`;
   c.ov.innerHTML = `
     <button class="luc-close" data-lc="close" title="إغلاق (Esc)">✕</button>
-    <div class="luc-count">${toArNum(c.pair + 1)} / ${toArNum(PAIRS.length)}</div>
-    <div class="luc-stage">
-      <div class="luc-card q${full ? ' done' : ''}"><div class="luc-emo">${P.q.emo}</div><div class="luc-tag">اللام القمرية</div>
-        <div class="luc-word" key="${c.phase}">${esc(full ? P.q.full : P.q.parts)}</div>
-        <div class="luc-chip ${full ? 'show' : ''}">تُنطق بوضوح • سكون (الْـ) 🌙</div>
-        <button class="luc-say" data-lc="sayq">🔊 استمع</button></div>
-      <div class="luc-vs">↔</div>
-      <div class="luc-card s${full ? ' done' : ''}"><div class="luc-emo">${P.s.emo}</div><div class="luc-tag">اللام الشمسية</div>
-        <div class="luc-word" key="${c.phase}">${esc(full ? P.s.full : P.s.parts)}</div>
-        <div class="luc-chip ${full ? 'show' : ''}">تختفي وتُدغم • شدّة ( ّ ) ☀️</div>
-        <button class="luc-say" data-lc="says">🔊 استمع</button></div>
-    </div>
-    <div class="luc-hint">${full ? 'لاحظ الفرق: اللامُ ظهرَت في القمرية، واختفَت وتشدّدَ الحرفُ في الشمسية.' : 'تدخلُ «الـ» على الكلمة… شاهِد ماذا يحدثُ للّام!'}</div>
-    <div class="luc-cmp-wrap">${smoothCompare()}</div>
+    <div class="luc-dots">${SCENES.map((s, i) => `<span class="luc-dot${i === c.scene ? ' on' : ''}${i < c.scene ? ' done' : ''}" title="${s.n}"></span>`).join('')}</div>
+    <div class="luc-scene">${sceneHTML(sc.k)}</div>
     <div class="luc-bar">
-      <button class="luc-b" data-lc="prev" title="السابق (→)">⟶</button>
-      <button class="luc-b" data-lc="auto">${c.auto ? '⏸ إيقاف' : '▶ تشغيل'}</button>
-      <button class="luc-b" data-lc="replay">🔁 إعادة</button>
+      <button class="luc-b" data-lc="sprev" ${c.scene === 0 ? 'disabled' : ''}>⟶ السابق</button>
+      <span class="luc-scenen">🎬 ${sc.n} · ${toArNum(c.scene + 1)}/${toArNum(SCENES.length)}</span>
       <button class="luc-b" data-lc="light">🎨 ${c.light === 'night' ? 'ليلي 🌙' : c.light === 'gold' ? 'ذهبي 🌅' : 'شفق 🌆'}</button>
-      <button class="luc-b" data-lc="next" title="التالي (←)">⟵</button>
+      <button class="luc-b" data-lc="snext">${c.scene < SCENES.length - 1 ? 'التالي ⟵' : 'إغلاق ✕'}</button>
     </div>`;
+}
+function sceneHTML(k) {
+  const c = S.cine;
+  if (k === 'story') return `<div class="luc-inner">${guide('greet', 'happy', LAAM.story)}
+    <div class="luc-twins2"><div class="luc-tw q"><span>🌙</span><b>القمرية</b><i>ثباتٌ ووضوحٌ — سكونٌ (الْـ)</i></div><div class="luc-tw s"><span>☀️</span><b>الشمسية</b><i>حركةٌ وحرارةٌ — شدّةٌ ( ّ )</i></div></div>
+    <p class="luc-hint">اضغط «التالي» لتبدأ المحاكاة 🎬</p></div>`;
+  if (k === 'sim') { const P = PAIRS[c.pair], full = c.phase === 'full'; return `<div class="luc-inner">
+    <div class="luc-stage">
+      <div class="luc-card q${full ? ' done' : ''}"><div class="luc-emo">${P.q.emo}</div><div class="luc-tag">اللام القمرية</div><div class="luc-word">${esc(full ? P.q.full : P.q.parts)}</div><div class="luc-chip ${full ? 'show' : ''}">تُنطق بوضوح • سكون (الْـ) 🌙</div><button class="luc-say" data-lc="sayq">🔊 استمع</button></div>
+      <div class="luc-vs">↔</div>
+      <div class="luc-card s${full ? ' done' : ''}"><div class="luc-emo">${P.s.emo}</div><div class="luc-tag">اللام الشمسية</div><div class="luc-word">${esc(full ? P.s.full : P.s.parts)}</div><div class="luc-chip ${full ? 'show' : ''}">تختفي وتُدغم • شدّة ( ّ ) ☀️</div><button class="luc-say" data-lc="says">🔊 استمع</button></div>
+    </div>
+    <div class="luc-simbar"><button class="luc-b" data-lc="simprev">⟶</button><button class="luc-b" data-lc="simplay">${c.auto ? '⏸ إيقاف' : '▶ شغّل المحاكاة'}</button><button class="luc-b" data-lc="simnext">⟵</button></div>
+    <div class="luc-cmp-wrap">${smoothCompare()}</div></div>`; }
+  if (k === 'examples') { const ex = [...LAAM.examplesQ.slice(0, 5).map(([w]) => ({ w, t: 'q' })), ...LAAM.examplesS.slice(0, 5).map(([w]) => ({ w, t: 's' }))];
+    return `<div class="luc-inner">${guide('point', 'happy', 'اضغط أيَّ كلمةٍ لتسمعَها 🔊 — الأزرقُ قمريّ، والبرتقاليُّ شمسيّ.')}
+    <div class="luc-exwrap">${ex.map((e) => `<button class="luc-exw ${e.t}" data-say="${esc(e.w)}">${esc(S.teacher ? stripTashkeel(e.w) : e.w)} 🔊</button>`).join('')}</div></div>`; }
+  if (k === 'game') { if (c.gi >= c.gw.length) return `<div class="luc-inner luc-mid">${guide('celebrate', 'love', `أنهيتَ الفرز! نتيجتُك ${toArNum(c.gscore)}/${toArNum(c.gw.length)} ⭐`)}<p class="luc-hint">اضغط «التالي» للاختبار 📝</p></div>`;
+    const it = c.gw[c.gi]; return `<div class="luc-inner luc-mid">${guide('point', 'happy', 'صنّف الكلمةَ: قمرية 🌙 أم شمسية ☀️؟')}
+    <div class="luc-gword">${esc(S.teacher ? stripTashkeel(it.w) : it.w)}</div>
+    <div class="luc-bins"><button class="luc-bin q" data-lc="gbin:q">🌙 قمرية</button><button class="luc-bin s" data-lc="gbin:s">☀️ شمسية</button></div>
+    <div class="luc-gfb">${c.gfb}</div><p class="luc-hint">${toArNum(c.gi + 1)}/${toArNum(c.gw.length)} · ⭐ ${toArNum(c.gscore)}</p></div>`; }
+  if (k === 'quiz') { const A = LAAM.assessment; if (c.qi >= A.length) return `<div class="luc-inner luc-mid">${guide('celebrate', 'love', `تمّ الاختبار! ${toArNum(c.qscore)}/${toArNum(A.length)} ⭐`)}<p class="luc-hint">اضغط «التالي» للختام 🏅</p></div>`;
+    const [q, opts] = A[c.qi]; return `<div class="luc-inner luc-mid">${guide('point', 'happy', esc(q))}
+    <div class="luc-qopts">${opts.map((o, i) => `<button class="luc-qopt" data-lc="qopt:${i}">${esc(o)}</button>`).join('')}</div>
+    <div class="luc-qfb">${c.qfb}</div><p class="luc-hint">سؤال ${toArNum(c.qi + 1)}/${toArNum(A.length)} · ⭐ ${toArNum(c.qscore)}</p></div>`; }
+  // finale
+  const total = c.gw.length + LAAM.assessment.length, score = c.gscore + c.qscore, pct = Math.round((score / total) * 100);
+  return `<div class="luc-inner luc-mid">${guide('celebrate', 'love', 'أتممتَ الرحلةَ السينمائيةَ كاملةً! 🎉')}
+    <div class="luc-cert2"><div class="luc-cert-top">🏅 شهادة إتمام — اللام القمرية والشمسية</div>
+    <div class="luc-cert-score">${toArNum(score)} / ${toArNum(total)} — ${toArNum(pct)}٪</div>
+    <div class="lu-cert-stars">${'⭐'.repeat(Math.max(1, Math.round(pct / 20)))}</div>
+    <p class="luc-hint">${pct >= 60 ? 'عملٌ رائعٌ! 🌟' : 'بدايةٌ طيبةٌ، أعِد الرحلةَ لتتقنَ أكثر 💪'}</p></div>
+    <div class="luc-simbar"><button class="luc-b" data-lc="restart">🔁 إعادة الرحلة</button></div></div>`;
 }
 function smoothCompare() {
   return `<table class="luc-cmp">${LAAM.compare.map((row, i) => `<tr style="--d:${i * 70}ms" class="${i === 0 ? 'h' : ''}">${row.map((cel, j) => `<${i === 0 ? 'th' : 'td'} class="${j === 1 ? 'q' : j === 2 ? 's' : ''}">${esc(cel)}</${i === 0 ? 'th' : 'td'}>`).join('')}</tr>`).join('')}</table>`;
 }
-function stepCine() {
-  const c = S.cine; if (!c) return;
-  if (c.phase === 'parts') { c.phase = 'full'; drawCine(); const P = PAIRS[c.pair]; speak(P.q.full); setTimeout(() => { if (S.cine) speak(PAIRS[S.cine.pair].s.full); }, 1300); if (c.auto) c.timer = setTimeout(stepCine, 3400); }
-  else { c.phase = 'parts'; c.pair = (c.pair + 1) % PAIRS.length; drawCine(); if (c.auto) c.timer = setTimeout(stepCine, 1700); }
+function sceneNav(d) {
+  const c = S.cine; if (!c) return; if (c.timer) { clearTimeout(c.timer); c.timer = null; c.auto = false; }
+  const n = c.scene + d; if (n >= SCENES.length) return closeCine(); if (n < 0) return;
+  c.scene = n; c.phase = 'parts'; c.gfb = ''; c.qfb = ''; drawCine();
 }
-function cineGo(d) { const c = S.cine; if (!c) return; if (c.timer) clearTimeout(c.timer); c.auto = false; c.pair = (c.pair + d + PAIRS.length) % PAIRS.length; c.phase = 'parts'; drawCine(); }
-function cineAuto() { const c = S.cine; if (!c) return; c.auto = !c.auto; if (c.timer) clearTimeout(c.timer); if (c.auto) stepCine(); else drawCine(); }
+function stepSim() {
+  const c = S.cine; if (!c || SCENES[c.scene].k !== 'sim') return;
+  if (c.phase === 'parts') { c.phase = 'full'; drawCine(); speak(PAIRS[c.pair].q.full); setTimeout(() => { if (S.cine) speak(PAIRS[S.cine.pair].s.full); }, 1300); if (c.auto) c.timer = setTimeout(stepSim, 3400); }
+  else { c.phase = 'parts'; c.pair = (c.pair + 1) % PAIRS.length; drawCine(); if (c.auto) c.timer = setTimeout(stepSim, 1700); }
+}
+function simOnce(d) { const c = S.cine; if (c.timer) { clearTimeout(c.timer); c.timer = null; c.auto = false; } c.pair = (c.pair + d + PAIRS.length) % PAIRS.length; c.phase = 'parts'; drawCine(); setTimeout(() => { if (S.cine) { S.cine.phase = 'full'; drawCine(); speak(PAIRS[S.cine.pair].q.full); setTimeout(() => { if (S.cine) speak(PAIRS[S.cine.pair].s.full); }, 1200); } }, 650); }
+function gBin(bin) { const c = S.cine; const it = c.gw[c.gi]; const ok = it.t === bin; if (ok) c.gscore++; speak(it.w); c.gfb = ok ? '<span class="ok">أحسنت! ✔️</span>' : `<span class="bad">الصوابُ: ${it.t === 'q' ? 'قمرية 🌙' : 'شمسية ☀️'}</span>`; drawCine(); setTimeout(() => { if (S.cine) { S.cine.gi++; S.cine.gfb = ''; drawCine(); } }, ok ? 900 : 1500); }
+function qAns(i) { const c = S.cine; const [, opts, a, why] = LAAM.assessment[c.qi]; const ok = i === a; if (ok) c.qscore++; c.qfb = (ok ? '<span class="ok">أحسنت! ✔️ </span>' : `<span class="bad">الصوابُ: «${esc(opts[a])}» — </span>`) + esc(why); drawCine(); document.querySelectorAll('.luc-qopt').forEach((b) => { b.disabled = true; }); setTimeout(() => { if (S.cine) { S.cine.qi++; S.cine.qfb = ''; drawCine(); } }, 1700); }
 function closeCine() { const c = S.cine; if (c) { if (c.timer) clearTimeout(c.timer); c.ov.remove(); S.cine = null; } }
 
 // 2) القاعدة والحروف + فلاش كاردز للـ28 حرفًا
@@ -249,25 +278,29 @@ function bindOnce() {
     if (e.target.closest('#lu-print')) { window.print(); return; }
     const opt = e.target.closest('.lu-topt'); if (opt) { answerTest(+opt.dataset.o, opt); return; }
     if (e.target.closest('#lu-again')) { S.testIdx = 0; S.testScore = 0; renderTestQ(); return; }
-    if (e.target.closest('#lu-cine')) { openCine(true); return; }
+    if (e.target.closest('#lu-cine')) { openCine(); return; }
     const lc = e.target.closest('[data-lc]'); if (lc) { cineCtl(lc.dataset.lc); return; }
   });
   addEventListener('keydown', (e) => {
     if (!S) return;
-    if (S.cine) { if (e.key === 'Escape') closeCine(); else if (e.key === 'ArrowRight') cineGo(-1); else if (e.key === 'ArrowLeft') cineGo(1); else if (e.key === ' ') { e.preventDefault(); speak(PAIRS[S.cine.pair].q.full); } return; }
+    if (S.cine) { if (e.key === 'Escape') closeCine(); else if (e.key === 'ArrowRight') sceneNav(-1); else if (e.key === 'ArrowLeft') sceneNav(1); else if (e.key === ' ') { e.preventDefault(); if (SCENES[S.cine.scene].k === 'sim') speak(PAIRS[S.cine.pair].q.full); } return; }
     if (e.key === 'Escape') { const x = $('.lu-x'); if (x) x.click(); }
   });
 }
 function cineCtl(a) {
   const c = S.cine; if (!c) return;
   if (a === 'close') return closeCine();
-  if (a === 'prev') return cineGo(-1);
-  if (a === 'next') return cineGo(1);
-  if (a === 'auto') return cineAuto();
-  if (a === 'replay') { c.phase = 'parts'; if (c.timer) clearTimeout(c.timer); drawCine(); c.timer = setTimeout(stepCine, 900); return; }
+  if (a === 'sprev') return sceneNav(-1);
+  if (a === 'snext') return sceneNav(1);
+  if (a === 'light') { const ks = ['night', 'gold', 'twilight']; c.light = ks[(ks.indexOf(c.light) + 1) % 3]; return drawCine(); }
+  if (a === 'simplay') { c.auto = !c.auto; if (c.timer) { clearTimeout(c.timer); c.timer = null; } if (c.auto) stepSim(); else drawCine(); return; }
+  if (a === 'simprev') return simOnce(-1);
+  if (a === 'simnext') return simOnce(1);
   if (a === 'sayq') return speak(PAIRS[c.pair].q.full);
   if (a === 'says') return speak(PAIRS[c.pair].s.full);
-  if (a === 'light') { const ks = ['night', 'gold', 'twilight']; c.light = ks[(ks.indexOf(c.light) + 1) % 3]; return drawCine(); }
+  if (a === 'restart') { c.scene = 0; c.gi = 0; c.gscore = 0; c.qi = 0; c.qscore = 0; c.pair = 0; c.phase = 'parts'; return drawCine(); }
+  if (a.startsWith('gbin:')) return gBin(a.slice(5));
+  if (a.startsWith('qopt:')) return qAns(+a.slice(5));
 }
 
 // ألعاب المعمل
