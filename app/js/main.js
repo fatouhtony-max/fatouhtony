@@ -26,7 +26,7 @@ import { laamUnitPage } from './laamunit.js';
 import { hurufUnitPage } from './hurufunit.js';
 import { madUnitPage } from './madunit.js';
 import { tanweenUnitPage } from './tanweenunit.js';
-import { quranPage } from './quran.js';
+import { quranPage } from './quran-kids.js';
 import { openLessonEditor, deleteLesson, lessonFilesView } from './lessonedit.js';
 import { laamPage } from './laam.js';
 import { memoryPage } from './memory.js';

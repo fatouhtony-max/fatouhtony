@@ -36,8 +36,10 @@ const PLAN = [
   ['المراجعة', 'سمّع حفظ اليوم، ثم راجع حفظ الأمس والأسبوع قبل أن تنام.'],
 ];
 
+export const QURAN_SURAHS = SURAHS;
+export const QURAN_METHODS = METHODS;
 const cache = {};
-async function fetchSurah(n) {
+export async function fetchSurah(n) {
   if (cache[n]) return cache[n];
   try { const v = JSON.parse(localStorage.getItem('imt_quran_' + n) || 'null'); if (v && v.length) { cache[n] = v; return v; } } catch { /* تجاهل */ }
   const res = await fetch(`https://api.alquran.cloud/v1/surah/${n}/editions/quran-uthmani,ar.muyassar,ar.alafasy`);
@@ -50,7 +52,7 @@ async function fetchSurah(n) {
   return ayat;
 }
 
-export function quranPage() {
+export function quranLegacyPage() {
   // خط مصحفي جميل (تحسين تدريجي؛ يسقط للخط المتوفر إن تعذّر)
   if (!document.getElementById('amiriq')) {
     const l = document.createElement('link'); l.id = 'amiriq'; l.rel = 'stylesheet';
@@ -58,8 +60,9 @@ export function quranPage() {
     document.head.appendChild(l);
   }
   const opts = SURAHS.map(([n, nm, c]) => `<option value="${n}">${esc(nm)} — ${toAr(c)} آيات</option>`).join('');
-  document.documentElement.classList.add('dashmode');
+  document.documentElement.classList.add('dashmode', 'immersive');
   app.innerHTML = `<div class="dashpage"><div class="dashin"><div class="qpage">
+    <div style="text-align:center;margin-bottom:10px;position:relative;z-index:60"><button class="qbtn" id="qback-kids">↩️ الواجهة التفاعلية</button></div>
     <header class="qhero">
       <span class="qhero-ic">۞</span>
       <h1>درس تحفيظ القرآن الكريم</h1>
@@ -108,6 +111,8 @@ export function quranPage() {
     </section>
   </div></div></div>`;
 
+  const bk = document.getElementById('qback-kids');
+  if (bk) bk.addEventListener('click', () => { import('./quran-kids.js').then((m) => m.quranPage()); });
   const sel = document.getElementById('qsel');
   const box = document.getElementById('qverses');
   const tbtn = document.getElementById('qtest');
