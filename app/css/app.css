@@ -909,6 +909,24 @@ html[data-cardstyle=outline] .ecava i{border-color:var(--c)}
 .qrep-stop{background:linear-gradient(90deg,#e11d48,#9f1239)!important;color:#fff!important}
 .qrep-status{color:#dbe6ff;font-weight:800;font-size:13px}
 .qverse.qreph{outline:3px solid #ffd166;outline-offset:2px;border-radius:12px;background:color-mix(in srgb,#ffd166 14%,transparent);transition:background .2s}
+/* ===== قارئ المحتوى العلمي للدروس الرئيسية ===== */
+.fsub-c{position:relative}
+.fsub-c .fsub-l::after{content:' 📘';font-size:11px;opacity:.7}
+.freader{position:fixed;inset:0;z-index:155;background:rgba(5,9,20,.72);display:grid;place-items:center;padding:16px;backdrop-filter:blur(6px)}
+.freader-card{--c:#6366f1;background:linear-gradient(160deg,#101a30,#0b1326);border:1px solid color-mix(in srgb,var(--c) 45%,#2a3a6a);border-top:5px solid var(--c);border-radius:18px;width:min(640px,96vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;animation:gb-pop .3s ease both}
+.freader-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #223154}
+.freader-ic{font-size:24px}
+.freader-h b{color:#fff;font-size:17px}
+.freader-tag{flex:1;color:#8fa6d8;font-size:12px;font-weight:700}
+.freader-x{cursor:pointer;width:32px;height:32px;border-radius:50%;background:#223154;color:#fff;border:none;font-size:16px;flex:none}
+.freader-body{padding:18px;overflow:auto;color:#dbe6ff;line-height:1.95}
+.freader-body h4{color:var(--c);margin:14px 0 6px;font-size:16px}
+.freader-body h4:first-child{margin-top:0}
+.freader-body p{margin:6px 0}
+.freader-body i{color:#ffd166;font-style:normal;font-weight:700}
+.freader-body b{color:#fff}
+.freader-body ul,.freader-body ol{margin:6px 0;padding-inline-start:22px}
+.freader-body li{margin:5px 0}
 .dsec.dsoon{opacity:.72}
 .dsec{--c:#38bdf8;display:flex;align-items:center;gap:15px;text-decoration:none;color:#eaf0ff;
   background:linear-gradient(170deg,#13224e,#0c1733);border:1px solid color-mix(in srgb,var(--c) 34%,#2a3a6a);
