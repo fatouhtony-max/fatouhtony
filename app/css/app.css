@@ -2297,3 +2297,6 @@ html.lightskin .lsa{background:var(--surf);color:var(--ink)}
 .mad-compare-mini{color:#dbe6ff;font-size:13.5px;line-height:1.7}
 .mad-mini-ex{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
 .mad-chip{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:6px 12px;font-weight:900;font-size:20px}
+
+/* صندوق قاعدة بديل (تنوين الفتح: قاعدة ألف التنوين) */
+.mad-rulebox.alt{background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.35);color:#cfe0ff}
