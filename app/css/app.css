@@ -2300,3 +2300,36 @@ html.lightskin .lsa{background:var(--surf);color:var(--ink)}
 
 /* صندوق قاعدة بديل (تنوين الفتح: قاعدة ألف التنوين) */
 .mad-rulebox.alt{background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.35);color:#cfe0ff}
+
+/* ======================= الوضع السينمائي الغامر الموحّد (edge-to-edge + أشرطة تلقائية) ======================= */
+/* الشبكة ملء الشاشة */
+.luc.thc .thc-grid{position:fixed;inset:0;height:100vh;width:100vw;max-width:none;padding:clamp(10px,2.2vw,30px);gap:clamp(10px,2vw,22px);align-content:stretch;justify-items:stretch;align-items:stretch;overflow:hidden}
+.luc.thc .thc-grid.g1{grid-template-columns:1fr;grid-template-rows:1fr}
+.luc.thc .thc-grid.g4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.luc.thc .thc-grid.g6{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}
+@media(max-width:900px){.luc.thc .thc-grid.g6{grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr)}}
+@media(max-width:560px){.luc.thc .thc-grid.g4{grid-template-columns:1fr;grid-template-rows:repeat(4,1fr)}.luc.thc .thc-grid.g6{grid-template-columns:1fr;grid-template-rows:repeat(6,1fr)}}
+.luc.thc .thc-card{max-width:none;width:100%;height:100%;justify-content:center}
+.luc.thc .mad-bigword{font-size:calc(clamp(30px,6vw,74px)*var(--cin-glyph-scale,1))}
+.luc.thc .thc-grid.g1 .mad-bigword{font-size:calc(clamp(44px,11vw,130px)*var(--cin-glyph-scale,1))}
+.luc.thc .thc-grid.g4 .mad-bigword{font-size:calc(clamp(30px,5.2vw,66px)*var(--cin-glyph-scale,1))}
+.luc.thc .thc-tag{font-size:clamp(12px,1.4vw,16px)}
+.luc.thc .tw-say,.luc.thc .mad-say{font-size:clamp(16px,2vw,22px)}
+/* الشريط العلوي: سطر أفقي واحد زجاجي يختفي تلقائيًا */
+.luc.thc .thc-top{position:fixed;top:0;left:0;right:0;z-index:216;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:10px 54px;justify-content:center;align-items:center;background:rgba(10,16,32,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.12);transform:translateY(-115%);transition:transform .3s ease;scrollbar-width:none}
+.luc.thc .thc-top::-webkit-scrollbar{display:none}
+.luc.thc.cin-top-show .thc-top{transform:none}
+.luc.thc .thc-seg{gap:5px;flex:0 0 auto}
+.luc.thc .thc-seg+.thc-seg{border-inline-start:1px solid rgba(255,255,255,.16);padding-inline-start:8px}
+.luc.thc .thc-b{font-size:12px;padding:6px 11px;white-space:nowrap}
+.luc.thc .thc-b.sm{font-size:11px;padding:5px 9px}
+/* الشريط السفلي: زجاجي يختفي تلقائيًا */
+.luc.thc .luc-bar{position:fixed;left:0;right:0;bottom:0;z-index:216;margin:0;border-radius:0;background:rgba(10,16,32,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.12);transform:translateY(115%);transition:transform .3s ease}
+.luc.thc.cin-bottom-show .luc-bar{transform:none}
+.luc.thc .luc-close{z-index:218}
+/* مقابض صغيرة دائمة (لمس وفأرة) */
+.cin-handle{position:fixed;left:50%;transform:translateX(-50%);z-index:219;background:rgba(10,16,32,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.18);color:#dbe6ff;font:inherit;font-weight:800;font-size:12px;padding:5px 16px;cursor:pointer;opacity:.55;transition:opacity .2s}
+.cin-handle:hover{opacity:1}
+.cin-handle.top{top:0;border-top:none;border-radius:0 0 13px 13px}
+.cin-handle.bot{bottom:0;border-bottom:none;border-radius:13px 13px 0 0}
+.luc.thc.cin-top-show .cin-handle.top,.luc.thc.cin-bottom-show .cin-handle.bot{opacity:0;pointer-events:none}

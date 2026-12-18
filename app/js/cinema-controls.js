@@ -100,6 +100,29 @@ export const CC = {
     return false;
   },
 
+  // الوضع الغامر: إظهار/إخفاء الشريطين العلوي والسفلي تلقائيًا عند حافتي الشاشة
+  immersiveBars(ov) {
+    if (!ov || ov._bars) return; ov._bars = true;
+    const TOP = 90, BOT = 100;
+    const onMove = (e) => {
+      const y = e.clientY, h = window.innerHeight;
+      if (!ov._pinTop) ov.classList.toggle('cin-top-show', y < TOP);
+      if (!ov._pinBot) ov.classList.toggle('cin-bottom-show', y > h - BOT);
+    };
+    ov.addEventListener('pointermove', onMove);
+    ov.addEventListener('pointerleave', () => { if (!ov._pinTop) ov.classList.remove('cin-top-show'); if (!ov._pinBot) ov.classList.remove('cin-bottom-show'); });
+    ov.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') return; const y = e.clientY, h = window.innerHeight; if (y < TOP) ov.classList.toggle('cin-top-show'); else if (y > h - BOT) ov.classList.toggle('cin-bottom-show'); });
+    // لمحة ترحيبية ثم إخفاء
+    ov.classList.add('cin-top-show', 'cin-bottom-show');
+    setTimeout(() => { if (!ov._pinTop) ov.classList.remove('cin-top-show'); if (!ov._pinBot) ov.classList.remove('cin-bottom-show'); }, 2800);
+  },
+  // تثبيت/فكّ الشريط من المقبض (يعمل باللمس والفأرة)
+  pinBar(ov, which) {
+    if (!ov) return;
+    if (which === 'top') { ov._pinTop = !ov._pinTop; ov.classList.toggle('cin-top-show', ov._pinTop); }
+    else { ov._pinBot = !ov._pinBot; ov.classList.toggle('cin-bottom-show', ov._pinBot); }
+  },
+
   // مستمع تمرير/لون حيّ (مرّة واحدة) — تحديث فوري دون إعادة رسم كامل
   ensureInput() {
     if (this._inp) return; this._inp = true;
