@@ -160,7 +160,7 @@ function drawTheater() {
   const t = S.th; if (!t) return;
   const words = theaterWords(); const per = t.count; const pages = Math.max(1, Math.ceil(words.length / per));
   if (t.page >= pages) t.page = 0; const slice = words.slice(t.page * per, t.page * per + per);
-  t.ov.className = `luc light-${t.light}`;
+  t.ov.className = `luc thc light-${t.light}`;
   t.ov.innerHTML = `
     <button class="luc-close" data-th="close" title="إغلاق (Esc)">✕</button>
     ${CC.arrowsHTML()}${CC.panelHTML()}
@@ -178,7 +178,7 @@ function drawTheater() {
       <button class="luc-b" data-th="light">💡 ${t.light === 'night' ? 'ليلي' : t.light === 'gold' ? 'ذهبي' : 'شفق'}</button>
       <button class="luc-b" data-th="next">التالي ⟵</button>
     </div>`;
-  CC.applyVars(t.ov);
+  CC.applyVars(t.ov); CC.immersiveBars(t.ov);
 }
 function thNav(d) { const t = S.th; if (!t) return; const words = theaterWords(); const pages = Math.max(1, Math.ceil(words.length / t.count)); t.page = (t.page + d + pages) % pages; drawTheater(); }
 const THCTX = () => ({ overlay: S.th.ov, onNav: thNav, redraw: drawTheater, interval: 6000 });
@@ -186,6 +186,8 @@ function closeTheater() { if (S.th) { CC.stopAuto(); S.th.ov.remove(); S.th = nu
 function thCtl(a) {
   const t = S.th; if (!t) return;
   if (a === 'close') return closeTheater();
+  if (a === 'bars-top') return CC.pinBar(t.ov, 'top');
+  if (a === 'bars-bot') return CC.pinBar(t.ov, 'bot');
   if (a === 'prev') return thNav(-1);
   if (a === 'next') return thNav(1);
   if (a === 'color') { S.color = !S.color; return drawTheater(); }
