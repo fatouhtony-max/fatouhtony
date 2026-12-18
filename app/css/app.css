@@ -679,6 +679,7 @@ html[data-cardstyle=outline] .ecava i{border-color:var(--c)}
 @media (prefers-reduced-motion:reduce){.fsub{animation:none;opacity:1;transform:none}}
 /* ===== أيقونتا الدخول السريع أعلى اليسار (شكل الأيقونات الجديد) ===== */
 .loginquick{position:fixed;top:14px;left:14px;z-index:58;display:flex;flex-direction:column;gap:9px}
+html.immersive #loginquick{display:none}
 .lqk{--c:#2563eb;display:flex;align-items:center;gap:9px;text-decoration:none;cursor:pointer;
   background:linear-gradient(160deg,color-mix(in srgb,var(--c) 90%,#fff 0%),color-mix(in srgb,var(--c) 72%,#000 18%));
   color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:8px 13px 8px 10px;font-weight:800;font-size:13px;
@@ -927,6 +928,96 @@ html[data-cardstyle=outline] .ecava i{border-color:var(--c)}
 .freader-body b{color:#fff}
 .freader-body ul,.freader-body ol{margin:6px 0;padding-inline-start:22px}
 .freader-body li{margin:5px 0}
+/* ===== وحدة اللام التفاعلية المتكاملة ===== */
+.lu-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.lu-x{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;background:#182544;border:1px solid #2a3a6a;color:#fff;text-decoration:none;font-size:18px}
+.lu-ttl{flex:1;margin:0;font-size:clamp(17px,3vw,24px);font-weight:900;color:var(--ink,#fff)}
+.lu-teach{cursor:pointer;background:#182544;border:1px solid #2a3a6a;color:#dbe6ff;border-radius:11px;padding:8px 13px;font:inherit;font-weight:800;font-size:13px}
+.lu-teach.on{background:linear-gradient(90deg,#ffd166,#f0a500);color:#1a1200;border:none}
+.lu-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.lu-tab{cursor:pointer;background:#131f3c;border:1px solid #223154;color:#9fb0d8;border-radius:999px;padding:7px 14px;font:inherit;font-weight:800;font-size:13px}
+.lu-tab.on{color:#1a1200;background:linear-gradient(90deg,#ffd166,#f0a500);border:none}
+.lu-card{background:linear-gradient(160deg,#131f3c,#0e1830);border:1px solid #243357;border-radius:20px;padding:20px;animation:gb-pop .35s ease both}
+.lu-guide{margin-bottom:10px}.lu-guide .guide{max-width:100%}
+.lu-h{color:#ffd166;font-size:16px;margin:16px 0 8px}
+.lu-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.lu-btn{cursor:pointer;background:linear-gradient(160deg,#6d5cf5,#4a38d6);color:#fff;border:none;border-radius:13px;padding:11px 22px;font:inherit;font-weight:900;font-size:15px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.lu-btn:hover{transform:translateY(-2px)}
+.lu-btn.ghost{background:#182544;border:1px solid #2a3a6a}
+/* القصة */
+.lu-twins{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}
+@media(max-width:640px){.lu-twins{grid-template-columns:1fr}}
+.lu-twin{--c:#60a5fa;background:#0e1830;border:2px solid color-mix(in srgb,var(--c) 55%,#223154);border-radius:16px;padding:14px;text-align:center}
+.lu-twin-ic{font-size:40px;display:block}
+.lu-twin b{color:var(--c);font-size:16px;display:block;margin:4px 0}
+.lu-twin p{color:#dbe6ff;font-size:13px;margin:0;line-height:1.7}
+.lu-obj{color:#dbe6ff;line-height:1.9;padding-inline-start:22px}
+/* القاعدة */
+.lu-cmp{width:100%;border-collapse:collapse;margin:6px 0;font-size:13.5px}
+.lu-cmp th,.lu-cmp td{border:1px solid #243357;padding:8px 10px;text-align:center;color:#eaf1ff}
+.lu-cmp tr.h th{background:#1a2744;color:#ffd166;font-weight:900}
+.lu-cmp td.q{color:#9ec5ff}.lu-cmp td.s{color:#ffc670}
+.lu-mn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+@media(max-width:640px){.lu-mn{grid-template-columns:1fr}}
+.lu-mn-c{--c:#60a5fa;background:#0e1830;border:1px solid color-mix(in srgb,var(--c) 45%,#223154);border-inline-start:5px solid var(--c);border-radius:12px;padding:12px}
+.lu-mn-c b{color:var(--c)}
+.lu-mnem{color:#fff;font-weight:800;font-size:15px;margin:6px 0;line-height:1.9}
+.lu-mn-c span{color:#9fb0d8;font-size:12px}
+.lu-flips{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px;margin-top:6px}
+.lu-flip{aspect-ratio:1;background:none;border:none;padding:0;cursor:pointer;perspective:500px}
+.lu-flip-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s;display:block}
+.lu-flip.flip .lu-flip-in{transform:rotateY(180deg)}
+.lu-flip-f,.lu-flip-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;display:grid;place-items:center;font-weight:900}
+.lu-flip-f{background:#182544;border:1px solid #2a3a6a;color:#fff;font-size:26px}
+.lu-flip-b{transform:rotateY(180deg);font-size:12px;color:#061018}
+.lu-flip-b.lu-q{background:#60a5fa}.lu-flip-b.lu-s{background:#f59e0b}
+/* الأمثلة */
+.lu-ex2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.lu-ex2{grid-template-columns:1fr}}
+.lu-excol{--c:#60a5fa;background:#0e1830;border:1px solid color-mix(in srgb,var(--c) 40%,#223154);border-radius:14px;padding:12px}
+.lu-excol h4{color:var(--c);margin:0 0 8px}
+.lu-exrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed #1e2b4a;flex-wrap:wrap}
+.lu-w{cursor:pointer;background:none;border:none;font:inherit;font-weight:900;font-size:19px;padding:2px 4px;border-radius:8px}
+.lu-w.lu-q{color:#9ec5ff}.lu-w.lu-s{color:#ffc670}
+.lu-w:hover{background:#182544}
+.lu-syl{color:#8fa6d8;font-size:12.5px;direction:rtl}
+.lu-mis{color:#dbe6ff;line-height:1.9;padding-inline-start:20px}
+.lu-mis b{color:#ffd166}
+/* المعمل */
+.lu-games{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:720px){.lu-games{grid-template-columns:1fr}}
+.lu-game{background:#0e1830;border:1px solid #243357;border-radius:14px;padding:14px;text-align:center}
+.lu-game h4{margin:0 0 4px;color:#fff}
+.lu-sortw{font-size:34px;font-weight:900;color:#ffd166;padding:16px;background:#0b1326;border-radius:12px;margin:8px 0}
+.lu-bins{display:flex;gap:10px;justify-content:center;margin:8px 0}
+.lu-bin{cursor:pointer;border:none;border-radius:12px;padding:12px 18px;font:inherit;font-weight:900;font-size:15px;color:#061018}
+.lu-bin.lu-q{background:#60a5fa}.lu-bin.lu-s{background:#f59e0b}
+.lu-fb{min-height:22px;font-weight:800;font-size:13px;margin-top:6px}
+.lu-fb.ok{color:#4ade80}.lu-fb.bad{color:#fca5a5}
+.lu-win{font-size:18px;font-weight:900;color:#ffd166;padding:18px}
+/* الاختبار */
+.lu-testbar{display:flex;justify-content:space-between;color:#fff;font-weight:900;margin-bottom:10px}
+.lu-prog{color:#9fb0d8}
+.lu-topts{display:grid;gap:10px;margin:8px 0}
+.lu-topt{cursor:pointer;background:#182544;border:1px solid #2a3a6a;color:#eaf1ff;border-radius:12px;padding:13px;font:inherit;font-weight:800;font-size:15px}
+.lu-topt:hover:not(:disabled){border-color:#6d5cf5}
+.lu-topt.ok{background:linear-gradient(160deg,#2ecc71,#17935a);color:#fff;border:none}
+.lu-topt.bad{background:linear-gradient(160deg,#e11d48,#9f1239);color:#fff;border:none}
+/* الشهادة */
+.lu-cert{text-align:center}
+.lu-cert-card{background:linear-gradient(160deg,#1a2550,#101a35);border:2px solid #ffd166;border-radius:18px;padding:22px;margin:0 auto;max-width:460px}
+.lu-cert-top{font-size:20px;font-weight:900;color:#ffd166}
+.lu-cert-card p{color:#dbe6ff;margin:8px 0}
+.lu-cert-score{font-size:30px;font-weight:900;color:#fff;margin:6px 0}
+.lu-cert-stars{font-size:30px;letter-spacing:3px}
+/* الملخص */
+.lu-sum{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.lu-sum{grid-template-columns:1fr}}
+.lu-sum-c{--c:#60a5fa;background:#0e1830;border:1px solid color-mix(in srgb,var(--c) 45%,#223154);border-top:4px solid var(--c);border-radius:14px;padding:14px}
+.lu-sum-c b{color:var(--c);font-size:16px}
+.lu-sum-c ul{color:#dbe6ff;line-height:1.9;padding-inline-start:20px;margin:8px 0 0}
+.lu-wk{color:#dbe6ff;line-height:2.1;padding-inline-start:20px}
+@media print{.lu-top,.lu-tabs,.lu-guide,.lu-row{display:none!important}.lu-card{border:none}}
 .dsec.dsoon{opacity:.72}
 .dsec{--c:#38bdf8;display:flex;align-items:center;gap:15px;text-decoration:none;color:#eaf0ff;
   background:linear-gradient(170deg,#13224e,#0c1733);border:1px solid color-mix(in srgb,var(--c) 34%,#2a3a6a);

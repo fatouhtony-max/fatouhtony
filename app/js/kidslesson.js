@@ -62,7 +62,7 @@ let S = null; // حالة الدرس الحالي
 export function kidsLessonPage(id) {
   const L = KIDS_LESSONS[id] || KIDS_LESSONS['laam-kids'];
   S = { L, id: id || 'laam-kids', st: 0, storyLine: 0, stars: 0, chIndex: 0, chScore: 0, chTimer: 60, chTick: null, flipped: new Set(), placed: {} };
-  document.documentElement.classList.add('dashmode');
+  document.documentElement.classList.add('dashmode', 'immersive');
   const app = document.getElementById('app');
   app.innerHTML = `<div class="dashpage"><div class="dashin kids" style="--kc:${L.color}">
     <div class="kids-top">
