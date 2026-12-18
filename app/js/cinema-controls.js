@@ -70,7 +70,7 @@ export const CC = {
       <div class="cinp-sec"><label>حجم المربع <span>${Math.round(p.cardScale * 100)}٪</span></label>
         <input type="range" class="cin-slider" data-cc-range="cardScale" min="50" max="120" value="${Math.round(p.cardScale * 100)}"></div>
       <div class="cinp-sec"><label>حجم الحرف <span>${Math.round(p.glyphScale * 100)}٪</span></label>
-        <input type="range" class="cin-slider" data-cc-range="glyphScale" min="60" max="160" value="${Math.round(p.glyphScale * 100)}"></div>
+        <input type="range" class="cin-slider" data-cc-range="glyphScale" min="60" max="260" value="${Math.round(p.glyphScale * 100)}"></div>
       <div class="cinp-sec"><label>لون الحرف</label><div class="cinp-sw-row">${sw('letter', p.letter, LETTER_SW)}
         <label class="cinp-custom">🎨<input type="color" data-cc-color="letter" value="${p.letter && p.letter[0] === '#' ? p.letter : '#FBBF24'}"></label></div></div>
       <div class="cinp-sec"><label>لون المربع</label><div class="cinp-sw-row">${sw('cardbg', p.cardBg, CARDBG_SW)}
