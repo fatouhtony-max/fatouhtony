@@ -9,8 +9,11 @@
 //   منشئ segments، تصدير JSON، واستعادة الأصل.
 // ================================================================
 import { TANWEEN } from './tanween-data.js';
+import { TANWEEN_WORDS, TANWEEN_CATS } from './tanween-words.js';
 import { guideHTML } from './characters.js';
 import { CC } from './cinema-controls.js';
+
+const TYPESEL = [['fath', 'تنوين الفتح'], ['damm', 'تنوين الضم'], ['kasr', 'تنوين الكسر']];
 
 const CFG = TANWEEN.module.cinemaDefaults;
 const TYPES = TANWEEN.types;
@@ -67,7 +70,7 @@ function colorSyl(syl, isLast) {
 
 let S = null;
 export function tanweenUnitPage() {
-  S = { color: true, cine: null, teacher: false, store: loadStore(), tform: null, confirm: null, panel: false };
+  S = { color: true, cine: null, th: null, teacher: false, store: loadStore(), tform: null, confirm: null, panel: false };
   document.documentElement.classList.add('dashmode', 'immersive');
   $('#app').innerHTML = `<div class="dashpage"><div class="dashin lu">
     <div class="lu-top">
@@ -78,7 +81,8 @@ export function tanweenUnitPage() {
       ${guide('greet', 'happy', esc(TANWEEN.storyIntro.narrative))}
       <div class="tw-types">${TYPES.map((t) => `<div class="tw-typec"><span class="tw-typeg">${esc(t.glyph)}</span><b>${esc(t.name)}</b><span class="tw-types-h">${esc(t.soundHint)}</span></div>`).join('')}</div>
       <div class="lu-row">
-        <button class="lu-btn" id="tw-play">🎬 ابدأ الرحلة السينمائية المتكاملة</button>
+        <button class="lu-btn" id="tw-play">🎬 الرحلة السينمائية (الدرس الكامل)</button>
+        <button class="lu-btn2" id="tw-theater">🎞️ سينما الكلمات (أكثر من ٣٠٠ كلمة)</button>
         <button class="lu-btn2" id="tw-teach">👩‍🏫 وضع المعلّم</button>
       </div>
       <p class="khint">القصة والأنواع والأمثلة الملوّنة والألعاب والاختبار… كلها داخل الوضع السينمائي.</p>
@@ -126,13 +130,16 @@ function scene(k) {
   if (k === 'story') return `<div class="luc-inner">${guide('greet', 'happy', esc(TANWEEN.storyIntro.narrative))}
     <h4 class="lu-h">🏅 القواعد الذهبية</h4><div class="tw-rules">${TANWEEN.goldenRules.map((r) => `<div class="tw-rule"><b>${esc(r.title)}</b><p>${esc(r.summary)}</p></div>`).join('')}</div>
     <p class="luc-hint">اضغط «التالي» لتتعرّف على أنواع التنوين الثلاثة 🎬</p></div>`;
-  if (k === 'types') { const t = TYPES[c.ti];
+  if (k === 'types') { const t = TYPES[c.ti]; const exs = getExamples(t.id);
+    const isFath = t.id === 'tanween-fath';
     return `<div class="luc-inner luc-mid">
       <div class="tw-tag">${esc(t.name)}</div>
       <div class="tw-bigglyph">${esc(t.glyph)}</div>
-      <div class="tw-sound"><button class="tw-say" data-say="${esc(t.examples[0] ? t.examples[0].word : t.name)}">${esc(t.soundHint)} 🔊</button></div>
-      <p class="luc-hint">علامتان في آخر الاسم النكرة تُنطق نونًا ساكنة.</p>
-      <div class="luc-simbar"><button class="luc-b" data-tc="tprev">⟶</button><span class="luc-scenen">${toArNum(c.ti + 1)}/${toArNum(TYPES.length)}</span><button class="luc-b" data-tc="tnext">⟵</button></div></div>`; }
+      <div class="tw-sound"><button class="tw-say" data-say="${esc(exs[0] ? exs[0].word : t.name)}">${esc(t.soundHint)} 🔊</button></div>
+      <div class="mad-rulebox">🔊 النون الخفية: التنوين نونٌ ساكنةٌ تُسمَع في آخر الاسم النكرة (${esc(t.soundHint)}) ولا تُكتب، بل تُوضع علامتها (${esc(t.glyph)}).</div>
+      ${isFath ? `<div class="mad-rulebox alt">✍️ قاعدة ألف التنوين: في تنوين الفتح نزيد ألفًا بعد الحرف المنوّن (كِتابًا)، إلا في أربع حالات: التاء المربوطة (ةً)، والهمزة بعد ألف (ـاءً)، والهمزة على الألف (ـأً)، والألف المقصورة (ـىً).</div>` : `<div class="mad-compare-mini">لا تُزاد ألفٌ مع تنوين الضم ولا الكسر؛ تُوضع العلامة على آخر الحرف مباشرة.</div>`}
+      <div class="mad-mini-ex">${exs.slice(0, 4).map((ex) => `<span class="mad-chip">${colorWord(ex)}</span>`).join('')}</div>
+      <div class="luc-simbar"><button class="luc-b" data-tc="tprev">⟶</button><span class="luc-scenen">نوع ${toArNum(c.ti + 1)}/${toArNum(TYPES.length)}</span><button class="luc-b" data-tc="tnext">⟵</button></div></div>`; }
   if (k === 'examples') { const t = TYPES[c.ti]; const exs = getExamples(t.id);
     return `<div class="luc-inner">
       <div class="tw-legend"><span class="tseg-target">الحرف المنوّن</span> <span class="tseg-extra">ألف التنوين</span> <span class="tseg-rest">الباقي</span>
@@ -273,6 +280,58 @@ function gPick(ans) { const c = S.cine; const ex = c.gw[c.gi]; const ok = (ans =
 function qAns(k) { const c = S.cine; const Q = getQuiz(); const q = Q[c.qi]; const ok = k === q.type; if (ok) c.qscore++; c.qfb = (ok ? '<span class="ok">أحسنت! ✔️ </span>' : '<span class="bad">لا بأس 🌱 </span>') + esc(q.reason || TYPE_LABEL[q.type]); document.querySelectorAll('.luc-qopt').forEach((b) => { b.disabled = true; }); drawCine(); setTimeout(() => { if (S.cine) { S.cine.qi++; S.cine.qfb = ''; drawCine(); } }, 2000); }
 function closeCine() { const c = S.cine; if (c) { CC.stopAuto(); c.ov.remove(); S.cine = null; } }
 
+// ===================== مسرح الكلمات السينمائي (بنك ٣٠٠+ كلمة) =====================
+function theaterWords() { const list = TANWEEN_WORDS[S.th.type] || []; return S.th.cat === 'الكل' ? list : S.th.cat === 'حالات خاصة' ? list.filter((w) => w.lengthCategory === 'خاصة') : list.filter((w) => w.lengthCategory === S.th.cat); }
+function openTheater() {
+  closeTheater(); closeCine();
+  const ov = document.createElement('div'); ov.id = 'luc'; document.body.appendChild(ov);
+  S.th = { type: 'fath', cat: 'الكل', count: 1, page: 0, light: 'night', ov };
+  drawTheater();
+  if (!CC.get().manual) CC.startAuto(thNav, 6000);
+}
+function thCard(w) {
+  return `<div class="thc-card"><p class="mad-bigword">${colorWord(w)}</p>
+    <div class="thc-meta"><span class="thc-tag">${esc(w.lengthCategory === 'خاصة' ? (w.specialCase || 'خاصة') : w.lengthCategory)}</span><button class="tw-say sm" data-say="${esc(w.word)}">🔊</button></div></div>`;
+}
+function drawTheater() {
+  const t = S.th; if (!t) return;
+  const words = theaterWords(); const per = t.count; const pages = Math.max(1, Math.ceil(words.length / per));
+  if (t.page >= pages) t.page = 0; const slice = words.slice(t.page * per, t.page * per + per);
+  t.ov.className = `luc light-${t.light}`;
+  t.ov.innerHTML = `
+    <button class="luc-close" data-th="close" title="إغلاق (Esc)">✕</button>
+    ${CC.arrowsHTML()}${CC.panelHTML()}
+    <div class="thc-top">
+      <div class="thc-seg" role="group" aria-label="نوع التنوين">${TYPESEL.map(([k, nm]) => `<button class="thc-b${t.type === k ? ' on' : ''}" data-th="type:${k}">${esc(nm)}</button>`).join('')}</div>
+      <div class="thc-seg" role="group" aria-label="نوع الكلمة">${TANWEEN_CATS.map((cc) => `<button class="thc-b sm${t.cat === cc ? ' on' : ''}" data-th="cat:${esc(cc)}">${esc(cc)}</button>`).join('')}</div>
+      <div class="thc-seg" role="group" aria-label="عدد المربعات">${[1, 4, 6].map((n) => `<button class="thc-b sm${per === n ? ' on' : ''}" data-th="count:${n}">${toArNum(n)}▦</button>`).join('')}</div>
+    </div>
+    <div class="thc-grid g${per}">${slice.map((w) => thCard(w)).join('') || '<p class="luc-hint">لا كلمات في هذه الفئة.</p>'}</div>
+    <div class="luc-bar">
+      <button class="luc-b" data-th="prev">⟶ السابق</button>
+      <button class="luc-b" data-th="color">${S.color ? '🎨 إخفاء التلوين' : '🎨 إظهار التلوين'}</button>
+      <span class="luc-scenen">صفحة ${toArNum(t.page + 1)}/${toArNum(pages)} · ${toArNum(words.length)} كلمة</span>
+      ${CC.autoBtn()}
+      <button class="luc-b" data-th="light">💡 ${t.light === 'night' ? 'ليلي' : t.light === 'gold' ? 'ذهبي' : 'شفق'}</button>
+      <button class="luc-b" data-th="next">التالي ⟵</button>
+    </div>`;
+  CC.applyVars(t.ov);
+}
+function thNav(d) { const t = S.th; if (!t) return; const words = theaterWords(); const pages = Math.max(1, Math.ceil(words.length / t.count)); t.page = (t.page + d + pages) % pages; drawTheater(); }
+const THCTX = () => ({ overlay: S.th.ov, onNav: thNav, redraw: drawTheater, interval: 6000 });
+function closeTheater() { if (S.th) { CC.stopAuto(); S.th.ov.remove(); S.th = null; } }
+function thCtl(a) {
+  const t = S.th; if (!t) return;
+  if (a === 'close') return closeTheater();
+  if (a === 'prev') return thNav(-1);
+  if (a === 'next') return thNav(1);
+  if (a === 'color') { S.color = !S.color; return drawTheater(); }
+  if (a === 'light') { const ks = ['night', 'gold', 'twilight']; t.light = ks[(ks.indexOf(t.light) + 1) % 3]; return drawTheater(); }
+  if (a.startsWith('type:')) { t.type = a.slice(5); t.page = 0; return drawTheater(); }
+  if (a.startsWith('cat:')) { t.cat = a.slice(4); t.page = 0; return drawTheater(); }
+  if (a.startsWith('count:')) { t.count = +a.slice(6); t.page = 0; return drawTheater(); }
+}
+
 function ctl(a) {
   if (a === 'close') return closeCine();
   if (a === 'pclose') { S.teacher = false; return closePanel(); }
@@ -305,14 +364,17 @@ function bindOnce() {
   document.addEventListener('click', (e) => {
     if (!S) return;
     if (e.target.closest('#tw-play')) { openCine(); return; }
+    if (e.target.closest('#tw-theater')) { openTheater(); return; }
     if (e.target.closest('#tw-teach')) { S.teacher = true; openPanel(); return; }
     const say = e.target.closest('[data-say]'); if (say && (e.target.closest('#luc') || e.target.closest('#twp'))) { speak(say.dataset.say); return; }
-    const cc = e.target.closest('[data-cc]'); if (cc && S.cine) { CC.handle(cc.dataset.cc, CCTX()); return; }
+    const cc = e.target.closest('[data-cc]'); if (cc && (S.cine || S.th)) { CC.handle(cc.dataset.cc, S.th ? THCTX() : CCTX()); return; }
+    const th = e.target.closest('[data-th]'); if (th) { thCtl(th.dataset.th); return; }
     const tc = e.target.closest('[data-tc]'); if (tc) { ctl(tc.dataset.tc); return; }
   });
   addEventListener('keydown', (e) => {
     if (!S) return;
     if (S.tform) { if (e.key === 'Escape') { S.tform = null; S._addType = null; S.cine ? drawCine() : drawPanel(); } return; }
+    if (S.th) { if (e.key === 'Escape') closeTheater(); else if (e.key === 'ArrowRight') thNav(-1); else if (e.key === 'ArrowLeft') thNav(1); else if (e.key === ' ') { e.preventDefault(); const w = theaterWords()[S.th.page * S.th.count]; if (w) speak(w.word); } return; }
     if (S.panel && !S.cine) { if (e.key === 'Escape') { S.teacher = false; closePanel(); } return; }
     if (!S.cine) { if (e.key === 'Escape') { const x = $('.lu-x'); if (x) x.click(); } return; }
     if (e.key === 'Escape') closeCine(); else if (e.key === 'ArrowRight') sceneNav(-1); else if (e.key === 'ArrowLeft') sceneNav(1);
