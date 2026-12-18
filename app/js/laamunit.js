@@ -109,9 +109,63 @@ function tStory() {
     </div>
     <h4 class="lu-h">🎯 أهدافُ الدرسِ</h4>
     <ul class="lu-obj">${LAAM.objectives.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>
-    <div class="lu-row"><button class="lu-btn" data-go="rule">لنتعرّف على القاعدة ‹</button></div>
+    <div class="lu-row"><button class="lu-btn" id="lu-cine">🎬 الوضع السينمائي</button><button class="lu-btn ghost" data-go="rule">لنتعرّف على القاعدة ‹</button></div>
   </div>`;
 }
+
+// ===== الوضع السينمائي: محاكاة تحوّل «الـ» قمرية/شمسية =====
+const PAIRS = [
+  { q: { parts: 'الْ + قَمَر', full: 'الْقَمَر', emo: '🌙' }, s: { parts: 'الـ + شَمْس', full: 'الشَّمْس', emo: '☀️' } },
+  { q: { parts: 'الْ + بَيْت', full: 'الْبَيْت', emo: '🏠' }, s: { parts: 'الـ + تُفّاح', full: 'التُّفّاح', emo: '🍎' } },
+  { q: { parts: 'الْ + كِتاب', full: 'الْكِتاب', emo: '📖' }, s: { parts: 'الـ + رُمّان', full: 'الرُّمّان', emo: '🍈' } },
+  { q: { parts: 'الْ + وَرْدَة', full: 'الْوَرْدَة', emo: '🌹' }, s: { parts: 'الـ + نَجْم', full: 'النَّجْم', emo: '⭐' } },
+];
+function openCine(auto = true) {
+  closeCine();
+  const ov = document.createElement('div'); ov.id = 'luc'; ov.className = 'luc light-night';
+  document.body.appendChild(ov);
+  S.cine = { pair: 0, phase: 'parts', light: 'night', auto, timer: null, ov };
+  drawCine();
+  if (auto) S.cine.timer = setTimeout(stepCine, 1700);
+}
+function drawCine() {
+  const c = S.cine; if (!c) return; const P = PAIRS[c.pair], full = c.phase === 'full';
+  c.ov.className = `luc light-${c.light}`;
+  c.ov.innerHTML = `
+    <button class="luc-close" data-lc="close" title="إغلاق (Esc)">✕</button>
+    <div class="luc-count">${toArNum(c.pair + 1)} / ${toArNum(PAIRS.length)}</div>
+    <div class="luc-stage">
+      <div class="luc-card q${full ? ' done' : ''}"><div class="luc-emo">${P.q.emo}</div><div class="luc-tag">اللام القمرية</div>
+        <div class="luc-word" key="${c.phase}">${esc(full ? P.q.full : P.q.parts)}</div>
+        <div class="luc-chip ${full ? 'show' : ''}">تُنطق بوضوح • سكون (الْـ) 🌙</div>
+        <button class="luc-say" data-lc="sayq">🔊 استمع</button></div>
+      <div class="luc-vs">↔</div>
+      <div class="luc-card s${full ? ' done' : ''}"><div class="luc-emo">${P.s.emo}</div><div class="luc-tag">اللام الشمسية</div>
+        <div class="luc-word" key="${c.phase}">${esc(full ? P.s.full : P.s.parts)}</div>
+        <div class="luc-chip ${full ? 'show' : ''}">تختفي وتُدغم • شدّة ( ّ ) ☀️</div>
+        <button class="luc-say" data-lc="says">🔊 استمع</button></div>
+    </div>
+    <div class="luc-hint">${full ? 'لاحظ الفرق: اللامُ ظهرَت في القمرية، واختفَت وتشدّدَ الحرفُ في الشمسية.' : 'تدخلُ «الـ» على الكلمة… شاهِد ماذا يحدثُ للّام!'}</div>
+    <div class="luc-cmp-wrap">${smoothCompare()}</div>
+    <div class="luc-bar">
+      <button class="luc-b" data-lc="prev" title="السابق (→)">⟶</button>
+      <button class="luc-b" data-lc="auto">${c.auto ? '⏸ إيقاف' : '▶ تشغيل'}</button>
+      <button class="luc-b" data-lc="replay">🔁 إعادة</button>
+      <button class="luc-b" data-lc="light">🎨 ${c.light === 'night' ? 'ليلي 🌙' : c.light === 'gold' ? 'ذهبي 🌅' : 'شفق 🌆'}</button>
+      <button class="luc-b" data-lc="next" title="التالي (←)">⟵</button>
+    </div>`;
+}
+function smoothCompare() {
+  return `<table class="luc-cmp">${LAAM.compare.map((row, i) => `<tr style="--d:${i * 70}ms" class="${i === 0 ? 'h' : ''}">${row.map((cel, j) => `<${i === 0 ? 'th' : 'td'} class="${j === 1 ? 'q' : j === 2 ? 's' : ''}">${esc(cel)}</${i === 0 ? 'th' : 'td'}>`).join('')}</tr>`).join('')}</table>`;
+}
+function stepCine() {
+  const c = S.cine; if (!c) return;
+  if (c.phase === 'parts') { c.phase = 'full'; drawCine(); const P = PAIRS[c.pair]; speak(P.q.full); setTimeout(() => { if (S.cine) speak(PAIRS[S.cine.pair].s.full); }, 1300); if (c.auto) c.timer = setTimeout(stepCine, 3400); }
+  else { c.phase = 'parts'; c.pair = (c.pair + 1) % PAIRS.length; drawCine(); if (c.auto) c.timer = setTimeout(stepCine, 1700); }
+}
+function cineGo(d) { const c = S.cine; if (!c) return; if (c.timer) clearTimeout(c.timer); c.auto = false; c.pair = (c.pair + d + PAIRS.length) % PAIRS.length; c.phase = 'parts'; drawCine(); }
+function cineAuto() { const c = S.cine; if (!c) return; c.auto = !c.auto; if (c.timer) clearTimeout(c.timer); if (c.auto) stepCine(); else drawCine(); }
+function closeCine() { const c = S.cine; if (c) { if (c.timer) clearTimeout(c.timer); c.ov.remove(); S.cine = null; } }
 
 // 2) القاعدة والحروف + فلاش كاردز للـ28 حرفًا
 function tRule() {
@@ -195,8 +249,25 @@ function bindOnce() {
     if (e.target.closest('#lu-print')) { window.print(); return; }
     const opt = e.target.closest('.lu-topt'); if (opt) { answerTest(+opt.dataset.o, opt); return; }
     if (e.target.closest('#lu-again')) { S.testIdx = 0; S.testScore = 0; renderTestQ(); return; }
+    if (e.target.closest('#lu-cine')) { openCine(true); return; }
+    const lc = e.target.closest('[data-lc]'); if (lc) { cineCtl(lc.dataset.lc); return; }
   });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && S) { const x = $('.lu-x'); if (x) x.click(); } });
+  addEventListener('keydown', (e) => {
+    if (!S) return;
+    if (S.cine) { if (e.key === 'Escape') closeCine(); else if (e.key === 'ArrowRight') cineGo(-1); else if (e.key === 'ArrowLeft') cineGo(1); else if (e.key === ' ') { e.preventDefault(); speak(PAIRS[S.cine.pair].q.full); } return; }
+    if (e.key === 'Escape') { const x = $('.lu-x'); if (x) x.click(); }
+  });
+}
+function cineCtl(a) {
+  const c = S.cine; if (!c) return;
+  if (a === 'close') return closeCine();
+  if (a === 'prev') return cineGo(-1);
+  if (a === 'next') return cineGo(1);
+  if (a === 'auto') return cineAuto();
+  if (a === 'replay') { c.phase = 'parts'; if (c.timer) clearTimeout(c.timer); drawCine(); c.timer = setTimeout(stepCine, 900); return; }
+  if (a === 'sayq') return speak(PAIRS[c.pair].q.full);
+  if (a === 'says') return speak(PAIRS[c.pair].s.full);
+  if (a === 'light') { const ks = ['night', 'gold', 'twilight']; c.light = ks[(ks.indexOf(c.light) + 1) % 3]; return drawCine(); }
 }
 
 // ألعاب المعمل
