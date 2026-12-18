@@ -7,6 +7,7 @@
 // ================================================================
 import { HURUF } from './huruf-data.js';
 import { guideHTML } from './characters.js';
+import { CC } from './cinema-controls.js';
 
 const CFG = HURUF.module.cinemaDefaults;
 const L = HURUF.letters;
@@ -73,7 +74,7 @@ function openCinema(idx, auto) {
   document.body.appendChild(ov);
   S.cinema = { idx, light: null, show: { vowels: false, forms: false }, zoom: false, auto: false, timer: null, ov };
   drawCinema();
-  if (auto) toggleAuto();
+  if (!CC.get().manual) toggleAuto(); // يحترم اختيار المستخدم المحفوظ (يدوي افتراضيًا)
   // أثر إضاءة يتبع المؤشر (يحترم تقليل الحركة)
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     ov.addEventListener('pointermove', (e) => { const r = ov.getBoundingClientRect(); ov.style.setProperty('--mx', (e.clientX - r.left) + 'px'); ov.style.setProperty('--my', (e.clientY - r.top) + 'px'); });
@@ -86,6 +87,7 @@ function drawCinema() {
   const ex = x.vowels.fatha.example;
   c.ov.className = `hzc light-${light}${c.zoom ? ' zoom' : ''}`;
   c.ov.innerHTML = `
+    ${CC.arrowsHTML()}${CC.panelHTML()}
     <div class="hzc-scene">
       <button class="hzc-close" data-cc="close" title="إغلاق (Esc)">✕</button>
       <div class="hzc-count">${toArNum(x.order)} / ${toArNum(L.length)}</div>
@@ -109,6 +111,7 @@ function drawCinema() {
       <button class="hzc-b" data-cc="light">🎨 ${LIGHTS[light]}</button>
       <button class="hzc-b" data-cc="next" title="التالي (←)">⟵</button>
     </div>`;
+  CC.applyVars(c.ov);
 }
 function vowelsHTML(x) {
   const v = x.vowels, lv = x.longVowels;
@@ -127,9 +130,10 @@ function toggleAuto() {
   const c = S.cinema; if (!c) return; c.auto = !c.auto;
   if (c.timer) { clearInterval(c.timer); c.timer = null; }
   if (c.auto) { speak(L[c.idx].vowels.fatha.example); c.timer = setInterval(() => cinemaGo(1), CFG.autoPlayIntervalMs || 4500); }
+  CC.get().manual = !c.auto; CC.save(); // مزامنة وضع التقليب المحفوظ
   drawCinema();
 }
-function closeCinema() { const c = S.cinema; if (c) { if (c.timer) clearInterval(c.timer); c.ov.remove(); S.cinema = null; } }
+function closeCinema() { const c = S.cinema; if (c) { if (c.timer) clearInterval(c.timer); CC.stopAuto(); c.ov.remove(); S.cinema = null; } }
 
 // ---------- الألعاب ----------
 function tGames() {
@@ -199,6 +203,8 @@ function bindOnce() {
 }
 function cineAction(a) {
   const c = S.cinema; if (!c) return;
+  if (a === 'automode') return toggleAuto();
+  if (CC.handle(a, { overlay: c.ov, onNav: (d) => cinemaGo(d), redraw: drawCinema, interval: CFG.autoPlayIntervalMs })) return;
   if (a === 'close') return closeCinema();
   if (a === 'prev') return cinemaGo(-1);
   if (a === 'next') return cinemaGo(1);

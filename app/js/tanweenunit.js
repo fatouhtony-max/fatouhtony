@@ -10,6 +10,7 @@
 // ================================================================
 import { TANWEEN } from './tanween-data.js';
 import { guideHTML } from './characters.js';
+import { CC } from './cinema-controls.js';
 
 const CFG = TANWEEN.module.cinemaDefaults;
 const TYPES = TANWEEN.types;
@@ -95,6 +96,7 @@ function openCine() {
   S.cine = { scene: 0, ti: 0, light: CFG.defaultLighting === 'warm-gold' ? 'gold' : CFG.defaultLighting === 'twilight' ? 'twilight' : 'night',
     gi: 0, gscore: 0, gfb: '', gw: buildGame(), qi: 0, qscore: 0, qfb: '', ov };
   drawCine();
+  if (!CC.get().manual) CC.startAuto(sceneNav, 6000);
 }
 function buildGame() { // هل تُزاد ألف التنوين؟ (من أمثلة تنوين الفتح)
   return shuffle(getExamples('tanween-fath')).slice(0, 6);
@@ -104,17 +106,21 @@ function drawCine() {
   c.ov.className = `luc light-${c.light}`;
   c.ov.innerHTML = `
     <button class="luc-close" data-tc="close" title="إغلاق (Esc)">✕</button>
+    ${CC.arrowsHTML()}${CC.panelHTML()}
     <div class="luc-dots">${SCENES.map((s, i) => `<span class="luc-dot${i === c.scene ? ' on' : ''}${i < c.scene ? ' done' : ''}"></span>`).join('')}</div>
     <div class="luc-scene">${scene(sc.k)}</div>
     <div class="luc-bar">
       <button class="luc-b" data-tc="sprev" ${c.scene === 0 ? 'disabled' : ''}>⟶ السابق</button>
       <button class="luc-b" data-tc="color">${S.color ? '🎨 إخفاء التلوين' : '🎨 إظهار التلوين'}</button>
       <span class="luc-scenen">🎬 ${sc.n} · ${toArNum(c.scene + 1)}/${toArNum(SCENES.length)}</span>
+      ${CC.autoBtn()}
       <button class="luc-b" data-tc="light">💡 ${c.light === 'night' ? 'ليلي' : c.light === 'gold' ? 'ذهبي' : 'شفق'}</button>
       <button class="luc-b" data-tc="snext">${c.scene < SCENES.length - 1 ? 'التالي ⟵' : 'إغلاق ✕'}</button>
     </div>
     ${S.tform ? teachForm() : ''}`;
+  CC.applyVars(c.ov);
 }
+const CCTX = () => ({ overlay: S.cine.ov, onNav: sceneNav, redraw: drawCine, interval: 6000 });
 function scene(k) {
   const c = S.cine;
   if (k === 'story') return `<div class="luc-inner">${guide('greet', 'happy', esc(TANWEEN.storyIntro.narrative))}
@@ -265,7 +271,7 @@ function sceneNav(d) { const c = S.cine; if (!c) return; const n = c.scene + d; 
 function tNav(d) { const c = S.cine; c.ti = (c.ti + d + TYPES.length) % TYPES.length; drawCine(); }
 function gPick(ans) { const c = S.cine; const ex = c.gw[c.gi]; const ok = (ans === 1) === !!ex.needsAlif; if (ok) c.gscore++; c.gfb = (ok ? '<span class="ok">أحسنت! ✔️ </span>' : '<span class="bad">تنبّه 🌱 </span>') + esc(ex.ruleNote || (ex.needsAlif ? 'تُزاد ألف التنوين.' : 'لا تُزاد ألف.')); document.querySelectorAll('.luc-qopt').forEach((b) => { b.disabled = true; }); drawCine(); setTimeout(() => { if (S.cine) { S.cine.gi++; S.cine.gfb = ''; drawCine(); } }, 1800); }
 function qAns(k) { const c = S.cine; const Q = getQuiz(); const q = Q[c.qi]; const ok = k === q.type; if (ok) c.qscore++; c.qfb = (ok ? '<span class="ok">أحسنت! ✔️ </span>' : '<span class="bad">لا بأس 🌱 </span>') + esc(q.reason || TYPE_LABEL[q.type]); document.querySelectorAll('.luc-qopt').forEach((b) => { b.disabled = true; }); drawCine(); setTimeout(() => { if (S.cine) { S.cine.qi++; S.cine.qfb = ''; drawCine(); } }, 2000); }
-function closeCine() { const c = S.cine; if (c) { c.ov.remove(); S.cine = null; } }
+function closeCine() { const c = S.cine; if (c) { CC.stopAuto(); c.ov.remove(); S.cine = null; } }
 
 function ctl(a) {
   if (a === 'close') return closeCine();
@@ -301,6 +307,7 @@ function bindOnce() {
     if (e.target.closest('#tw-play')) { openCine(); return; }
     if (e.target.closest('#tw-teach')) { S.teacher = true; openPanel(); return; }
     const say = e.target.closest('[data-say]'); if (say && (e.target.closest('#luc') || e.target.closest('#twp'))) { speak(say.dataset.say); return; }
+    const cc = e.target.closest('[data-cc]'); if (cc && S.cine) { CC.handle(cc.dataset.cc, CCTX()); return; }
     const tc = e.target.closest('[data-tc]'); if (tc) { ctl(tc.dataset.tc); return; }
   });
   addEventListener('keydown', (e) => {

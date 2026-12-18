@@ -7,6 +7,7 @@
 // المادة العلمية مدمجة كما هي في LAAM (مصدر بيانات محلي).
 // ================================================================
 import { guideHTML } from './characters.js';
+import { CC } from './cinema-controls.js';
 
 const QC = '#60a5fa', SC = '#f59e0b'; // لون القمرية (أزرق ثابت) · لون الشمسية (برتقالي)
 
@@ -129,21 +130,26 @@ function openCine() {
     gw: shuffle([...LAAM.examplesQ.map(([w]) => ({ w, t: 'q' })), ...LAAM.examplesS.map(([w]) => ({ w, t: 's' }))]).slice(0, 6), gi: 0, gscore: 0, gfb: '',
     qi: 0, qscore: 0, qfb: '', qdone: false };
   drawCine();
+  if (!CC.get().manual) CC.startAuto(sceneNav, 6000);
 }
 function drawCine() {
   const c = S.cine; if (!c) return; const sc = SCENES[c.scene];
   c.ov.className = `luc light-${c.light}`;
   c.ov.innerHTML = `
     <button class="luc-close" data-lc="close" title="إغلاق (Esc)">✕</button>
+    ${CC.arrowsHTML()}${CC.panelHTML()}
     <div class="luc-dots">${SCENES.map((s, i) => `<span class="luc-dot${i === c.scene ? ' on' : ''}${i < c.scene ? ' done' : ''}" title="${s.n}"></span>`).join('')}</div>
     <div class="luc-scene">${sceneHTML(sc.k)}</div>
     <div class="luc-bar">
       <button class="luc-b" data-lc="sprev" ${c.scene === 0 ? 'disabled' : ''}>⟶ السابق</button>
       <span class="luc-scenen">🎬 ${sc.n} · ${toArNum(c.scene + 1)}/${toArNum(SCENES.length)}</span>
+      ${CC.autoBtn()}
       <button class="luc-b" data-lc="light">🎨 ${c.light === 'night' ? 'ليلي 🌙' : c.light === 'gold' ? 'ذهبي 🌅' : 'شفق 🌆'}</button>
       <button class="luc-b" data-lc="snext">${c.scene < SCENES.length - 1 ? 'التالي ⟵' : 'إغلاق ✕'}</button>
     </div>`;
+  CC.applyVars(c.ov);
 }
+const CCTX = () => ({ overlay: S.cine.ov, onNav: sceneNav, redraw: drawCine, interval: 6000 });
 function sceneHTML(k) {
   const c = S.cine;
   if (k === 'story') return `<div class="luc-inner">${guide('greet', 'happy', LAAM.story)}
@@ -194,7 +200,7 @@ function stepSim() {
 function simOnce(d) { const c = S.cine; if (c.timer) { clearTimeout(c.timer); c.timer = null; c.auto = false; } c.pair = (c.pair + d + PAIRS.length) % PAIRS.length; c.phase = 'parts'; drawCine(); setTimeout(() => { if (S.cine) { S.cine.phase = 'full'; drawCine(); speak(PAIRS[S.cine.pair].q.full); setTimeout(() => { if (S.cine) speak(PAIRS[S.cine.pair].s.full); }, 1200); } }, 650); }
 function gBin(bin) { const c = S.cine; const it = c.gw[c.gi]; const ok = it.t === bin; if (ok) c.gscore++; speak(it.w); c.gfb = ok ? '<span class="ok">أحسنت! ✔️</span>' : `<span class="bad">الصوابُ: ${it.t === 'q' ? 'قمرية 🌙' : 'شمسية ☀️'}</span>`; drawCine(); setTimeout(() => { if (S.cine) { S.cine.gi++; S.cine.gfb = ''; drawCine(); } }, ok ? 900 : 1500); }
 function qAns(i) { const c = S.cine; const [, opts, a, why] = LAAM.assessment[c.qi]; const ok = i === a; if (ok) c.qscore++; c.qfb = (ok ? '<span class="ok">أحسنت! ✔️ </span>' : `<span class="bad">الصوابُ: «${esc(opts[a])}» — </span>`) + esc(why); drawCine(); document.querySelectorAll('.luc-qopt').forEach((b) => { b.disabled = true; }); setTimeout(() => { if (S.cine) { S.cine.qi++; S.cine.qfb = ''; drawCine(); } }, 1700); }
-function closeCine() { const c = S.cine; if (c) { if (c.timer) clearTimeout(c.timer); c.ov.remove(); S.cine = null; } }
+function closeCine() { const c = S.cine; if (c) { if (c.timer) clearTimeout(c.timer); CC.stopAuto(); c.ov.remove(); S.cine = null; } }
 
 // 2) القاعدة والحروف + فلاش كاردز للـ28 حرفًا
 function tRule() {
@@ -274,6 +280,7 @@ function bindOnce() {
     const go = e.target.closest('[data-go]'); if (go) { S.tab = go.dataset.go; renderTab(); if (S.tab === 'lab') initGames(); return; }
     if (e.target.closest('#lu-teach')) { S.teacher = !S.teacher; $('#lu-teach').classList.toggle('on', S.teacher); renderTab(); return; }
     const say = e.target.closest('[data-say]'); if (say) { speak(say.dataset.say); return; }
+    const cc = e.target.closest('[data-cc]'); if (cc && S.cine) { CC.handle(cc.dataset.cc, CCTX()); return; }
     const fl = e.target.closest('[data-flip]'); if (fl) { fl.classList.toggle('flip'); return; }
     if (e.target.closest('#lu-print')) { window.print(); return; }
     const opt = e.target.closest('.lu-topt'); if (opt) { answerTest(+opt.dataset.o, opt); return; }

@@ -7,6 +7,7 @@
 // ================================================================
 import { MAD } from './mad-data.js';
 import { guideHTML } from './characters.js';
+import { CC } from './cinema-controls.js';
 
 const CFG = MAD.module.cinemaDefaults;
 const V = MAD.vowels;
@@ -63,6 +64,7 @@ function openCine() {
   S.cine = { scene: 0, vi: 0, light: CFG.defaultLighting === 'warm-gold' ? 'gold' : 'night', timer: null, ov,
     gi: 0, gscore: 0, gfb: '', gw: buildGame(), qi: 0, qscore: 0, qfb: '' };
   drawCine();
+  if (!CC.get().manual) CC.startAuto(sceneNav, 6000);
 }
 function buildGame() { // وصّل المد بحركته
   return shuffle(V.map((v) => ({ glyph: v.glyph, name: v.name, correct: v.matchingShortVowel.name })));
@@ -72,16 +74,20 @@ function drawCine() {
   c.ov.className = `luc light-${c.light}`;
   c.ov.innerHTML = `
     <button class="luc-close" data-mc="close" title="إغلاق (Esc)">✕</button>
+    ${CC.arrowsHTML()}${CC.panelHTML()}
     <div class="luc-dots">${SCENES.map((s, i) => `<span class="luc-dot${i === c.scene ? ' on' : ''}${i < c.scene ? ' done' : ''}"></span>`).join('')}</div>
     <div class="luc-scene">${madScene(sc.k)}</div>
     <div class="luc-bar">
       <button class="luc-b" data-mc="sprev" ${c.scene === 0 ? 'disabled' : ''}>⟶ السابق</button>
       <button class="luc-b" data-mc="color">${S.color ? '🎨 إخفاء التلوين' : '🎨 إظهار التلوين'}</button>
       <span class="luc-scenen">🎬 ${sc.n} · ${toArNum(c.scene + 1)}/${toArNum(SCENES.length)}</span>
+      ${CC.autoBtn()}
       <button class="luc-b" data-mc="light">💡 ${c.light === 'night' ? 'ليلي' : c.light === 'gold' ? 'ذهبي' : 'شفق'}</button>
       <button class="luc-b" data-mc="snext">${c.scene < SCENES.length - 1 ? 'التالي ⟵' : 'إغلاق ✕'}</button>
     </div>`;
+  CC.applyVars(c.ov);
 }
+const CCTX = () => ({ overlay: S.cine.ov, onNav: sceneNav, redraw: drawCine, interval: 6000 });
 function madScene(k) {
   const c = S.cine;
   if (k === 'story') return `<div class="luc-inner">${guide('greet', 'happy', esc(MAD.storyIntro.narrative))}
@@ -125,7 +131,7 @@ function sceneNav(d) { const c = S.cine; if (!c) return; if (c.timer) { clearTim
 function vNav(d) { const c = S.cine; c.vi = (c.vi + d + V.length) % V.length; drawCine(); speak(V[c.vi].matchingShortVowel.longSample); }
 function gPick(ans) { const c = S.cine; const it = c.gw[c.gi]; const ok = ans === it.correct; if (ok) c.gscore++; speak(it.matchingShortVowel ? it.matchingShortVowel.longSample : it.glyph); c.gfb = ok ? '<span class="ok">أحسنت! ✔️</span>' : `<span class="bad">الصوابُ: ${esc(it.correct)}</span>`; drawCine(); setTimeout(() => { if (S.cine) { S.cine.gi++; S.cine.gfb = ''; drawCine(); } }, ok ? 1000 : 1600); }
 function qAns(ans) { const c = S.cine; const q = MAD.quizBank[c.qi]; const ok = (ans === 1) === q.hasMad; if (ok) c.qscore++; c.qfb = (ok ? '<span class="ok">أحسنت! ✔️ </span>' : '<span class="bad">لا بأس 🌱 </span>') + esc(q.reason); document.querySelectorAll('.luc-qopt').forEach((b) => { b.disabled = true; }); drawCine(); setTimeout(() => { if (S.cine) { S.cine.qi++; S.cine.qfb = ''; drawCine(); } }, 2000); }
-function closeCine() { const c = S.cine; if (c) { if (c.timer) clearTimeout(c.timer); c.ov.remove(); S.cine = null; } }
+function closeCine() { const c = S.cine; if (c) { if (c.timer) clearTimeout(c.timer); CC.stopAuto(); c.ov.remove(); S.cine = null; } }
 
 function madCtl(a) {
   const c = S.cine; if (!c) return;
@@ -151,6 +157,7 @@ function bindOnce() {
     if (!S) return;
     if (e.target.closest('#mad-play')) { openCine(); return; }
     const say = e.target.closest('.luc [data-say]'); if (say) { speak(say.dataset.say); return; }
+    const cc = e.target.closest('[data-cc]'); if (cc && S.cine) { CC.handle(cc.dataset.cc, CCTX()); return; }
     const mc = e.target.closest('[data-mc]'); if (mc) { madCtl(mc.dataset.mc); return; }
   });
   addEventListener('keydown', (e) => {

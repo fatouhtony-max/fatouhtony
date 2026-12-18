@@ -1178,6 +1178,39 @@ html.immersive #loginquick{display:none}
 .tw-segb legend{color:#7be3a3;font-size:13px;font-weight:800;padding:0 6px}
 .tw-prev{margin-top:6px;font-size:24px;font-weight:900;color:#9fb0d8;min-height:30px}
 .tw-mrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+/* ===== لوحة التحكم السينمائي المشتركة (CC) ===== */
+.cin-arrow{position:fixed;top:50%;transform:translateY(-50%);z-index:210;width:54px;height:92px;border:1px solid rgba(255,255,255,.18);border-radius:16px;background:rgba(255,255,255,.08);color:#fff;font-size:30px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s,transform .15s;backdrop-filter:blur(4px)}
+.cin-arrow:hover{background:rgba(255,255,255,.22);transform:translateY(-50%) scale(1.07)}
+.cin-arrow:active{transform:translateY(-50%) scale(.96)}
+.cin-arrow.prev{right:12px}.cin-arrow.next{left:12px}
+.cin-gear{position:fixed;top:14px;left:14px;z-index:212;width:46px;height:46px;border-radius:13px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.12);color:#fff;font-size:20px;cursor:pointer}
+.cin-gear:hover{background:rgba(255,255,255,.22)}
+.cin-panel{position:fixed;top:0;left:0;height:100%;width:min(330px,88vw);z-index:214;background:linear-gradient(165deg,#0d1730,#090f1e);border-right:1px solid #27365f;box-shadow:12px 0 40px rgba(0,0,0,.5);transform:translateX(-106%);transition:transform .26s ease;overflow:auto;padding:16px 16px 24px;color:#eaf1ff}
+.cin-panel.open{transform:none}
+.cinp-h{display:flex;align-items:center;justify-content:space-between;font-weight:900;color:#ffd166;font-size:16px;margin-bottom:12px}
+.cinp-x{background:none;border:none;color:#9fb0d8;font-size:18px;cursor:pointer}
+.cinp-sec{margin-bottom:14px}
+.cinp-sec>label{display:flex;justify-content:space-between;color:#cdd8f2;font-size:13px;font-weight:800;margin-bottom:6px}
+.cinp-sec>label span{color:#ffd166}
+.cin-slider{width:100%;accent-color:#ffd166;cursor:pointer}
+.cinp-sw-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cinp-sw{width:30px;height:30px;border-radius:9px;border:2px solid rgba(255,255,255,.25);cursor:pointer;padding:0}
+.cinp-sw.on{border-color:#fff;box-shadow:0 0 0 2px #ffd166}
+.cinp-def,.cinp-stage{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#dbe6ff;font:inherit;font-weight:800;font-size:12px;border-radius:9px;padding:5px 10px;cursor:pointer}
+.cinp-def.on,.cinp-stage.on{background:rgba(255,209,102,.2);border-color:#ffd166;color:#ffd166}
+.cinp-custom{display:inline-flex;align-items:center;gap:3px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:9px;padding:2px 6px;cursor:pointer;font-size:14px}
+.cinp-custom input[type=color]{width:24px;height:24px;border:none;background:none;padding:0;cursor:pointer}
+.cinp-toggle{width:100%;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.4);color:#7be3a3;font:inherit;font-weight:800;border-radius:11px;padding:9px;cursor:pointer}
+.cinp-toggle.on{background:rgba(34,197,94,.2)}
+.cinp-reset{width:100%;margin-top:4px;background:rgba(255,90,90,.14);border:1px solid rgba(255,90,90,.4);color:#ff9a9a;font:inherit;font-weight:800;border-radius:11px;padding:10px;cursor:pointer}
+.cin-automode{outline:1px solid rgba(255,209,102,.5)}
+/* متغيّرات التخصيص: الحجم واللون والخلفية */
+.hzc .hzc-card,.luc .luc-mid{transform:scale(var(--cin-card-scale,1));transform-origin:center top}
+.hzc .hzc-glyph,.luc .mad-bigglyph,.luc .tw-bigglyph,.luc .lu-twin{display:inline-block;transform:scale(var(--cin-glyph-scale,1));transform-origin:center}
+.cin-has-letter .hzc-glyph,.cin-has-letter .mad-bigglyph,.cin-has-letter .tw-bigglyph,.cin-has-letter .tw-typeg,.cin-has-letter .mad-sisg{color:var(--cin-letter)!important}
+.cin-has-cardbg .hzc-card,.cin-has-cardbg .mad-exc,.cin-has-cardbg .tw-exc,.cin-has-cardbg .luc-cert2,.cin-has-cardbg .tw-typec,.cin-has-cardbg .mad-sis{background:var(--cin-card-bg)!important}
+.hzc.cin-stage-custom,.luc.cin-stage-custom{background:var(--cin-stage,#0b1020)!important}
+@media(max-width:560px){.cin-arrow{width:44px;height:76px;font-size:24px}.cin-arrow.prev{right:6px}.cin-arrow.next{left:6px}}
 /* جدول مقارنة أنعم في تبويب القاعدة */
 .lu-cmp tr:not(.h):hover td{background:#17223f}
 .lu-cmp tr{transition:background .2s}
