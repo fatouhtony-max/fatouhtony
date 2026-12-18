@@ -23,6 +23,7 @@ import { kidsLessonPage } from './kidslesson.js';
 import { smartBoardPage } from './smartboard.js';
 import { fileLibraryPage } from './fileimport.js';
 import { laamUnitPage } from './laamunit.js';
+import { hurufUnitPage } from './hurufunit.js';
 import { quranPage } from './quran.js';
 import { openLessonEditor, deleteLesson, lessonFilesView } from './lessonedit.js';
 import { laamPage } from './laam.js';
@@ -39,7 +40,7 @@ import { quizView, bindQuiz } from './quiz.js';
 const S = { session: null, profile: null, mems: [], sections: [], tenant: null, roles: [], cache: {} };
 const app = $('#app');
 const ROLE_AR = { tenant_admin: 'مدير الجهة', supervisor: 'مشرف', teacher: 'معلم', student: 'طالب', guardian: 'ولي أمر' };
-const RESERVED = new Set(['admin', 'k', 'login', 'lesson', 'quiz', 'board', 'quran', 'laam', 'memory', 'connect', 'kids', 'smart', 'files', 'laam-unit', 'css', 'js']);
+const RESERVED = new Set(['admin', 'k', 'login', 'lesson', 'quiz', 'board', 'quran', 'laam', 'memory', 'connect', 'kids', 'smart', 'files', 'laam-unit', 'huruf-unit', 'css', 'js']);
 const WA = 'https://wa.me/966566633920';
 
 // ---------------------------------------------------------------- التنقل
@@ -365,6 +366,7 @@ async function route() {
   if (parts[0] === 'smart') { publicChrome('learn'); return smartBoardPage(parts[1]); }
   if (parts[0] === 'files') { publicChrome('learn'); return fileLibraryPage(); }
   if (parts[0] === 'laam-unit') { publicChrome('learn'); return laamUnitPage(); }
+  if (parts[0] === 'huruf-unit') { publicChrome('learn'); return hurufUnitPage(); }
 
   if (!parts.length) {
     if (!S.session) { publicChrome('home'); return publicHome(); }
@@ -470,6 +472,7 @@ async function publicHome() {
       ${ecard('#14b8a6', '🤖', 'درس تفاعلي للأطفال (٤ محطّات)', 'قصة ← بطاقات ← تجربة ← تحدّي، يقوده زيكو!', 'العب وتعلّم', '/kids/laam-kids', 'live')}
       ${ecard('#2563eb', '📂', 'مكتبة الملفات (PDF/Word/Excel)', 'ارفع ملف درس وحوّله تلقائيًّا لدرس تفاعلي.', 'ارفع درسًا', '/files', '')}
       ${ecard('#0f5132', '🕌', 'تحفيظ القرآن الكريم', 'طرق الحفظ + الآيات والتفسير + عرض سينمائي.', 'ابدأ الحفظ', '/quran', '')}
+      ${ecard('#06b6d4', '🔡', 'الحروف الهجائية (وحدة سينمائية)', '٢٨ حرفًا بوضع سينمائي ونطق وأشكال وحركات وألعاب.', 'ابدأ العرض', '/huruf-unit', 'live')}
       ${ecard('#a855f7', '🌙', 'اللام القمرية والشمسية (وحدة متكاملة)', 'قصة وقاعدة وأمثلة وألعاب واختبار وشهادة.', 'ابدأ الوحدة', '/laam-unit', 'live')}
       ${ecard('#2ecc71', '🧠', 'لعبة الذاكرة: المرادفات والأضداد', 'طابِق الكلمة بمرادفها أو بعكسها.', 'العب الآن', '/memory', '')}
       ${ecard('#f6c343', '🔗', 'لعبة التوصيل: الكلمة وصورتها', 'وصّل الكلمة بمرادفها أو عكسها بالصور.', 'العب الآن', '/connect', '')}
