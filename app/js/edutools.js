@@ -5,8 +5,38 @@
 // ================================================================
 import { esc, toAr } from './ui.js';
 import { SECTIONS, NAHW, BALAGHA, READING, WRITING } from './curriculum-data.js';
+import { EXTRA } from './curriculum-extra.js';
 
 const app = document.getElementById('app');
+
+// دمج المحتوى الإضافي مع الأدوات (مرة واحدة) لإثراء التمارين دون تعديل الأصل
+let merged = false;
+function mergeExtras() {
+  if (merged) return; merged = true;
+  const E = EXTRA;
+  if (E.options && E.options.role) NAHW.syntaxTree.options.role = [...new Set([...NAHW.syntaxTree.options.role, ...E.options.role])];
+  const add = (arr, items) => { if (arr && items) arr.push(...items); };
+  add(NAHW.syntaxTree.sentences, E.nahw?.syntaxTree);
+  add(NAHW.sarfFactory.roots, E.nahw?.sarfFactory);
+  add(NAHW.grammarDoctor.items, E.nahw?.grammarDoctor);
+  add(NAHW.flashcards.cards, E.nahw?.flashcards);
+  add(BALAGHA.bayanLab.items, E.balagha?.bayanLab);
+  add(BALAGHA.badeeRadar.items, E.balagha?.badeeRadar);
+  add(BALAGHA.textAnalyzer.texts, E.balagha?.textAnalyzer);
+  add(BALAGHA.aroodMeter.examples, E.balagha?.aroodMeter);
+  add(READING.deepReader.texts, E.reading?.deepReader);
+  add(READING.vocabWeb.words, E.reading?.vocabWeb);
+  add(READING.speedReader.passages, E.reading?.speedReader);
+  add(READING.meaningSniper.rounds, E.reading?.meaningSniper);
+  add(WRITING.spellChecker.items, E.writing?.spellChecker);
+  add(WRITING.punctuationWorkshop.items, E.writing?.punctuationWorkshop);
+  if (E.writing?.essayArchitect) {
+    add(WRITING.essayArchitect.templates, E.writing.essayArchitect.templates);
+    add(WRITING.essayArchitect.connectors, E.writing.essayArchitect.connectors);
+    add(WRITING.essayArchitect.evidences, E.writing.essayArchitect.evidences);
+  }
+}
+mergeExtras();
 const TOOLSETS = { nahw: NAHW, balagha: BALAGHA, reading: READING, writing: WRITING };
 // ترتيب الأدوات داخل كل قسم
 const ORDER = {
