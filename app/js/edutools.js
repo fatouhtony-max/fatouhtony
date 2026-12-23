@@ -113,6 +113,7 @@ function drawTool() {
   const k = S.tool; const map = { syntaxTree, sarfFactory, grammarDoctor, flashcards, bayanLab, badeeRadar, textAnalyzer, aroodMeter, deepReader, vocabWeb, speedReader, meaningSniper, essayArchitect, spellChecker, punctuationWorkshop, rubricChecklist };
   S.ov.innerHTML = map[k]();
   if (k === 'essayArchitect') restoreEssay();
+  if (k === 'badeeRadar' && S.view.solved) requestAnimationFrame(drawRadarLine);
 }
 
 // ====================== النحو: شجرة الإعراب ======================
@@ -141,12 +142,13 @@ function sarfFactory() {
   const t = S.t, v = S.view, r = t.roots[v.ri];
   const sel = `<select class="et-sel" data-et="sf-root">${t.roots.map((x, i) => `<option value="${i}"${i === v.ri ? ' selected' : ''}>${esc(x.root)} — ${esc(x.base)}</option>`).join('')}</select>`;
   const letters = r.root.split(/\s+/).map((l) => `<span class="et-rletter">${esc(l)}</span>`).join('');
-  const btns = r.derivations.map((d, i) => `<button class="et-pat${v.found[i] ? ' found' : ''}" data-et="sf-pat:${i}">${esc(d.pattern)}</button>`).join('');
+  const btns = r.derivations.map((d, i) => `<button class="et-pat${v.found[i] ? ' found' : ''}" draggable="true" data-pat="${i}" data-et="sf-pat:${i}">${esc(d.pattern)}</button>`).join('');
   const p = v.product != null ? r.derivations[v.product] : null;
   const product = p ? `<div class="et-product"><div class="et-pword">${esc(p.word)} <button class="et-say" data-et="say:${encodeURIComponent(p.word)}">🔊</button></div>
-    <div class="et-pmeta"><span class="et-ptype">${esc(p.type)}</span> · على وزن <b>${esc(p.pattern)}</b></div><p class="et-pmean">${esc(p.meaning)}</p></div>` : '<p class="et-hint">اختر وزنًا من الأزرار ليُصنَعَ المشتقُّ من الجذر.</p>';
+    <div class="et-pmeta"><span class="et-ptype">${esc(p.type)}</span> · على وزن <b>${esc(p.pattern)}</b></div><p class="et-pmean">${esc(p.meaning)}</p></div>` : '';
   const found = Object.keys(v.found).length;
-  return shell(`<div class="et-root">${letters}</div><div class="et-sub">الجذر الأصلي: <b>${esc(r.base)}</b></div>${sel}
+  return shell(`<div class="et-drop" id="et-drop"><div class="et-root">${letters}</div><span class="et-drop-hint">⇩ اسحب الوزنَ وأفلِته هنا على الجذرِ لتصنعَ المشتقَّ (أو اضغطه)</span></div>
+    <div class="et-sub">الجذر الأصلي: <b>${esc(r.base)}</b></div>${sel}
     <div class="et-pats">${btns}</div>${product}`,
     `<span class="et-count">اكتُشِفَ ${toAr(found)}/${toAr(r.derivations.length)} وزن</span>`);
 }
@@ -208,6 +210,18 @@ function bayanLab() {
     `<button class="et-b" data-et="bl-prev" ${v.ii === 0 ? 'disabled' : ''}>⟶ السابق</button><span class="et-count">${toAr(v.ii + 1)}/${toAr(t.items.length)}</span><button class="et-b" data-et="bl-next">التالي ⟵</button>`);
 }
 function roleClass(r) { return { 'المشبَّه': 'a', 'المشبَّه به': 'b', 'الأداة': 'c', 'وجه الشبه': 'd', 'ليست ركنًا': 'x' }[r] || 'x'; }
+
+// رسم خط الربط الملوّن بين الكلمتين المتصلتين (رادار المحسنات)
+function drawRadarLine() {
+  if (!S.ov) return; const line = S.ov.querySelector('.et-line'); if (!line) return;
+  const linked = [...line.querySelectorAll('.et-word.linked')]; if (linked.length < 2) return;
+  const lr = line.getBoundingClientRect();
+  const pts = linked.map((el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2 - lr.left, y: r.top + r.height / 2 - lr.top }; });
+  let svg = line.querySelector('.et-radar-svg');
+  if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'et-radar-svg'); line.insertBefore(svg, line.firstChild); }
+  svg.setAttribute('width', lr.width); svg.setAttribute('height', lr.height);
+  svg.innerHTML = `<line x1="${pts[0].x}" y1="${pts[0].y}" x2="${pts[1].x}" y2="${pts[1].y}"/><circle cx="${pts[0].x}" cy="${pts[0].y}" r="5"/><circle cx="${pts[1].x}" cy="${pts[1].y}" r="5"/>`;
+}
 
 // ====================== البلاغة: رادار المحسنات ======================
 function badeeRadar() {
@@ -488,5 +502,11 @@ function bindOnce() {
   });
   document.addEventListener('change', onChange);
   document.addEventListener('focusin', (e) => { if (S && S.tool === 'essayArchitect' && e.target.matches && e.target.matches('textarea[data-field]')) S.view.lastEl = e.target; });
+  // السحب والإفلات للميزان الصرفي
+  document.addEventListener('dragstart', (e) => { const c = e.target.closest && e.target.closest('[data-pat]'); if (c && e.dataTransfer) { e.dataTransfer.setData('text/plain', c.dataset.pat); e.dataTransfer.effectAllowed = 'copy'; } });
+  document.addEventListener('dragover', (e) => { const z = e.target.closest && e.target.closest('#et-drop'); if (z) { e.preventDefault(); z.classList.add('over'); } });
+  document.addEventListener('dragleave', (e) => { const z = e.target.closest && e.target.closest('#et-drop'); if (z) z.classList.remove('over'); });
+  document.addEventListener('drop', (e) => { const z = e.target.closest && e.target.closest('#et-drop'); if (z && S && S.tool === 'sarfFactory') { e.preventDefault(); z.classList.remove('over'); const i = e.dataTransfer.getData('text/plain'); if (i !== '') act('sf-pat:' + i); } });
+  addEventListener('resize', () => { if (S && S.tool === 'badeeRadar' && S.view.solved) drawRadarLine(); });
   addEventListener('keydown', (e) => { if (S && S.tool && e.key === 'Escape') closeTool(); });
 }
