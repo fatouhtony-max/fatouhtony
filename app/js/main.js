@@ -26,6 +26,7 @@ import { laamUnitPage } from './laamunit.js';
 import { hurufUnitPage } from './hurufunit.js';
 import { madUnitPage } from './madunit.js';
 import { tanweenUnitPage } from './tanweenunit.js';
+import { toolsPage } from './edutools.js';
 import { quranPage } from './quran-kids.js';
 import { openLessonEditor, deleteLesson, lessonFilesView } from './lessonedit.js';
 import { laamPage } from './laam.js';
@@ -42,7 +43,7 @@ import { quizView, bindQuiz } from './quiz.js';
 const S = { session: null, profile: null, mems: [], sections: [], tenant: null, roles: [], cache: {} };
 const app = $('#app');
 const ROLE_AR = { tenant_admin: 'مدير الجهة', supervisor: 'مشرف', teacher: 'معلم', student: 'طالب', guardian: 'ولي أمر' };
-const RESERVED = new Set(['admin', 'k', 'login', 'lesson', 'quiz', 'board', 'quran', 'laam', 'memory', 'connect', 'kids', 'smart', 'files', 'laam-unit', 'huruf-unit', 'mad-unit', 'tanween-unit', 'css', 'js']);
+const RESERVED = new Set(['admin', 'k', 'login', 'lesson', 'quiz', 'board', 'quran', 'laam', 'memory', 'connect', 'kids', 'smart', 'files', 'laam-unit', 'huruf-unit', 'mad-unit', 'tanween-unit', 'tools', 'css', 'js']);
 const WA = 'https://wa.me/966566633920';
 
 // ---------------------------------------------------------------- التنقل
@@ -371,6 +372,7 @@ async function route() {
   if (parts[0] === 'huruf-unit') { publicChrome('learn'); return hurufUnitPage(); }
   if (parts[0] === 'mad-unit') { publicChrome('learn'); return madUnitPage(); }
   if (parts[0] === 'tanween-unit') { publicChrome('learn'); return tanweenUnitPage(); }
+  if (parts[0] === 'tools') { publicChrome('learn'); return toolsPage(parts[1]); }
 
   if (!parts.length) {
     if (!S.session) { publicChrome('home'); return publicHome(); }
@@ -479,6 +481,7 @@ async function publicHome() {
       ${ecard('#06b6d4', '🔡', 'الحروف الهجائية (وحدة سينمائية)', '٢٨ حرفًا بوضع سينمائي ونطق وأشكال وحركات وألعاب.', 'ابدأ العرض', '/huruf-unit', 'live')}
       ${ecard('#ef4444', '🎵', 'المدود الطويلة (ا، و، ي)', 'وحدة سينمائية: قصة وحروف وأمثلة ملوّنة وألعاب واختبار.', 'ابدأ الرحلة', '/mad-unit', 'live')}
       ${ecard('#22c55e', '🔤', 'التنوين (فتح، ضم، كسر)', 'وحدة سينمائية بالتلوين + وضع المعلّم لإضافة وتعديل الكلمات والأسئلة.', 'ابدأ الرحلة', '/tanween-unit', 'live')}
+      ${ecard('#d97706', '🧪', 'الأدوات التفاعلية (نحو وبلاغة)', 'شجرة الإعراب، الميزان الصرفي، الطبيب النحوي، مختبر الصور البلاغية والمزيد.', 'افتح الأدوات', '/tools', 'live')}
       ${ecard('#a855f7', '🌙', 'اللام القمرية والشمسية (وحدة متكاملة)', 'قصة وقاعدة وأمثلة وألعاب واختبار وشهادة.', 'ابدأ الوحدة', '/laam-unit', 'live')}
       ${ecard('#2ecc71', '🧠', 'لعبة الذاكرة: المرادفات والأضداد', 'طابِق الكلمة بمرادفها أو بعكسها.', 'العب الآن', '/memory', '')}
       ${ecard('#f6c343', '🔗', 'لعبة التوصيل: الكلمة وصورتها', 'وصّل الكلمة بمرادفها أو عكسها بالصور.', 'العب الآن', '/connect', '')}
