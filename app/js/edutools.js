@@ -6,14 +6,14 @@
 import { esc, toAr } from './ui.js';
 import { SECTIONS, NAHW, BALAGHA, READING, WRITING } from './curriculum-data.js';
 import { EXTRA } from './curriculum-extra.js';
+import { EXTRA2 } from './curriculum-extra2.js';
 
 const app = document.getElementById('app');
 
 // دمج المحتوى الإضافي مع الأدوات (مرة واحدة) لإثراء التمارين دون تعديل الأصل
 let merged = false;
-function mergeExtras() {
-  if (merged) return; merged = true;
-  const E = EXTRA;
+function applyExtra(E) {
+  if (!E) return;
   if (E.options && E.options.role) NAHW.syntaxTree.options.role = [...new Set([...NAHW.syntaxTree.options.role, ...E.options.role])];
   const add = (arr, items) => { if (arr && items) arr.push(...items); };
   add(NAHW.syntaxTree.sentences, E.nahw?.syntaxTree);
@@ -36,6 +36,7 @@ function mergeExtras() {
     add(WRITING.essayArchitect.evidences, E.writing.essayArchitect.evidences);
   }
 }
+function mergeExtras() { if (merged) return; merged = true; applyExtra(EXTRA); applyExtra(EXTRA2); }
 mergeExtras();
 const TOOLSETS = { nahw: NAHW, balagha: BALAGHA, reading: READING, writing: WRITING };
 // ترتيب الأدوات داخل كل قسم
