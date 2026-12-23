@@ -4,14 +4,16 @@
 // البيانات العلمية منفصلة في curriculum-data.js.
 // ================================================================
 import { esc, toAr } from './ui.js';
-import { SECTIONS, NAHW, BALAGHA } from './curriculum-data.js';
+import { SECTIONS, NAHW, BALAGHA, READING, WRITING } from './curriculum-data.js';
 
 const app = document.getElementById('app');
-const TOOLSETS = { nahw: NAHW, balagha: BALAGHA, reading: null, writing: null };
+const TOOLSETS = { nahw: NAHW, balagha: BALAGHA, reading: READING, writing: WRITING };
 // ترتيب الأدوات داخل كل قسم
 const ORDER = {
   nahw: ['syntaxTree', 'sarfFactory', 'grammarDoctor', 'flashcards'],
   balagha: ['bayanLab', 'badeeRadar', 'textAnalyzer', 'aroodMeter'],
+  reading: ['deepReader', 'vocabWeb', 'speedReader', 'meaningSniper'],
+  writing: ['essayArchitect', 'spellChecker', 'punctuationWorkshop', 'rubricChecklist'],
 };
 let S = null;
 
@@ -49,7 +51,7 @@ function openTool(key) {
   document.body.appendChild(ov); S.ov = ov;
   initTool(key); drawTool();
 }
-function closeTool() { if (S.ov) { S.ov.remove(); S.ov = null; } S.tool = null; }
+function closeTool() { stopSpeed(); if (S.view && S.view.timer) { clearInterval(S.view.timer); } if (S.ov) { S.ov.remove(); S.ov = null; } S.tool = null; }
 function shell(body, bar) {
   return `<button class="et-close" data-et="close" title="إغلاق (Esc)">✕</button>
     <div class="et-stage-head"><span>${S.t.icon}</span><h3>${esc(S.t.title)}</h3></div>
@@ -67,11 +69,20 @@ function initTool(key) {
   else if (key === 'badeeRadar') S.view = { ii: 0, sel: [], solved: false, fb: '' };
   else if (key === 'textAnalyzer') S.view = { ti: 0, tip: null };
   else if (key === 'aroodMeter') S.view = { ei: 0, shown: false };
+  else if (key === 'deepReader') S.view = { ti: 0, qi: 0, answered: null, fb: '' };
+  else if (key === 'vocabWeb') S.view = { wi: 0, open: null };
+  else if (key === 'speedReader') S.view = { pi: 0, speed: 1, phase: 'ready', idx: 0, timer: null, qi: 0, score: 0, answered: null };
+  else if (key === 'meaningSniper') S.view = { ri: 0, score: 0, stars: 0, answered: null, fb: '', hi: loadHi('meaning-sniper') };
+  else if (key === 'essayArchitect') S.view = { tpl: 0, texts: {}, lastEl: null, preview: '' };
+  else if (key === 'spellChecker') S.view = { qi: 0, answered: null, fb: '' };
+  else if (key === 'punctuationWorkshop') S.view = { qi: 0, answered: null, fb: '' };
+  else if (key === 'rubricChecklist') S.view = { checked: {} };
   if (key === 'grammarDoctor') startTimer();
 }
 function drawTool() {
-  const k = S.tool; const map = { syntaxTree, sarfFactory, grammarDoctor, flashcards, bayanLab, badeeRadar, textAnalyzer, aroodMeter };
+  const k = S.tool; const map = { syntaxTree, sarfFactory, grammarDoctor, flashcards, bayanLab, badeeRadar, textAnalyzer, aroodMeter, deepReader, vocabWeb, speedReader, meaningSniper, essayArchitect, spellChecker, punctuationWorkshop, rubricChecklist };
   S.ov.innerHTML = map[k]();
+  if (k === 'essayArchitect') restoreEssay();
 }
 
 // ====================== النحو: شجرة الإعراب ======================
@@ -207,6 +218,110 @@ function aroodMeter() {
     `<button class="et-b" data-et="ar-prev" ${v.ei === 0 ? 'disabled' : ''}>⟶ السابق</button><span class="et-count">${toAr(v.ei + 1)}/${toAr(t.examples.length)}</span><button class="et-b" data-et="ar-next">التالي ⟵</button>`);
 }
 
+// ====================== القراءة: الفهم العميق ======================
+const LEVEL_CLASS = { 'مباشر': 'lv1', 'استنتاجي': 'lv2', 'ناقد': 'lv3' };
+function deepReader() {
+  const t = S.t, v = S.view, tx = t.texts[v.ti], q = tx.questions[v.qi];
+  const sel = `<select class="et-sel" data-et="dr-text">${t.texts.map((x, i) => `<option value="${i}"${i === v.ti ? ' selected' : ''}>${esc(x.title)}</option>`).join('')}</select>`;
+  const opts = q.options.map((o) => `<button class="et-opt" data-et="dr-ans:${encodeURIComponent(o)}" ${v.answered ? 'disabled' : ''}>${esc(o)}</button>`).join('');
+  const ev = v.answered ? `<div class="et-evidence">${v.answered === q.answer ? '<b class="ok">إجابة صحيحة ✔</b>' : `<b class="bad">الصواب: ${esc(q.answer)}</b>`}<p>📌 الدليل من النص: ${esc(q.evidence)}</p></div>` : '';
+  return shell(`${sel}<div class="et-passage">${esc(tx.passage)}</div>
+    <div class="et-qbox"><span class="et-lvl ${LEVEL_CLASS[q.level]}">مستوى: ${esc(q.level)}</span><div class="et-step-q">${esc(q.q)}</div><div class="et-opts">${opts}</div>${ev}</div>`,
+    `<button class="et-b" data-et="dr-prev" ${v.qi === 0 ? 'disabled' : ''}>⟶ سؤال سابق</button><span class="et-count">سؤال ${toAr(v.qi + 1)}/${toAr(tx.questions.length)}</span><button class="et-b" data-et="dr-next">سؤال تالٍ ⟵</button>`);
+}
+
+// ====================== القراءة: شبكة المفردات ======================
+function vocabWeb() {
+  const t = S.t, v = S.view, w = t.words[v.wi];
+  const sel = `<select class="et-sel" data-et="vw-word">${t.words.map((x, i) => `<option value="${i}"${i === v.wi ? ' selected' : ''}>${esc(x.word)}</option>`).join('')}</select>`;
+  const branches = [['مرادف', w.syn], ['مضاد', w.ant], ['الجمع', w.plural], ['الجذر', w.root], ['في سياق', w.contexts.join(' • ')]];
+  const nodes = branches.map(([label], i) => `<button class="et-node${v.open === i ? ' on' : ''}" data-et="vw-node:${i}">${esc(label)}</button>`).join('');
+  const panel = v.open != null ? `<div class="et-node-panel"><b>${esc(branches[v.open][0])}:</b> ${esc(branches[v.open][1])}</div>` : '<p class="et-hint">اضغط فرعًا لاستكشافِ عائلةِ الكلمة اللغوية.</p>';
+  return shell(`${sel}<div class="et-central">${esc(w.word)} <button class="et-say" data-et="say:${encodeURIComponent(w.word)}">🔊</button></div>
+    <div class="et-nodes">${nodes}</div>${panel}`, '');
+}
+
+// ====================== القراءة: مدرب القراءة السريعة ======================
+function stopSpeed() { const v = S.view; if (v.timer) { clearInterval(v.timer); v.timer = null; } }
+function speedReader() {
+  const t = S.t, v = S.view, pg = t.passages[v.pi]; const wpm = t.speeds[v.speed];
+  const sel = `<select class="et-sel" data-et="sr-pass" ${v.phase === 'reading' ? 'disabled' : ''}>${t.passages.map((x, i) => `<option value="${i}"${i === v.pi ? ' selected' : ''}>${esc(x.title)}</option>`).join('')}</select>`;
+  const speedBtns = t.speeds.map((s, i) => `<button class="et-chip-btn${v.speed === i ? ' on' : ''}" data-et="sr-speed:${i}">${toAr(s)} ك/د</button>`).join('');
+  if (v.phase === 'ready') return shell(`${sel}<div class="et-sr-speed">السرعة: ${speedBtns}</div><div class="et-sr-window">اضغط «ابدأ» لتُعرَضَ الكلماتُ بسرعةٍ تدرّبُ عينَك.</div>`,
+    `<button class="et-b primary" data-et="sr-start">▶ ابدأ</button>`);
+  if (v.phase === 'reading') { const words = pg.text.split(/\s+/); const word = words[v.idx] || '';
+    return shell(`<div class="et-sr-window live">${esc(word)}</div><div class="et-sr-prog">${toAr(v.idx + 1)}/${toAr(words.length)} · ${toAr(wpm)} ك/د</div>`,
+      `<button class="et-b" data-et="sr-stop">⏹ إيقاف</button>`); }
+  // quiz
+  const q = pg.questions[v.qi];
+  if (!q) return shell(`<div class="et-result"><div class="et-big">⚡ النتيجة: ${toAr(v.score)}/${toAr(pg.questions.length)}</div><p class="et-hint">كرّر بسرعةٍ أعلى لتوسيعِ مدى العين.</p></div>`, `<button class="et-b" data-et="sr-again">🔁 إعادة</button>`);
+  const opts = q.options.map((o) => `<button class="et-opt" data-et="sr-ans:${encodeURIComponent(o)}" ${v.answered ? 'disabled' : ''}>${esc(o)}</button>`).join('');
+  const fb = v.answered ? (v.answered === q.answer ? '<b class="ok">صحيح ✔</b>' : `<b class="bad">الصواب: ${esc(q.answer)}</b>`) : '';
+  return shell(`<div class="et-step-q">بعد القراءة — ${esc(q.q)}</div><div class="et-opts">${opts}</div><div class="et-fb">${fb}</div>`,
+    `<span class="et-count">سؤال ${toAr(v.qi + 1)}/${toAr(pg.questions.length)}</span>${v.answered ? '<button class="et-b primary" data-et="sr-nextq">التالي ←</button>' : ''}`);
+}
+
+// ====================== القراءة: قناص المعاني ======================
+function meaningSniper() {
+  const t = S.t, v = S.view;
+  if (v.ri >= t.rounds.length) { if (v.score > v.hi) { v.hi = v.score; saveHi('meaning-sniper', v.score); } return shell(`<div class="et-result"><div class="et-big">🎯 درجتُك: ${toAr(v.score)}</div><div class="et-hi">النجوم: ${'⭐'.repeat(Math.max(1, Math.round(v.stars)))} · أعلى درجة: ${toAr(v.hi)}</div></div>`, `<button class="et-b" data-et="ms-restart">🔁 إعادة</button>`); }
+  const r = t.rounds[v.ri];
+  const opts = shuffle(r.options).map((o) => `<button class="et-opt big" data-et="ms-ans:${encodeURIComponent(o)}" ${v.answered ? 'disabled' : ''}>${esc(o)}</button>`).join('');
+  const fb = v.answered ? (v.answered === r.answer ? '<b class="ok">إصابة! 🎯 +١٠</b>' : `<b class="bad">أخطأتَ — الصواب: ${esc(r.answer)}</b>`) : '';
+  return shell(`<div class="et-ms-ask">اقتنِص <b>${esc(r.ask)}</b> كلمةِ:</div><div class="et-central">${esc(r.word)}</div><div class="et-opts">${opts}</div><div class="et-fb">${fb}</div>`,
+    `<span class="et-count">مرحلة ${toAr(v.ri + 1)}/${toAr(t.rounds.length)} · النقاط ${toAr(v.score)} · أعلى ${toAr(v.hi)}</span>${v.answered ? '<button class="et-b primary" data-et="ms-next">التالي ←</button>' : ''}`);
+}
+
+// ====================== التعبير: المهندس المعماري ======================
+function captureEssay() { if (!S.ov) return; S.ov.querySelectorAll('textarea[data-field]').forEach((ta) => { S.view.texts[S.view.tpl + ':' + ta.dataset.field] = ta.value; }); }
+function restoreEssay() { if (!S.ov) return; S.ov.querySelectorAll('textarea[data-field]').forEach((ta) => { const val = S.view.texts[S.view.tpl + ':' + ta.dataset.field]; if (val != null) ta.value = val; }); }
+function essayArchitect() {
+  const t = S.t, v = S.view, tpl = t.templates[v.tpl];
+  const tabs = t.templates.map((x, i) => `<button class="et-chip-btn${v.tpl === i ? ' on' : ''}" data-et="ea-tpl:${i}">${esc(x.type)}</button>`).join('');
+  const fields = tpl.parts.map((p, i) => `<div class="et-field"><label>${esc(p.label)}</label><textarea class="et-ta" data-field="${i}" placeholder="${esc(p.hint)}" rows="2"></textarea></div>`).join('');
+  const conns = t.connectors.map((c) => `<button class="et-ins" data-et="ea-ins:${encodeURIComponent(c + ' ')}">${esc(c)}</button>`).join('');
+  const evs = t.evidences.map((e, i) => `<button class="et-ins ev" data-et="ea-ev:${i}" title="${esc(e.source)}">${esc(e.text.slice(0, 22))}…</button>`).join('');
+  const preview = v.preview ? `<div class="et-preview"><b>📄 معاينة المقال:</b><p>${esc(v.preview)}</p></div>` : '';
+  return shell(`<div class="et-sr-speed">القالب: ${tabs}</div>${fields}
+    <div class="et-toolbox"><div class="et-tb-title">🔗 أدوات الربط (اضغط لإدراجها):</div><div class="et-ins-row">${conns}</div>
+    <div class="et-tb-title">📜 شواهد:</div><div class="et-ins-row">${evs}</div></div>${preview}`,
+    `<button class="et-b primary" data-et="ea-preview">👁️ معاينة المقال</button>`);
+}
+
+// ====================== التعبير: المصحح الإملائي ======================
+function spellChecker() {
+  const t = S.t, v = S.view;
+  if (v.qi >= t.items.length) return shell(`<div class="et-result"><div class="et-big">✅ أتممتَ التدريب</div><p class="et-hint">راجِع القواعدَ الإملائيةَ وأعِد المحاولة.</p></div>`, `<button class="et-b" data-et="sc-restart">🔁 إعادة</button>`);
+  const q = t.items[v.qi];
+  const opts = q.options.map((o) => `<button class="et-opt big${v.answered && o === q.answer ? ' correct' : ''}" data-et="sc-ans:${encodeURIComponent(o)}" ${v.answered ? 'disabled' : ''}>${esc(o)}</button>`).join('');
+  const rule = v.answered ? `<div class="et-rx"><b>📘 قانونُ القاعدة</b><p>${esc(q.rule)}</p>${v.answered === q.answer ? '<span class="ok">إجابةٌ صحيحة ✔</span>' : `<span class="bad">الصواب: ${esc(q.answer)}</span>`}<br><button class="et-b primary" data-et="sc-next">التالي ←</button></div>` : '';
+  return shell(`<div class="et-step-q">${esc(q.q)}</div><div class="et-opts">${opts}</div>${rule}`,
+    `<span class="et-count">${toAr(v.qi + 1)}/${toAr(t.items.length)}</span>`);
+}
+
+// ====================== التعبير: ورشة الترقيم ======================
+function punctuationWorkshop() {
+  const t = S.t, v = S.view;
+  if (v.qi >= t.items.length) return shell(`<div class="et-result"><div class="et-big">⁉️ أحسنت!</div><p class="et-hint">لاحظتَ كيف تُغيّرُ العلامةُ المعنى.</p></div>`, `<button class="et-b" data-et="pw-restart">🔁 إعادة</button>`);
+  const q = t.items[v.qi];
+  const slot = v.answered ? `<span class="et-pmark ${v.answered === q.answer ? 'ok' : 'bad'}">${esc(v.answered)}</span>` : '<span class="et-slot">▢</span>';
+  const opts = t.marks.map((m) => `<button class="et-opt big" data-et="pw-ans:${encodeURIComponent(m)}" ${v.answered ? 'disabled' : ''}>${esc(m)}</button>`).join('');
+  const note = v.answered ? `<div class="et-rx">${v.answered === q.answer ? '<span class="ok">صحيح ✔</span>' : `<span class="bad">الصواب: ${esc(q.answer)}</span>`}<p>${esc(q.note)}</p><button class="et-b primary" data-et="pw-next">التالي ←</button></div>` : '';
+  return shell(`<div class="et-punct">${esc(q.before)} ${slot} ${esc(q.after)}</div><div class="et-opts">${opts}</div>${note}`,
+    `<span class="et-count">${toAr(v.qi + 1)}/${toAr(t.items.length)}</span>`);
+}
+
+// ====================== التعبير: مقيّم الكتابة الذاتي ======================
+function rubricChecklist() {
+  const t = S.t, v = S.view;
+  const score = t.criteria.reduce((s, c, i) => s + (v.checked[i] ? c.weight : 0), 0);
+  const rows = t.criteria.map((c, i) => `<label class="et-rubric${v.checked[i] ? ' on' : ''}"><input type="checkbox" data-et="rb-chk:${i}" ${v.checked[i] ? 'checked' : ''}><span><b>${esc(c.label)}</b> <i>(${toAr(c.weight)})</i><br><small>${esc(c.desc)}</small></span></label>`).join('');
+  const recs = t.criteria.filter((c, i) => !v.checked[i]);
+  const recHtml = recs.length ? `<div class="et-recs"><b>توصياتٌ للتحسين:</b><ul>${recs.map((c) => `<li>${esc(c.label)}: ${esc(c.tip)}</li>`).join('')}</ul></div>` : '<div class="et-recs ok">🌟 ممتاز! استوفيتَ جميعَ المعايير.</div>';
+  const grade = score >= 90 ? 'ممتاز' : score >= 75 ? 'جيد جدًا' : score >= 60 ? 'جيد' : 'يحتاج تحسينًا';
+  return shell(`<div class="et-score-ring"><b>${toAr(score)}</b><small>/١٠٠ — ${grade}</small></div><div class="et-rubrics">${rows}</div>${recHtml}`, '');
+}
+
 // ============================ الأحداث ============================
 function act(a) {
   const v = S.view, t = S.t;
@@ -265,6 +380,58 @@ function act(a) {
   if (a === 'ar-show') { v.shown = true; return drawTool(); }
   if (a === 'ar-prev') { if (v.ei > 0) { v.ei--; v.shown = false; } return drawTool(); }
   if (a === 'ar-next') { if (v.ei < t.examples.length - 1) { v.ei++; v.shown = false; } return drawTool(); }
+  // الفهم العميق
+  if (a.startsWith('dr-ans:')) { v.answered = decodeURIComponent(a.slice(7)); return drawTool(); }
+  if (a === 'dr-prev') { if (v.qi > 0) { v.qi--; v.answered = null; } return drawTool(); }
+  if (a === 'dr-next') { const tx = t.texts[v.ti]; if (v.qi < tx.questions.length - 1) { v.qi++; v.answered = null; } return drawTool(); }
+  // شبكة المفردات
+  if (a.startsWith('vw-node:')) { const i = +a.slice(8); v.open = v.open === i ? null : i; return drawTool(); }
+  // القراءة السريعة
+  if (a.startsWith('sr-speed:')) { v.speed = +a.slice(9); return drawTool(); }
+  if (a === 'sr-start') { startSpeed(); return; }
+  if (a === 'sr-stop') { stopSpeed(); v.phase = 'quiz'; v.qi = 0; v.score = 0; v.answered = null; return drawTool(); }
+  if (a.startsWith('sr-ans:')) { const ans = decodeURIComponent(a.slice(7)); const q = t.passages[v.pi].questions[v.qi]; v.answered = ans; if (ans === q.answer) v.score++; return drawTool(); }
+  if (a === 'sr-nextq') { v.qi++; v.answered = null; return drawTool(); }
+  if (a === 'sr-again') { stopSpeed(); initTool('speedReader'); return drawTool(); }
+  // قناص المعاني
+  if (a.startsWith('ms-ans:')) { const ans = decodeURIComponent(a.slice(7)); const r = t.rounds[v.ri]; v.answered = ans; if (ans === r.answer) { v.score += 10; v.stars += 0.5; } return drawTool(); }
+  if (a === 'ms-next') { v.ri++; v.answered = null; return drawTool(); }
+  if (a === 'ms-restart') { initTool('meaningSniper'); return drawTool(); }
+  // المهندس المعماري
+  if (a.startsWith('ea-tpl:')) { captureEssay(); v.tpl = +a.slice(7); v.preview = ''; return drawTool(); }
+  if (a.startsWith('ea-ins:')) { insertEssay(decodeURIComponent(a.slice(7))); return; }
+  if (a.startsWith('ea-ev:')) { const e = t.evidences[+a.slice(6)]; insertEssay(e.text + ' '); return; }
+  if (a === 'ea-preview') { captureEssay(); const tpl = t.templates[v.tpl]; v.preview = tpl.parts.map((p, i) => v.texts[v.tpl + ':' + i] || '').filter(Boolean).join('\n'); return drawTool(); }
+  // المصحح الإملائي
+  if (a.startsWith('sc-ans:')) { v.answered = decodeURIComponent(a.slice(7)); return drawTool(); }
+  if (a === 'sc-next') { v.qi++; v.answered = null; return drawTool(); }
+  if (a === 'sc-restart') { initTool('spellChecker'); return drawTool(); }
+  // ورشة الترقيم
+  if (a.startsWith('pw-ans:')) { v.answered = decodeURIComponent(a.slice(7)); return drawTool(); }
+  if (a === 'pw-next') { v.qi++; v.answered = null; return drawTool(); }
+  if (a === 'pw-restart') { initTool('punctuationWorkshop'); return drawTool(); }
+  // المقيّم الذاتي
+  if (a.startsWith('rb-chk:')) { const i = +a.slice(7); v.checked[i] = !v.checked[i]; return drawTool(); }
+}
+function startSpeed() {
+  const v = S.view, t = S.t; v.phase = 'reading'; v.idx = 0; drawTool();
+  const words = t.passages[v.pi].text.split(/\s+/); const wpm = t.speeds[v.speed]; const ms = Math.round(60000 / wpm);
+  stopSpeed();
+  v.timer = setInterval(() => {
+    if (!S.ov || S.tool !== 'speedReader') { stopSpeed(); return; }
+    v.idx++;
+    if (v.idx >= words.length) { stopSpeed(); v.phase = 'quiz'; v.qi = 0; v.score = 0; v.answered = null; }
+    drawTool();
+  }, ms);
+}
+function insertEssay(text) {
+  const v = S.view; let ta = v.lastEl;
+  if (!ta || !ta.isConnected) ta = S.ov && S.ov.querySelector('textarea[data-field]');
+  if (!ta) return;
+  const start = ta.selectionStart != null ? ta.selectionStart : ta.value.length;
+  ta.value = ta.value.slice(0, start) + text + ta.value.slice(ta.selectionEnd != null ? ta.selectionEnd : start);
+  ta.focus(); const pos = start + text.length; try { ta.setSelectionRange(pos, pos); } catch { /* تجاهل */ }
+  captureEssay();
 }
 function closeOrWrap() { /* نهاية القائمة: نُبقي آخر عنصر */ }
 
@@ -274,6 +441,9 @@ function onChange(e) {
   else if (id === 'sf-root') { v.ri = +e.target.value; v.product = null; v.found = {}; drawTool(); }
   else if (id === 'ta-text') { v.ti = +e.target.value; v.tip = null; drawTool(); }
   else if (id === 'ar-ex') { v.ei = +e.target.value; v.shown = false; drawTool(); }
+  else if (id === 'dr-text') { v.ti = +e.target.value; v.qi = 0; v.answered = null; drawTool(); }
+  else if (id === 'vw-word') { v.wi = +e.target.value; v.open = null; drawTool(); }
+  else if (id === 'sr-pass') { v.pi = +e.target.value; drawTool(); }
 }
 
 let bound = false;
@@ -287,5 +457,6 @@ function bindOnce() {
     act(id);
   });
   document.addEventListener('change', onChange);
+  document.addEventListener('focusin', (e) => { if (S && S.tool === 'essayArchitect' && e.target.matches && e.target.matches('textarea[data-field]')) S.view.lastEl = e.target; });
   addEventListener('keydown', (e) => { if (S && S.tool && e.key === 'Escape') closeTool(); });
 }
