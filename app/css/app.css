@@ -2512,3 +2512,79 @@ html.lightskin .lsa{background:var(--surf);color:var(--ink)}
 .et-radar-svg circle{fill:var(--c)}
 @keyframes et-dash{to{stroke-dashoffset:-15}}
 .et-line .et-word{position:relative;z-index:1}
+
+/* ======================= الدرس التفاعلي بملء الشاشة (lessonfull) ======================= */
+.lf{color:#eaf1ff;--c:#14b8a6;--c2:#0f766e}
+.lf-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.lf-x{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;text-decoration:none;font-size:18px;flex:0 0 auto}
+.lf-title{display:flex;align-items:center;gap:12px}
+.lf-ic{font-size:40px}
+.lf-title h1{margin:0;font-size:clamp(19px,3.6vw,26px);color:#fff}
+.lf-title p{margin:3px 0 0;color:#9fb0d8;font-size:13px}
+.lf-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.lf-tab{flex:1;min-width:150px;cursor:pointer;background:#0e1830;border:1px solid #243357;color:#cdd8f2;font:inherit;font-weight:800;border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:4px;border-bottom:3px solid transparent}
+.lf-tab span{font-size:24px}
+.lf-tab.on{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 30%,#0e1830),#0e1830);color:#fff;border-bottom-color:var(--c)}
+.lf-stage{min-height:360px}
+.lf-hint{color:#9fb0d8;text-align:center;font-size:13.5px;line-height:1.8;margin-top:12px}
+.lf-b{cursor:pointer;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;font:inherit;font-weight:800;border-radius:12px;padding:10px 20px}
+.lf-b:hover{background:rgba(255,255,255,.18)}.lf-b:disabled{opacity:.4;cursor:default}
+.lf-b.primary{background:var(--c);border-color:var(--c);color:#06121f}
+.lf-say{cursor:pointer;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:10px;color:#fff;font-size:15px;padding:2px 9px}
+/* السينما */
+.lf-cinema{display:flex;flex-direction:column;align-items:center;gap:16px}
+.lf-progress{width:min(640px,94vw);height:8px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
+.lf-progress-fill{height:100%;background:linear-gradient(90deg,var(--c),var(--c2));transition:width .4s}
+.lf-scene{width:min(680px,94vw);background:linear-gradient(165deg,color-mix(in srgb,var(--c) 16%,#0c162c),#0c162c);border:1px solid color-mix(in srgb,var(--c) 40%,#243357);border-radius:20px;padding:28px 26px;text-align:center;animation:lf-fade .45s ease}
+@keyframes lf-fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.lf-scene-num{color:var(--c);font-weight:900;font-size:13px;margin-bottom:8px}
+.lf-scene-t{margin:0 0 12px;color:#ffd166;font-size:clamp(18px,3.4vw,24px)}
+.lf-scene-text{color:#eaf1ff;font-size:clamp(15px,2.6vw,18px);line-height:2.1;margin:0}
+.lf-scene-ex{margin-top:16px;background:rgba(255,255,255,.07);border-radius:12px;padding:10px 16px;font-size:clamp(18px,3.4vw,26px);font-weight:900;color:#fff;display:inline-flex;gap:10px;align-items:center}
+.lf-dots{display:flex;gap:7px}
+.lf-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.2)}
+.lf-dot.on{background:var(--c);transform:scale(1.25)}.lf-dot.done{background:color-mix(in srgb,var(--c) 55%,#243357)}
+.lf-cine-nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+/* شجرة العائلة */
+.lf-tree{display:flex;flex-direction:column;align-items:center;gap:10px}
+.lf-root{background:linear-gradient(135deg,var(--c),var(--c2));color:#06121f;font-weight:900;font-size:clamp(17px,3vw,22px);border-radius:14px;padding:12px 24px;box-shadow:0 8px 24px color-mix(in srgb,var(--c) 40%,transparent)}
+.lf-branches-line{width:2px;height:20px;background:color-mix(in srgb,var(--c) 50%,#243357)}
+.lf-nodes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:720px}
+.lf-node{cursor:pointer;background:#0e1830;border:2px solid color-mix(in srgb,var(--c) 40%,#243357);color:#fff;font:inherit;font-weight:900;font-size:clamp(16px,2.6vw,20px);border-radius:13px;padding:10px 18px;transition:transform .12s}
+.lf-node:hover{transform:translateY(-3px)}
+.lf-node.on{background:var(--c);color:#06121f;border-color:var(--c)}
+.lf-node-detail{width:min(620px,94vw);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px 20px;text-align:center;margin-top:6px}
+.lf-nd-label{font-size:clamp(20px,3.6vw,28px);font-weight:900;color:var(--c)}
+.lf-nd-mean{color:#dbe6ff;font-size:15px;line-height:1.9;margin:8px 0}
+.lf-nd-ex{background:rgba(255,255,255,.07);border-radius:10px;padding:8px 14px;font-weight:900;font-size:clamp(16px,3vw,22px);color:#fff;display:inline-block}
+/* الألعاب */
+.lf-games{display:flex;flex-direction:column;align-items:center;gap:12px}
+.lf-gtabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.lf-gtab{cursor:pointer;background:#0e1830;border:1px solid #243357;color:#cdd8f2;font:inherit;font-weight:800;border-radius:12px;padding:8px 14px;font-size:13.5px}
+.lf-gtab.on{background:var(--c);color:#06121f;border-color:var(--c)}
+.lf-gintro{color:#9fb0d8;font-size:13.5px;text-align:center;margin:0}
+.lf-q{font-size:clamp(17px,3vw,22px);font-weight:800;color:#fff;text-align:center;line-height:1.9;width:min(640px,94vw)}
+.lf-q b{color:var(--c)}
+.lf-opts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.lf-opt{cursor:pointer;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;font:inherit;font-weight:900;border-radius:12px;padding:11px 20px;font-size:clamp(15px,2.6vw,19px)}
+.lf-opt:hover{background:var(--c);color:#06121f;border-color:var(--c)}
+.lf-opt.correct{background:rgba(34,197,94,.22);border-color:#1f9d63;color:#7be3a3}
+.lf-opt.wrong{background:rgba(255,90,90,.2);border-color:#ff6b6b;color:#ffb4b4}
+.lf-fb{width:min(620px,94vw);text-align:center;font-size:14px;line-height:1.9;border-radius:12px;padding:10px 14px}
+.lf-fb.ok{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:#cdeedd}
+.lf-fb.bad{background:rgba(255,90,90,.1);border:1px solid rgba(255,90,90,.3);color:#ffd4d4}
+.lf-gcount{color:#9fb0d8;font-size:13px;font-weight:700}
+.lf-sortword{font-size:clamp(30px,6vw,50px);font-weight:900;color:#fff;display:flex;gap:12px;align-items:center}
+.lf-bins{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.lf-bin{cursor:pointer;background:#0e1830;border:2px dashed color-mix(in srgb,var(--c) 45%,#3a4a73);color:#fff;font:inherit;font-weight:900;border-radius:14px;padding:14px 22px;font-size:clamp(15px,2.6vw,18px)}
+.lf-bin:hover{background:color-mix(in srgb,var(--c) 18%,#0e1830);border-style:solid;border-color:var(--c)}
+.lf-result{text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;padding:16px}
+.lf-big{font-size:clamp(20px,4vw,28px);font-weight:900;color:#fff}
+/* بطاقات القلب */
+.lf-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.lf-card{background:none;border:none;padding:0;cursor:pointer;perspective:1000px;min-height:150px;font:inherit}
+.lf-card-in{position:relative;width:100%;min-height:150px;transition:transform .5s;transform-style:preserve-3d}
+.lf-card.flipped .lf-card-in{transform:rotateY(180deg)}
+.lf-card-front,.lf-card-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;box-sizing:border-box}
+.lf-card-front{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,#0e1830),#0e1830);border:1px solid color-mix(in srgb,var(--c) 45%,#243357);font-size:clamp(18px,3vw,24px);font-weight:900;color:#ffd166}
+.lf-card-back{background:#0a1430;border:1px solid var(--c);transform:rotateY(180deg);font-size:14.5px;line-height:1.9;color:#eaf1ff}
