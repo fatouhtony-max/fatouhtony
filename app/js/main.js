@@ -21,6 +21,7 @@ import { fansHTML } from './lessonfan.js';
 import { guideHTML } from './characters.js';
 import { kidsLessonPage } from './kidslesson.js';
 import { smartBoardPage } from './smartboard.js';
+import { sboardPage } from './sboard.js';
 import { fileLibraryPage } from './fileimport.js';
 import { laamUnitPage } from './laamunit.js';
 import { hurufUnitPage } from './hurufunit.js';
@@ -44,7 +45,7 @@ import { quizView, bindQuiz } from './quiz.js';
 const S = { session: null, profile: null, mems: [], sections: [], tenant: null, roles: [], cache: {} };
 const app = $('#app');
 const ROLE_AR = { tenant_admin: 'مدير الجهة', supervisor: 'مشرف', teacher: 'معلم', student: 'طالب', guardian: 'ولي أمر' };
-const RESERVED = new Set(['admin', 'k', 'login', 'lesson', 'quiz', 'board', 'quran', 'laam', 'memory', 'connect', 'kids', 'smart', 'files', 'laam-unit', 'huruf-unit', 'mad-unit', 'tanween-unit', 'tools', 'flesson', 'css', 'js']);
+const RESERVED = new Set(['admin', 'k', 'login', 'lesson', 'quiz', 'board', 'quran', 'laam', 'memory', 'connect', 'kids', 'smart', 'sboard', 'files', 'laam-unit', 'huruf-unit', 'mad-unit', 'tanween-unit', 'tools', 'flesson', 'css', 'js']);
 const WA = 'https://wa.me/966566633920';
 
 // ---------------------------------------------------------------- التنقل
@@ -368,6 +369,7 @@ async function route() {
   if (parts[0] === 'connect') { publicChrome('learn'); return connectPage(); }
   if (parts[0] === 'kids') { publicChrome('learn'); return kidsLessonPage(parts[1]); }
   if (parts[0] === 'smart') { publicChrome('learn'); return smartBoardPage(parts[1]); }
+  if (parts[0] === 'sboard') { publicChrome('learn'); return sboardPage(); }
   if (parts[0] === 'files') { publicChrome('learn'); return fileLibraryPage(); }
   if (parts[0] === 'laam-unit') { publicChrome('learn'); return laamUnitPage(); }
   if (parts[0] === 'huruf-unit') { publicChrome('learn'); return hurufUnitPage(); }
@@ -477,6 +479,7 @@ async function publicHome() {
   <div class="eduwrap" id="learn"><h2 class="edsh">🎒 دروسك وألعابك التفاعلية</h2>
     <div class="edugrid">
       ${ecard('#e0a30a', '☀️', 'السبّورة الذكية المزدوجة', 'مقارنة الدروس ببطاقات وشخصيات ونطق ونجوم.', 'افتح السبّورة الذكية', '/smart/lam', 'live')}
+      ${ecard('#6d4bd8', '🖍️', 'سبورتي الذكية (رسم تفاعلي)', 'سبّورة رسمٍ حر بتصميم محدّث: قلم وألوان وسمك وممحاة وتراجع وحفظ وودجت تشجيع.', 'افتح سبورتي الذكية', '/sboard', 'live')}
       ${ecard('#14b8a6', '🤖', 'درس تفاعلي للأطفال (٤ محطّات)', 'قصة ← بطاقات ← تجربة ← تحدّي، يقوده زيكو!', 'العب وتعلّم', '/kids/laam-kids', 'live')}
       ${ecard('#2563eb', '📂', 'مكتبة الملفات (PDF/Word/Excel)', 'ارفع ملف درس وحوّله تلقائيًّا لدرس تفاعلي.', 'ارفع درسًا', '/files', '')}
       ${ecard('#0f5132', '🕌', 'تحفيظ القرآن الكريم', 'طرق الحفظ + الآيات والتفسير + عرض سينمائي.', 'ابدأ الحفظ', '/quran', '')}
