@@ -6,6 +6,7 @@
 // ================================================================
 import { esc, toAr } from './ui.js';
 import { CINEMA_MODES, STORIES, storyById, modeForCategory } from './cinema-data.js';
+import { CINE_LESSONS, lessonById } from './cinema-lessons.js';
 
 const app = document.getElementById('app');
 const LS = 'cinemax_v1';
@@ -24,7 +25,7 @@ function setPrefMode(m) { const p = load(); p.mode = m; save(p); }
 function getCustom() { const c = load().custom; return Array.isArray(c) ? c : []; }
 function setCustom(list) { const p = load(); p.custom = list; save(p); }
 function allStories() { const cust = getCustom(); return [...STORIES, ...cust]; }
-function findStory(id) { return getCustom().find((s) => s.id === id) || storyById(id); }
+function findStory(id) { return getCustom().find((s) => s.id === id) || storyById(id) || lessonById(id); }
 function isCustom(id) { return getCustom().some((s) => s.id === id); }
 
 // ---------- السمة والخطوط (استوديو المعلّم) ----------
@@ -70,22 +71,37 @@ export function cinemaxPage(id) {
 // ================================================================
 // معرض القصص (Landing)
 // ================================================================
+function cardHTML(s) {
+  const g = getProgress(s.id); const pct = Math.round((g.done.length / s.chapters.length) * 100);
+  const m = CINEMA_MODES[modeForCategory(s.category)];
+  return `<button class="cx-gcard" data-cx="open:${s.id}">
+    <div class="cx-gcover">${coverInner(s)}<span class="cx-gpct">${toAr(pct)}٪</span>${isCustom(s.id) ? '<span class="cx-gtag">خاص</span>' : ''}<span class="cx-gmode">${m.icon}</span></div>
+    <div class="cx-gbody"><b>${esc(s.title)}</b><small>${toAr(s.chapters.length)} فصول · ${toAr(estMin(s))} دقيقة</small></div>
+  </button>`;
+}
+function groupHTML(title, icon, items) {
+  if (!items.length) return '';
+  return `<h3 class="cx-group">${icon} ${esc(title)} <span>(${toAr(items.length)})</span></h3>
+    <div class="cx-gallery">${items.map(cardHTML).join('')}</div>`;
+}
 function renderGallery() {
-  const cards = allStories().map((s) => {
-    const g = getProgress(s.id); const pct = Math.round((g.done.length / s.chapters.length) * 100);
-    return `<button class="cx-gcard" data-cx="open:${s.id}">
-      <div class="cx-gcover">${coverInner(s)}<span class="cx-gpct">${toAr(pct)}٪</span>${isCustom(s.id) ? '<span class="cx-gtag">خاص</span>' : ''}</div>
-      <div class="cx-gbody"><b>${esc(s.title)}</b><small>${toAr(s.chapters.length)} فصول · ${toAr(estMin(s))} دقيقة</small></div>
-    </button>`;
-  }).join('');
+  const stories = allStories();
+  const gram = CINE_LESSONS.filter((l) => modeForCategory(l.category) === 'grammar');
+  const poet = CINE_LESSONS.filter((l) => modeForCategory(l.category) === 'poetry');
+  const lex = CINE_LESSONS.filter((l) => modeForCategory(l.category) === 'lexicon');
   app.innerHTML = `<div class="cx-screen">
     <div class="cx-top">
       <a class="cx-back" href="/#learn" data-link>⟵ الرئيسية</a>
-      <div class="cx-crumb">🎬 المكتبة السينمائية · القصص التفاعلية</div>
-      <input class="cx-search" id="cx-search" type="search" placeholder="ابحث عن قصة…" aria-label="بحث">
+      <div class="cx-crumb">🎬 المكتبة السينمائية</div>
+      <input class="cx-search" id="cx-search" type="search" placeholder="ابحث…" aria-label="بحث">
       <button class="cx-studio-btn" data-cx="studio">⚙️ استوديو المعلّم</button>
     </div>
-    <div class="cx-gallery" id="cx-gallery">${cards}</div>
+    <div id="cx-gallery">
+      ${groupHTML('القصص التفاعلية', '🎬', stories)}
+      ${groupHTML('النحو والصرف', '📝', gram)}
+      ${groupHTML('الأدب والبلاغة', '🎭', poet)}
+      ${groupHTML('المفردات والمعاجم', '💎', lex)}
+    </div>
   </div>`;
 }
 
@@ -216,17 +232,18 @@ function genericStage(mode) {
   const scene = CX.showTashkeel ? c.scene : c.scene.replace(/[\u064B-\u0652\u0670\u0640]/g, '');
   const vocab = s.vocabulary.map((v) => `<li><button class="cx-vchip" data-cx="say:${encodeURIComponent(v.word)}">🔊 ${esc(v.word)}</button><span>${esc(v.mean)}</span></li>`).join('');
 
+  const boardText = c.board ? esc(c.board).replace(/\n/g, '<br>') : '';
   if (mode.key === 'grammar') {
     return `<div class="cx-split grammar">
-      <section class="cx-main-pane"><span class="cx-chidx">${esc(c.title)}</span><p class="cx-scenetext">${esc(scene)}</p></section>
-      <aside class="cx-board"><h4>🧩 لوحُ الإعراب المتزامن</h4><div class="cx-boardbox">يُملأ لوحُ الإعرابِ هنا متزامنًا مع الشرح (جاهزٌ للربط بمحتوى الدرس).</div>
+      <section class="cx-main-pane"><span class="cx-chidx">${esc(c.title)}</span><p class="cx-scenetext">${esc(scene)} <button class="cx-ic sm" data-cx="say-scene" title="استمع">🔊</button></p></section>
+      <aside class="cx-board"><h4>🧩 لوحُ الإعراب المتزامن</h4><div class="cx-boardbox cx-mono">${boardText || 'يُربَطُ لوحُ الإعرابِ بمحتوى الدرس.'}</div>
         <h4>📝 مفكّرة سريعة</h4><textarea class="cx-note" placeholder="دوّن ملاحظةً سريعة…"></textarea></aside>
     </div>`;
   }
   if (mode.key === 'poetry') {
     return `<div class="cx-split poetry">
-      <section class="cx-visual"><span class="cx-chidx">${esc(c.title)}</span><p class="cx-scenetext">${esc(scene)}</p></section>
-      <aside class="cx-board"><h4>🎥 كاميرا المعلّم والسبورة</h4><div class="cx-boardbox">مساحةُ تقطيعِ الأبياتِ وشرحِ الصورِ البلاغية.</div></aside>
+      <section class="cx-visual"><span class="cx-chidx">${esc(c.title)}</span><p class="cx-scenetext">${esc(scene)} <button class="cx-ic sm" data-cx="say-scene" title="استمع">🔊</button></p></section>
+      <aside class="cx-board"><h4>🎭 التحليلُ البلاغيُّ والتقطيع</h4><div class="cx-boardbox cx-mono">${boardText || 'مساحةُ التحليلِ البلاغيّ.'}</div></aside>
     </div>`;
   }
   // lexicon

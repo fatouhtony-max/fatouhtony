@@ -2800,3 +2800,11 @@ html.lightskin .lsa{background:var(--surf);color:var(--ink)}
 .cx-flash.show{opacity:1;transform:translateX(50%) translateY(0)}
 .cx-flash.bad{background:#b4123a}
 @media(max-width:560px){.cx-studio-head{flex-wrap:wrap}}
+
+/* ===== مجموعات المكتبة السينمائية + لوح التحليل ===== */
+#cx-gallery{padding:22px}
+.cx-group{color:#D4AF37;font-size:1.1rem;margin:18px 4px 10px;display:flex;align-items:center;gap:.4em}
+.cx-group span{color:#8794b8;font-size:.82rem;font-weight:400}
+#cx-gallery .cx-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;padding:0}
+.cx-gmode{position:absolute;bottom:8px;inset-inline-end:8px;background:rgba(0,0,0,.55);border-radius:8px;padding:.1em .4em;font-size:.9rem}
+.cx-boardbox.cx-mono{font-family:"Courier New",monospace;line-height:2;color:#e8eefc;white-space:normal}
