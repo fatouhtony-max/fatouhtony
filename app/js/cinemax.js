@@ -20,6 +20,33 @@ function markChapter(id, idx) { const p = load(); p.progress = p.progress || {};
 function prefMode() { return load().mode || null; }
 function setPrefMode(m) { const p = load(); p.mode = m; save(p); }
 
+// ---------- القصص المخصّصة (استوديو المعلّم) ----------
+function getCustom() { const c = load().custom; return Array.isArray(c) ? c : []; }
+function setCustom(list) { const p = load(); p.custom = list; save(p); }
+function allStories() { const cust = getCustom(); return [...STORIES, ...cust]; }
+function findStory(id) { return getCustom().find((s) => s.id === id) || storyById(id); }
+function isCustom(id) { return getCustom().some((s) => s.id === id); }
+
+// ---------- السمة والخطوط (استوديو المعلّم) ----------
+const THEME_DEFAULTS = { bg: '#0A0E17', accent: '#D4AF37', cyan: '#00D2FF', dim: 0, font: 'Cairo', size: 100, line: 2.1, tashkeel: true };
+const FONTS = ['Cairo', 'Tajawal', 'Amiri', 'Noto Naskh Arabic'];
+function getTheme() { return { ...THEME_DEFAULTS, ...(load().theme || {}) }; }
+function setTheme(t) { const p = load(); p.theme = t; save(p); }
+function resetTheme() { const p = load(); delete p.theme; save(p); }
+function applyTheme() {
+  const t = getTheme();
+  if (t.font && t.font !== 'Cairo' && !document.getElementById('cx-font-' + t.font.replace(/\s/g, ''))) {
+    const l = document.createElement('link'); l.id = 'cx-font-' + t.font.replace(/\s/g, ''); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(t.font) + ':wght@400;700;800&display=swap';
+    document.head.appendChild(l);
+  }
+  let st = document.getElementById('cx-theme'); if (!st) { st = document.createElement('style'); st.id = 'cx-theme'; document.head.appendChild(st); }
+  st.textContent = `.cx-screen,.cx-player{background:${t.bg} !important;font-family:"${t.font}","Cairo","Tahoma",sans-serif !important;--gold:${t.accent};--cyan:${t.cyan};--acc:${t.accent}}
+    .cx-scenetext{font-size:calc(${t.size}% * 1.2) !important;line-height:${t.line} !important}
+    .cx-stage::before{content:'';position:absolute;inset:0;background:#000;opacity:${(+t.dim) / 100};pointer-events:none;z-index:0}
+    .cx-stage{position:relative}.cx-16x9,.cx-split,.cx-lexicon{position:relative;z-index:1}`;
+}
+
 // ---------- أدوات ----------
 function speak(t) {
   try { const u = new SpeechSynthesisUtterance(String(t)); u.lang = 'ar-SA'; u.rate = 0.85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { /* تجاهل */ }
@@ -32,10 +59,11 @@ function badgeFor(pct) { return pct >= 100 ? '🏆 مكتمل' : pct >= 60 ? '�
 // ================================================================
 export function cinemaxPage(id) {
   document.documentElement.classList.add('dashmode', 'immersive');
+  applyTheme();
   if (!id) { CX = null; return renderGallery(); }
-  const story = storyById(id);
+  const story = findStory(id);
   if (!story) { CX = null; return renderGallery(); }
-  CX = { story, view: 'hub', chapter: 0, mode: prefMode() || modeForCategory(story.category), showTashkeel: true, quizShown: false };
+  CX = { story, view: 'hub', chapter: 0, mode: prefMode() || modeForCategory(story.category), showTashkeel: getTheme().tashkeel, quizShown: false };
   renderHub();
 }
 
@@ -43,10 +71,10 @@ export function cinemaxPage(id) {
 // معرض القصص (Landing)
 // ================================================================
 function renderGallery() {
-  const cards = STORIES.map((s) => {
+  const cards = allStories().map((s) => {
     const g = getProgress(s.id); const pct = Math.round((g.done.length / s.chapters.length) * 100);
     return `<button class="cx-gcard" data-cx="open:${s.id}">
-      <div class="cx-gcover">${coverInner(s)}<span class="cx-gpct">${toAr(pct)}٪</span></div>
+      <div class="cx-gcover">${coverInner(s)}<span class="cx-gpct">${toAr(pct)}٪</span>${isCustom(s.id) ? '<span class="cx-gtag">خاص</span>' : ''}</div>
       <div class="cx-gbody"><b>${esc(s.title)}</b><small>${toAr(s.chapters.length)} فصول · ${toAr(estMin(s))} دقيقة</small></div>
     </button>`;
   }).join('');
@@ -55,6 +83,7 @@ function renderGallery() {
       <a class="cx-back" href="/#learn" data-link>⟵ الرئيسية</a>
       <div class="cx-crumb">🎬 المكتبة السينمائية · القصص التفاعلية</div>
       <input class="cx-search" id="cx-search" type="search" placeholder="ابحث عن قصة…" aria-label="بحث">
+      <button class="cx-studio-btn" data-cx="studio">⚙️ استوديو المعلّم</button>
     </div>
     <div class="cx-gallery" id="cx-gallery">${cards}</div>
   </div>`;
@@ -208,6 +237,172 @@ function genericStage(mode) {
 }
 
 // ================================================================
+// استوديو المعلّم (CMS) — المظهر والخطوط + إدارة القصص
+// ================================================================
+let STU = { tab: 'look', editId: null };
+
+function openStudio() { STU = { tab: 'look', editId: null }; renderStudio(); }
+function closeStudio() { const o = document.getElementById('cx-studio'); if (o) o.remove(); }
+
+function renderStudio() {
+  let o = document.getElementById('cx-studio');
+  if (!o) { o = document.createElement('div'); o.id = 'cx-studio'; o.className = 'cx-studio-overlay'; document.body.appendChild(o); }
+  o.innerHTML = `<div class="cx-studio-box">
+    <div class="cx-studio-head">
+      <b>⚙️ استوديو المعلّم</b>
+      <div class="cx-studio-tabs">
+        <button class="cx-stab${STU.tab === 'look' ? ' on' : ''}" data-cx="st:tab:look">🎨 المظهر والخطوط</button>
+        <button class="cx-stab${STU.tab === 'content' ? ' on' : ''}" data-cx="st:tab:content">📚 الدروس والقصص</button>
+      </div>
+      <button class="cx-ic" data-cx="st:close" title="إغلاق">✕</button>
+    </div>
+    <div class="cx-studio-body">${STU.tab === 'look' ? studioLook() : (STU.editId !== null ? studioForm() : studioList())}</div>
+  </div>`;
+}
+
+function studioLook() {
+  const t = getTheme();
+  const fonts = FONTS.map((f) => `<option value="${f}"${t.font === f ? ' selected' : ''}>${f}</option>`).join('');
+  return `<div class="cx-form">
+    <label>الخطّ العربي<select data-st-k="font">${fonts}</select></label>
+    <label>حجم النصّ: <span id="st-size">${toAr(t.size)}٪</span>
+      <input type="range" min="70" max="160" step="5" value="${t.size}" data-st-k="size"></label>
+    <label>تباعد الأسطر: <span id="st-line">${t.line}</span>
+      <input type="range" min="1.4" max="3" step="0.1" value="${t.line}" data-st-k="line"></label>
+    <label>شدّة الإعتام المحيطي: <span id="st-dim">${toAr(t.dim)}٪</span>
+      <input type="range" min="0" max="70" step="5" value="${t.dim}" data-st-k="dim"></label>
+    <div class="cx-colors">
+      <label>لون الخلفية<input type="color" value="${t.bg}" data-st-k="bg"></label>
+      <label>لون التمييز<input type="color" value="${t.accent}" data-st-k="accent"></label>
+      <label>اللون السماوي<input type="color" value="${t.cyan}" data-st-k="cyan"></label>
+    </div>
+    <label class="cx-check"><input type="checkbox" data-st-k="tashkeel"${t.tashkeel ? ' checked' : ''}> إظهار التشكيل افتراضيًا</label>
+    <div class="cx-form-actions">
+      <button class="cx-btn primary" data-cx="st:save-look">💾 حفظ كافتراضي</button>
+      <button class="cx-btn" data-cx="st:reset-look">↺ استعادة الافتراضي</button>
+    </div>
+    <p class="cx-hint">التغييرات تُطبَّق فورًا على المعاينة؛ «حفظ كافتراضي» يثبّتها لكل الجلسات.</p>
+  </div>`;
+}
+
+function studioList() {
+  const builtin = STORIES.map((s) => rowHTML(s, false)).join('');
+  const custom = getCustom().map((s) => rowHTML(s, true)).join('') || '<p class="cx-hint">لا توجد قصص مخصّصة بعد.</p>';
+  return `<div class="cx-list">
+    <div class="cx-form-actions">
+      <button class="cx-btn primary" data-cx="st:new">➕ قصة جديدة</button>
+      <button class="cx-btn" data-cx="st:export">⬇️ تصدير JSON</button>
+      <label class="cx-btn" style="cursor:pointer">⬆️ استيراد JSON<input type="file" id="cx-import" accept="application/json,.json" hidden></label>
+    </div>
+    <h4 class="cx-h3">قصصي المخصّصة</h4>${custom}
+    <h4 class="cx-h3">القصص المدمجة (${toAr(STORIES.length)})</h4>
+    <div class="cx-muted">${builtin}</div>
+  </div>`;
+}
+function rowHTML(s, editable) {
+  return `<div class="cx-lrow"><b>${esc(s.title)}</b><small>${toAr(s.chapters.length)} فصول · ${toAr(s.vocabulary.length)} مفردات</small>
+    ${editable ? `<span class="cx-lrow-act"><button class="cx-ic sm" data-cx="st:edit:${s.id}" title="تعديل">✎</button><button class="cx-ic sm" data-cx="st:del:${s.id}" title="حذف">🗑</button></span>`
+      : '<span class="cx-btag">مدمجة</span>'}</div>`;
+}
+
+function studioForm() {
+  const ed = STU.editId === 'new' ? null : getCustom().find((s) => s.id === STU.editId);
+  const chText = ed ? ed.chapters.map((c) => `${c.title} | ${c.scene}`).join('\n') : '';
+  const voText = ed ? ed.vocabulary.map((v) => `${v.word} | ${v.mean}`).join('\n') : '';
+  return `<div class="cx-form">
+    <label>عنوان القصة<input type="text" id="sf-title" value="${ed ? esc(ed.title) : ''}" placeholder="مثال: رحلةٌ في الصحراء"></label>
+    <label>مسار الصورة (اختياري)<input type="text" id="sf-cover" value="${ed ? esc(ed.coverImage || '') : ''}" placeholder="assets/stories/mystory.jpg"></label>
+    <label>الفصول — سطرٌ لكل فصل بالصيغة: <code>العنوان | المشهد المشكّل</code>
+      <textarea id="sf-chapters" rows="5" placeholder="بوابةُ المدينة | عندَ البوابةِ وقفَ الحارسُ...">${esc(chText)}</textarea></label>
+    <label>المفردات — سطرٌ لكل كلمة بالصيغة: <code>الكلمة | المعنى</code>
+      <textarea id="sf-vocab" rows="4" placeholder="الحارس | مَن يحرسُ المكانَ ويحميه">${esc(voText)}</textarea></label>
+    <label>سؤال الفهم<input type="text" id="sf-question" value="${ed ? esc(ed.question) : ''}" placeholder="ما الدرسُ المستفادُ من القصة؟"></label>
+    <div class="cx-form-actions">
+      <button class="cx-btn primary" data-cx="st:save-story">💾 حفظ القصة</button>
+      <button class="cx-btn" data-cx="st:cancel">إلغاء</button>
+    </div>
+    <p class="cx-hint">تُحفظ القصص المخصّصة محليًا في المتصفّح، ويمكن تصديرها كملف JSON لمشاركتها أو نسخها احتياطيًا.</p>
+  </div>`;
+}
+
+function studioAct(a) {
+  if (a === 'close') return closeStudio();
+  if (a.startsWith('tab:')) { STU.tab = a.slice(4); STU.editId = null; return renderStudio(); }
+  // المظهر
+  if (a === 'save-look') { collectLook(); return (applyTheme(), flash('تم حفظ المظهر ✓')); }
+  if (a === 'reset-look') { resetTheme(); applyTheme(); return renderStudio(); }
+  // القصص
+  if (a === 'new') { STU.editId = 'new'; return renderStudio(); }
+  if (a.startsWith('edit:')) { STU.editId = a.slice(5); return renderStudio(); }
+  if (a.startsWith('del:')) { const id = a.slice(4); if (confirm('حذفُ هذه القصة نهائيًا؟')) { setCustom(getCustom().filter((s) => s.id !== id)); renderStudio(); if (document.querySelector('.cx-gallery')) renderGallery(); } return; }
+  if (a === 'cancel') { STU.editId = null; return renderStudio(); }
+  if (a === 'save-story') return saveStory();
+  if (a === 'export') return exportJSON();
+}
+
+function collectLook() {
+  const box = document.getElementById('cx-studio'); if (!box) return;
+  const t = getTheme();
+  box.querySelectorAll('[data-st-k]').forEach((el) => {
+    const k = el.dataset.stK;
+    t[k] = el.type === 'checkbox' ? el.checked : (['size', 'dim'].includes(k) ? +el.value : (k === 'line' ? +el.value : el.value));
+  });
+  setTheme(t);
+}
+function liveLook() { collectLook(); applyTheme(); const t = getTheme();
+  const q = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  q('st-size', toAr(t.size) + '٪'); q('st-line', t.line); q('st-dim', toAr(t.dim) + '٪'); }
+
+function parseLines(txt, keys) {
+  return String(txt || '').split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
+    const parts = l.split('|').map((x) => x.trim());
+    return { [keys[0]]: parts[0] || '', [keys[1]]: parts[1] || '' };
+  }).filter((o) => o[keys[0]]);
+}
+function saveStory() {
+  const g = (id) => (document.getElementById(id) || {}).value || '';
+  const title = g('sf-title').trim();
+  const chapters = parseLines(g('sf-chapters'), ['title', 'scene']);
+  const vocabulary = parseLines(g('sf-vocab'), ['word', 'mean']);
+  const question = g('sf-question').trim();
+  if (!title || !chapters.length) { return flash('العنوان والفصول مطلوبة', true); }
+  const list = getCustom();
+  let id = STU.editId;
+  if (id === 'new' || !id) { id = 'c' + Date.now().toString(36); list.push({ id, title, category: 'story', coverImage: g('sf-cover').trim(), chapters, vocabulary, question }); }
+  else { const i = list.findIndex((s) => s.id === id); if (i >= 0) list[i] = { ...list[i], title, coverImage: g('sf-cover').trim(), chapters, vocabulary, question }; }
+  setCustom(list); STU.editId = null; renderStudio();
+  if (document.querySelector('.cx-gallery')) renderGallery();
+  flash('تم حفظ القصة ✓');
+}
+function exportJSON() {
+  try {
+    const data = JSON.stringify({ custom: getCustom(), theme: getTheme() }, null, 2);
+    const a = document.createElement('a'); a.download = 'cinemax-export.json';
+    a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000); flash('تم التصدير ✓');
+  } catch { flash('تعذّر التصدير', true); }
+}
+function importJSON(file) {
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (Array.isArray(d.custom)) setCustom([...getCustom(), ...d.custom.filter((s) => s && s.id && s.chapters)]);
+      if (d.theme) setTheme({ ...getTheme(), ...d.theme });
+      applyTheme(); renderStudio(); if (document.querySelector('.cx-gallery')) renderGallery();
+      flash('تم الاستيراد ✓');
+    } catch { flash('ملفٌ غير صالح', true); }
+  };
+  r.readAsText(file);
+}
+function flash(msg, bad) {
+  let t = document.getElementById('cx-flash');
+  if (!t) { t = document.createElement('div'); t.id = 'cx-flash'; t.className = 'cx-flash'; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.toggle('bad', !!bad); t.classList.add('show');
+  clearTimeout(flash._t); flash._t = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// ================================================================
 // الأحداث
 // ================================================================
 function showMeaning(word) {
@@ -220,6 +415,8 @@ function showMeaning(word) {
 function act(a) {
   const s = CX && CX.story;
   if (a.startsWith('open:')) { location.hash = '#cinemax/' + a.slice(5); return; }
+  if (a === 'studio') return openStudio();
+  if (a.startsWith('st:')) return studioAct(a.slice(3));
   if (!CX) return;
   if (a.startsWith('mode:')) { CX.mode = a.slice(5); setPrefMode(CX.mode); return renderHub(); }
   if (a.startsWith('say:')) { return speak(decodeURIComponent(a.slice(4))); }
@@ -271,11 +468,16 @@ export function _bindCinemax() {
     e.preventDefault(); act(el.dataset.cx);
   });
   document.addEventListener('input', (e) => {
+    if (e.target.closest('[data-st-k]')) { liveLook(); return; }
     const sr = e.target.closest('#cx-search'); if (!sr) return;
     const q = sr.value.trim();
     document.querySelectorAll('#cx-gallery .cx-gcard').forEach((card) => {
       card.style.display = !q || card.textContent.includes(q) ? '' : 'none';
     });
+  });
+  document.addEventListener('change', (e) => {
+    const imp = e.target.closest('#cx-import'); if (imp && imp.files && imp.files[0]) { importJSON(imp.files[0]); return; }
+    if (e.target.closest('[data-st-k]')) liveLook();
   });
   document.addEventListener('keydown', (e) => {
     if (!CX || CX.view !== 'player' || !document.querySelector('.cx-player')) return;

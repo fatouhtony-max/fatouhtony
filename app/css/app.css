@@ -2765,3 +2765,38 @@ html.lightskin .lsa{background:var(--surf);color:var(--ink)}
 .cx-lexlist li{display:flex;flex-direction:column;gap:4px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}
 .cx-lexlist li span{color:#aebbe0;font-size:.86rem}
 @media(max-width:840px){.cx-hub{grid-template-columns:1fr}.cx-split,.cx-lexicon{grid-template-columns:1fr;height:auto}.cx-16x9{aspect-ratio:auto;min-height:60vh}}
+
+/* ===== استوديو المعلّم (cinemax studio) ===== */
+.cx-gtag{position:absolute;top:8px;inset-inline-end:8px;background:rgba(0,210,255,.85);color:#042030;font-size:.68rem;font-weight:800;border-radius:6px;padding:.1em .5em}
+.cx-studio-btn{background:rgba(212,175,55,.14);border:1px solid rgba(212,175,55,.4);color:#f3d98a;border-radius:999px;padding:.5em 1em;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+.cx-studio-btn:hover{background:var(--gold);color:#0A0E17}
+.cx-studio-overlay{position:fixed;inset:0;z-index:60;background:rgba(5,8,14,.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px;font-family:"Cairo","Tahoma",sans-serif}
+.cx-studio-box{width:min(760px,100%);max-height:90vh;display:flex;flex-direction:column;background:#0f1726;border:1px solid rgba(212,175,55,.25);border-radius:18px;overflow:hidden;color:#e8eefc;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.cx-studio-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)}
+.cx-studio-head>b{color:#D4AF37;font-size:1.05rem;white-space:nowrap}
+.cx-studio-tabs{display:flex;gap:8px;flex:1;justify-content:center;flex-wrap:wrap}
+.cx-stab{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#cdd8f2;border-radius:999px;padding:.45em .9em;font-size:.85rem;cursor:pointer;font-family:inherit}
+.cx-stab.on{background:#D4AF37;color:#0A0E17;font-weight:800;border:none}
+.cx-studio-body{padding:18px;overflow:auto}
+.cx-form{display:flex;flex-direction:column;gap:14px}
+.cx-form label{display:flex;flex-direction:column;gap:6px;font-size:.9rem;color:#cdd8f2}
+.cx-form input[type=text],.cx-form select,.cx-form textarea{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:10px;color:#fff;padding:.6em .7em;font-family:inherit;font-size:.92rem}
+.cx-form textarea{resize:vertical}
+.cx-form code{background:rgba(0,210,255,.1);color:#bfe9ff;border-radius:5px;padding:.05em .4em;font-size:.82em}
+.cx-form input[type=range]{accent-color:#D4AF37}
+.cx-colors{display:flex;gap:16px;flex-wrap:wrap}
+.cx-colors label{flex-direction:row;align-items:center;gap:8px}
+.cx-colors input[type=color]{width:2.4em;height:2em;border:none;border-radius:8px;background:none;cursor:pointer}
+.cx-check{flex-direction:row !important;align-items:center;gap:8px}
+.cx-form-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cx-hint{color:#8794b8;font-size:.8rem;line-height:1.7}
+.cx-list{display:flex;flex-direction:column;gap:8px}
+.cx-lrow{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:.6em .9em}
+.cx-lrow b{flex:1}.cx-lrow small{color:#8794b8;font-size:.78rem}
+.cx-lrow-act{display:flex;gap:6px}
+.cx-btag{font-size:.72rem;color:#8794b8;border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:.1em .5em}
+.cx-muted{opacity:.8}
+.cx-flash{position:fixed;bottom:2em;inset-inline-start:50%;transform:translateX(50%) translateY(16px);background:#1f8a4c;color:#fff;padding:.7em 1.2em;border-radius:12px;font-weight:700;z-index:9999;opacity:0;transition:.25s;font-family:"Cairo",sans-serif}
+.cx-flash.show{opacity:1;transform:translateX(50%) translateY(0)}
+.cx-flash.bad{background:#b4123a}
+@media(max-width:560px){.cx-studio-head{flex-wrap:wrap}}
