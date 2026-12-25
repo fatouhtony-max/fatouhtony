@@ -2934,3 +2934,29 @@ html.lightskin .lsa{background:var(--surf);color:var(--ink)}
 /* زر تعديلات المعلّم في الدروس التفاعلية */
 .lf-teacher{margin-inline-start:auto;background:rgba(212,175,55,.15);border:1px solid rgba(212,175,55,.4);color:#e0c060;border-radius:10px;padding:.5em .8em;font-weight:700;cursor:pointer;font-family:"Cairo",sans-serif;font-size:.82rem;white-space:nowrap}
 .lf-teacher:hover{background:rgba(212,175,55,.3)}
+
+/* ===== مسرح الكلمات: تلوين الحروف (wordlab) ===== */
+.wl-screen{position:fixed;inset:0;z-index:40;background:#141a3a;color:#fff;font-family:"Cairo","Tahoma",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.wl-screen *{box-sizing:border-box}
+.wl-top{display:flex;align-items:center;gap:14px;padding:12px 18px;background:rgba(255,255,255,.04);border-bottom:1px solid #ffffff1a}
+.wl-back{color:#5cc8ff;text-decoration:none;font-weight:700;white-space:nowrap}
+.wl-title{flex:1;font-weight:800;color:#ffd27d;font-size:1rem;text-align:center}
+.wl-legend{display:flex;gap:8px}
+.wl-legend .lg{font-size:.72rem;font-weight:700;border-radius:999px;padding:.2em .7em;background:#ffffff14}
+.wl-legend .lg.red{color:#ff5a4d}.wl-legend .lg.blue{color:#5cc8ff}
+.wl-grid{flex:1;direction:rtl;box-sizing:border-box;padding:16px 64px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:16px}
+.wl-card{container-type:size;display:grid;grid-template-rows:1fr auto;place-items:center;padding:12px;border-radius:20px;background:#222b5c;border:1px solid #ffffff22}
+.wl-word{font-family:'Noto Naskh Arabic','Amiri',serif;font-size:min(22cqw,36cqh);line-height:1.8;white-space:nowrap;color:#fff}
+.wl-word .wl-red{color:#ff5a4d}.wl-word .wl-blue{color:#5cc8ff}
+.wl-tools{display:flex;gap:8px}
+.wl-b{font-size:16px;padding:6px 16px;border-radius:12px;border:0;background:#ffffff1f;color:#fff;cursor:pointer;font-family:"Cairo",sans-serif;font-weight:700}
+.wl-b:hover{background:#ffffff33}
+.wl-b.feat.on{background:#ff5a4d33;color:#ffb0a8;border:1px solid #ff5a4d66}
+.wl-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:2.6em;height:2.6em;border-radius:50%;border:0;background:#ffffff1f;color:#fff;font-size:1.3em;cursor:pointer}
+.wl-arrow:hover{background:#ffffff33}.wl-arrow:disabled{opacity:.3;cursor:default}
+.wl-arrow.next{inset-inline-end:14px}.wl-arrow.prev{inset-inline-start:14px}
+.wl-pager{text-align:center;color:#aebbe0;font-size:.85rem;padding:8px}
+/* تلوين Highlight API */
+::highlight(wl-red){color:#ff5a4d}
+::highlight(wl-blue){color:#5cc8ff}
+@media(max-width:720px){.wl-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));padding:12px 52px}}
