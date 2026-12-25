@@ -8,6 +8,7 @@
 import { HURUF } from './huruf-data.js';
 import { guideHTML } from './characters.js';
 import { CC } from './cinema-controls.js';
+import { award as achAward } from './achievements.js';
 
 const CFG = HURUF.module.cinemaDefaults;
 const L = HURUF.letters;
@@ -125,7 +126,7 @@ function formsHTML(x) {
   return `<div class="hzc-forms">${cell('منفصل', f.isolated)}${cell('أول الكلمة', f.initial)}${cell('وسط الكلمة', f.medial)}${cell('آخر الكلمة', f.final)}</div>
     ${x.isConnector ? '' : '<p class="hzc-note">⚠️ هذا الحرف لا يتّصل بما بعده.</p>'}`;
 }
-function cinemaGo(d) { const c = S.cinema; if (!c) return; c.idx = (c.idx + d + L.length) % L.length; drawCinema(); speak(L[c.idx].name); }
+function cinemaGo(d) { const c = S.cinema; if (!c) return; c.idx = (c.idx + d + L.length) % L.length; if (c.idx === L.length - 1) achAward('huruf', 'cinema', 1, 'وحدة الحروف الهجائية'); drawCinema(); speak(L[c.idx].name); }
 function toggleAuto() {
   const c = S.cinema; if (!c) return; c.auto = !c.auto;
   if (c.timer) { clearInterval(c.timer); c.timer = null; }

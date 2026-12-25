@@ -2,6 +2,7 @@
 // «احفظ وتدبّر» يعرض آيات السورة بخط مصحفي، وتفسيرًا ميسّرًا لكل آية عند الطلب،
 // مع استماع وإخفاء للاختبار الذاتي. النصوص تُجلب من واجهة alquran.cloud المجانية.
 import { esc, toAr } from './ui.js';
+import { award as achAward } from './achievements.js';
 
 const app = document.getElementById('app');
 
@@ -169,6 +170,7 @@ function startRepeat(from, to, times, box) {
   if (from > to) { const x = from; from = to; to = x; }
   const range = curAyat.filter((a) => a.num >= from && a.num <= to && a.audio);
   if (!range.length) { setRepStatus('لا توجد تلاوة متاحة لهذه الآيات.'); return; }
+  achAward('quran', 'rep:' + from + '-' + to, 1, 'تحفيظ القرآن');
   const seq = []; for (let r = 0; r < times; r++) for (const a of range) seq.push(a);
   repState = { seq, idx: 0, times, range, box };
   const g = document.getElementById('qrep-go'), s = document.getElementById('qrep-stop'); if (g) g.hidden = true; if (s) s.hidden = false;
