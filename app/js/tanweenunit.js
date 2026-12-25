@@ -12,6 +12,7 @@ import { TANWEEN } from './tanween-data.js';
 import { TANWEEN_WORDS, TANWEEN_CATS } from './tanween-words.js';
 import { guideHTML } from './characters.js';
 import { CC } from './cinema-controls.js';
+import { award as achAward } from './achievements.js';
 
 const TYPESEL = [['fath', 'تنوين الفتح'], ['damm', 'تنوين الضم'], ['kasr', 'تنوين الكسر']];
 
@@ -274,7 +275,7 @@ function drawPanel() {
 }
 
 // ===================== التنقّل والأحداث =====================
-function sceneNav(d) { const c = S.cine; if (!c) return; const n = c.scene + d; if (n >= SCENES.length) return closeCine(); if (n < 0) return; c.scene = n; c.ti = 0; c.gfb = ''; c.qfb = ''; S.confirm = null; drawCine(); }
+function sceneNav(d) { const c = S.cine; if (!c) return; const n = c.scene + d; if (n >= SCENES.length) { achAward('tanween', 'cinema', 1, 'وحدة التنوين'); return closeCine(); } if (n < 0) return; c.scene = n; c.ti = 0; c.gfb = ''; c.qfb = ''; S.confirm = null; drawCine(); }
 function tNav(d) { const c = S.cine; c.ti = (c.ti + d + TYPES.length) % TYPES.length; drawCine(); }
 function gPick(ans) { const c = S.cine; const ex = c.gw[c.gi]; const ok = (ans === 1) === !!ex.needsAlif; if (ok) c.gscore++; c.gfb = (ok ? '<span class="ok">أحسنت! ✔️ </span>' : '<span class="bad">تنبّه 🌱 </span>') + esc(ex.ruleNote || (ex.needsAlif ? 'تُزاد ألف التنوين.' : 'لا تُزاد ألف.')); document.querySelectorAll('.luc-qopt').forEach((b) => { b.disabled = true; }); drawCine(); setTimeout(() => { if (S.cine) { S.cine.gi++; S.cine.gfb = ''; drawCine(); } }, 1800); }
 function qAns(k) { const c = S.cine; const Q = getQuiz(); const q = Q[c.qi]; const ok = k === q.type; if (ok) c.qscore++; c.qfb = (ok ? '<span class="ok">أحسنت! ✔️ </span>' : '<span class="bad">لا بأس 🌱 </span>') + esc(q.reason || TYPE_LABEL[q.type]); document.querySelectorAll('.luc-qopt').forEach((b) => { b.disabled = true; }); drawCine(); setTimeout(() => { if (S.cine) { S.cine.qi++; S.cine.qfb = ''; drawCine(); } }, 2000); }

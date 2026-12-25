@@ -5,6 +5,7 @@
 // ================================================================
 import { esc, toAr } from './ui.js';
 import { LESSONS } from './lessons-data.js';
+import { award as achAward } from './achievements.js';
 
 const app = document.getElementById('app');
 const STAGES = [['cinema', '🎬', 'العرض السينمائي'], ['tree', '🌳', 'شجرة العائلة'], ['games', '🎮', 'الألعاب'], ['cards', '📚', 'بنك الكلمات']];
@@ -133,14 +134,14 @@ function act(a) {
   if (a.startsWith('node:')) { S.node = +a.slice(5); return draw(); }
   if (a.startsWith('game:')) { S.gi = +a.slice(5); initGame(); return draw(); }
   if (a === 'g-restart') { initGame(); return draw(); }
-  if (a.startsWith('g-ans:')) { const i = +a.slice(6); const it = g.items[v.i]; v.answered = i; if (i === it.answer) v.score++; return draw(); }
+  if (a.startsWith('g-ans:')) { const i = +a.slice(6); const it = g.items[v.i]; v.answered = i; if (i === it.answer) { v.score++; achAward('flesson', S.L.id + ':' + S.gi + ':mcq:' + v.i, 1, S.L.title); } return draw(); }
   if (a === 'g-next') { v.i++; v.answered = null; return draw(); }
   if (a.startsWith('g-bin:')) {
     const i = +a.slice(6); const it = g.items[v.pool[0]];
-    if (i === it.bin) { v.score++; v.fb = ''; v.pool.shift(); } else { v.fb = '<span class="bad">ليست هذه المحطة — ' + esc(it.why) + '</span>'; }
+    if (i === it.bin) { v.score++; achAward('flesson', S.L.id + ':' + S.gi + ':sort:' + v.pool[0], 1, S.L.title); v.fb = ''; v.pool.shift(); } else { v.fb = '<span class="bad">ليست هذه المحطة — ' + esc(it.why) + '</span>'; }
     return draw();
   }
-  if (a.startsWith('g-tr:')) { const ans = decodeURIComponent(a.slice(5)); const part = g.items[v.i][v.step]; v.answered = ans; if (ans === part.answer) v.score++; return draw(); }
+  if (a.startsWith('g-tr:')) { const ans = decodeURIComponent(a.slice(5)); const part = g.items[v.i][v.step]; v.answered = ans; if (ans === part.answer) { v.score++; achAward('flesson', S.L.id + ':' + S.gi + ':tr:' + v.i + ':' + v.step, 1, S.L.title); } return draw(); }
   if (a === 'g-trnext') { if (v.step === 'present') { v.step = 'amr'; v.answered = null; } else { v.i++; v.step = 'present'; v.answered = null; } return draw(); }
   if (a.startsWith('flip:')) { const i = +a.slice(5); S.flip[i] = !S.flip[i]; return draw(); }
 }
