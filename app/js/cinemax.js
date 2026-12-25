@@ -7,7 +7,7 @@
 import { esc, toAr } from './ui.js';
 import { CINEMA_MODES, STORIES, storyById, modeForCategory } from './cinema-data.js';
 import { CINE_LESSONS, lessonById } from './cinema-lessons.js';
-import { award as achAward, summary as achSummary } from './achievements.js';
+import { award as achAward, summary as achSummary, tier as achTier } from './achievements.js';
 
 const app = document.getElementById('app');
 const LS = 'cinemax_v1';
@@ -123,55 +123,96 @@ function coverInner(s) {
 // ================================================================
 // بوابة الدرس (Entry Gate / Hub)
 // ================================================================
+const MODE_GROUP = { grammar: 'مسار النحو والصرف', poetry: 'مسار الأدب والبلاغة', lexicon: 'مسار المفردات والمعاجم', story: 'مسار القصص التفاعلية' };
+
 function renderHub() {
   const s = CX.story; const g = getProgress(s.id);
   const pct = Math.round((g.done.length / s.chapters.length) * 100);
   const mode = CINEMA_MODES[CX.mode];
+  const t = achTier(achSummary().total);
+  const medals = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
 
+  // خطُّ الفصولِ ببطاقاتٍ وأوسمةٍ وحالات
   const timeline = s.chapters.map((c, i) => {
-    const st = g.done.includes(i) ? 'done' : (i === g.done.length ? 'cur' : (i <= g.done.length ? 'cur' : 'lock'));
-    const icon = st === 'done' ? '✓' : st === 'cur' ? '▶' : '🔒';
-    return `<button class="cx-tl ${st}" data-cx="enter:${i}"><span class="d">${icon}</span><b>${esc(c.title)}</b><small>${toAr(2)} دقيقة</small></button>`;
+    const st = g.done.includes(i) ? 'done' : (i === g.done.length ? 'cur' : 'lock');
+    const pill = st === 'done' ? '<span class="cx-pill done">تمّت المشاهدة ✓</span>' : st === 'cur' ? '<span class="cx-pill cur">الحالي ▶</span>' : '<span class="cx-pill lock">جاهزٌ للدراسة 🔒</span>';
+    return `<button class="cx-ch ${st}" data-cx="enter:${i}">
+      <span class="cx-ch-medal">${medals[i] || (i + 1)}</span>
+      <span class="cx-ch-body"><b>الجزء ${toAr(i + 1)}: ${esc(c.title)}</b>${pill}</span>
+      <span class="cx-ch-time">⏱ ${toAr(2)} د</span>
+    </button>`;
   }).join('');
 
   const vocab = s.vocabulary.map((v) => `<button class="cx-vchip" data-cx="say:${encodeURIComponent(v.word)}" title="${esc(v.mean)}">🔊 ${esc(v.word)}</button>`).join('');
+  const entryIdx = g.done.length < s.chapters.length ? g.done.length : 0;
+  const ringStyle = `background:conic-gradient(var(--cyan) ${pct * 3.6}deg, rgba(255,255,255,.08) 0)`;
 
   app.innerHTML = `<div class="cx-screen">
     <div class="cx-top">
       <a class="cx-back" href="/#cinemax" data-link>⟵ المكتبة</a>
-      <div class="cx-crumb">القصص التفاعلية › ${esc(s.title)}</div>
-      <span class="cx-acc" title="حساب الطالب">👦 الطالب</span>
+      <div class="cx-crumb">الرئيسية › ${esc(MODE_GROUP[mode.key] || 'المكتبة')} › ${esc(s.title)}</div>
+      <a class="cx-acc" href="/#achievements" data-link>🎒 ⭐ ${toAr(achSummary().total)}</a>
     </div>
 
-    <div class="cx-hub">
-      <main class="cx-hero">
-        <div class="cx-herocover">${coverInner(s)}<span class="cx-ready">${mode.icon} جاهزٌ للوضع السينمائي</span></div>
-        <h1>${esc(s.title)}</h1>
-        <p class="cx-meta">⏱️ ${toAr(estMin(s))} دقيقة · ${toAr(s.chapters.length)} فصول · ${badgeFor(pct)}</p>
-        <p class="cx-modeline">النمط الافتراضي: <b>${mode.icon} ${esc(mode.name)}</b></p>
-        <div class="cx-actions">
-          <button class="cx-btn primary" data-cx="enter:${g.done.length < s.chapters.length ? g.done.length : 0}">🎬 دخول الوضع السينمائي</button>
-          <button class="cx-btn" data-cx="normal">📄 العرض العادي</button>
-          <button class="cx-btn" data-cx="listen">🔊 استماع صوتي</button>
-          <button class="cx-btn" data-cx="pdf">⬇️ تنزيل النص</button>
+    <div class="cx-hub3">
+      <!-- العمود الأيسر: المعلّم والملحقات -->
+      <aside class="cx-col">
+        <div class="cx-panel cx-teacher">
+          <div class="cx-tavatar">${mode.icon}</div>
+          <b>أ. السيد عبد الخالق أحمد بطخ</b>
+          <small>معلّم اللغة العربية والتأسيس</small>
+          <div class="cx-tstats"><span>⭐ ٤٫٩</span><span>👥 ١٢٫٥ ألف</span></div>
         </div>
+        <div class="cx-panel"><h4>📎 ملحقات الدرس</h4>
+          <button class="cx-att" data-cx="pdf">⬇️ تنزيل نصّ الدرس</button>
+          <button class="cx-att" data-cx="soon">📝 ورقة عمل تفاعلية</button>
+          <button class="cx-att" data-cx="soon">🗺️ خريطة المفاهيم</button>
+        </div>
+      </aside>
+
+      <!-- الوسط: المعاينة والإجراءات والفصول -->
+      <main class="cx-center">
+        <div class="cx-bigcover">
+          ${coverInner(s)}
+          <button class="cx-play" data-cx="enter:${entryIdx}" aria-label="تشغيل">▶</button>
+          <span class="cx-ready">${mode.icon} الوضع السينمائي متوفّر · ⏱ ${toAr(estMin(s))} دقيقة</span>
+        </div>
+        <h1 class="cx-htitle">${esc(s.title)}</h1>
+        <p class="cx-modeline">${esc(MODE_GROUP[mode.key])} — النمط: <b>${mode.icon} ${esc(mode.name)}</b></p>
+
+        <div class="cx-actions">
+          <button class="cx-btn primary" data-cx="enter:${entryIdx}">🎬 دخول الدرس بالوضع السينمائي</button>
+          <button class="cx-btn" data-cx="normal">🖥️ العرض العادي</button>
+          <button class="cx-btn" data-cx="pdf">⬇️ تنزيل المواد</button>
+        </div>
+
+        <div class="cx-stats">
+          <div class="cx-stat"><span class="cx-ring" style="${ringStyle}"><b>${toAr(pct)}٪</b></span><small>نسبة الإنجاز</small></div>
+          <div class="cx-stat"><b class="cx-statn">${toAr(s.chapters.length)}</b><small>📚 فصول الدرس</small></div>
+          <div class="cx-stat"><b class="cx-statn">${toAr(estMin(s))}</b><small>⏱ دقيقة</small></div>
+          <div class="cx-stat"><b class="cx-statn">🏅</b><small>وسامٌ عند الإتمام</small></div>
+        </div>
+
         <div class="cx-modepick">
           <span>جرّب نمطًا:</span>
           ${Object.values(CINEMA_MODES).map((m) => `<button class="cx-mp${m.key === CX.mode ? ' on' : ''}" data-cx="mode:${m.key}">${m.icon} ${esc(m.name.split(' ')[0])}</button>`).join('')}
         </div>
-        <h3 class="cx-h3">فصول الدرس</h3>
-        <div class="cx-timeline">${timeline}</div>
+
+        <h3 class="cx-h3">🎞️ أجزاء الدرس</h3>
+        <div class="cx-chapters">${timeline}</div>
       </main>
 
-      <aside class="cx-side">
-        <div class="cx-panel"><h4>👨‍🏫 المعلّم</h4><p>أ. السيد عبد الخالق أحمد بطخ</p><small>منصّة الامتياز لتعليم اللغة العربية</small></div>
-        <div class="cx-panel"><h4>📚 المفردات المكتسبة</h4><div class="cx-vwrap">${vocab}</div></div>
-        <div class="cx-panel"><h4>🏅 الإنجاز</h4>
-          <div class="cx-prog"><span style="width:${pct}%"></span></div>
-          <small>${toAr(g.done.length)} من ${toAr(s.chapters.length)} فصول · ${toAr(pct)}٪</small>
+      <!-- العمود الأيمن: المكافآت والسؤال والمفردات -->
+      <aside class="cx-col">
+        <div class="cx-panel cx-reward">
+          <h4>🏆 المكافآت والوسام</h4>
+          <div class="cx-medalbox"><span class="cx-rmedal">${t.cur.icon}</span>
+            <div><b>${esc(t.cur.name)}</b><small>مرتبتُك الحالية في الحقيبة</small></div></div>
           <a class="cx-bag" href="/#achievements" data-link>🎒 حقيبتي: ⭐ ${toAr(achSummary().total)} نجمة</a>
         </div>
-        <div class="cx-panel"><h4>❓ سؤال الفهم</h4><p class="cx-qprev">${esc(s.question)}</p></div>
+        <div class="cx-panel"><h4>❓ اختبر معلوماتك</h4><p class="cx-qprev">${esc(s.question)}</p>
+          <small class="cx-hintlabel">ستجيب عنه في نهاية الدرس.</small></div>
+        <div class="cx-panel"><h4>📚 المفردات المكتسبة</h4><div class="cx-vwrap">${vocab}</div></div>
       </aside>
     </div>
   </div>`;
@@ -448,6 +489,7 @@ function act(a) {
   if (a.startsWith('word:')) { return showMeaning(decodeURIComponent(a.slice(5))); }
   if (a === 'say-scene') { return speak(s.chapters[CX.chapter].scene); }
 
+  if (a === 'soon') return flash('هذا الملحق قريبًا بإذن الله ✨');
   if (a.startsWith('enter:')) { CX.view = 'player'; CX.chapter = Math.min(+a.slice(6) || 0, s.chapters.length - 1); CX.quizShown = false; return renderPlayer(); }
   if (a === 'normal') { CX.view = 'player'; CX.mode = 'story'; CX.chapter = 0; return renderPlayer(); }
   if (a === 'listen') { return speak(s.chapters.map((c) => c.scene).join(' ')); }
