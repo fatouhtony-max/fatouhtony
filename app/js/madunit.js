@@ -9,6 +9,7 @@ import { MAD } from './mad-data.js';
 import { MAD_WORDS, MAD_CATS } from './mad-words.js';
 import { guideHTML } from './characters.js';
 import { CC } from './cinema-controls.js';
+import { award as achAward } from './achievements.js';
 
 const MADSEL = [['mad-alif', 'المد بالألف', 'ا'], ['mad-waw', 'المد بالواو', 'و'], ['mad-ya', 'المد بالياء', 'ي']];
 
@@ -133,7 +134,7 @@ function madScene(k) {
     <div class="luc-cert2"><div class="luc-cert-top">🏅 شهادة إتمام — حروف المد الطويلة</div><div class="luc-cert-score">${toArNum(score)} / ${toArNum(total)} — ${toArNum(pct)}٪</div><div class="lu-cert-stars">${'⭐'.repeat(Math.max(1, Math.round(pct / 20)))}</div><p class="luc-hint">${pct >= 60 ? 'رائع! تمدّ الصوتَ كالمحترفين 🌟' : 'أعِد الرحلةَ لتتقنَ المدَّ أكثر 💪'}</p></div>
     <div class="luc-simbar"><button class="luc-b" data-mc="restart">🔁 إعادة</button></div></div>`;
 }
-function sceneNav(d) { const c = S.cine; if (!c) return; if (c.timer) { clearTimeout(c.timer); c.timer = null; } const n = c.scene + d; if (n >= SCENES.length) return closeCine(); if (n < 0) return; c.scene = n; c.vi = 0; c.gfb = ''; c.qfb = ''; drawCine(); }
+function sceneNav(d) { const c = S.cine; if (!c) return; if (c.timer) { clearTimeout(c.timer); c.timer = null; } const n = c.scene + d; if (n >= SCENES.length) { achAward('mad', 'cinema', 1, 'وحدة المدود'); return closeCine(); } if (n < 0) return; c.scene = n; c.vi = 0; c.gfb = ''; c.qfb = ''; drawCine(); }
 function vNav(d) { const c = S.cine; c.vi = (c.vi + d + V.length) % V.length; drawCine(); speak(V[c.vi].matchingShortVowel.longSample); }
 function gPick(ans) { const c = S.cine; const it = c.gw[c.gi]; const ok = ans === it.correct; if (ok) c.gscore++; speak(it.matchingShortVowel ? it.matchingShortVowel.longSample : it.glyph); c.gfb = ok ? '<span class="ok">أحسنت! ✔️</span>' : `<span class="bad">الصوابُ: ${esc(it.correct)}</span>`; drawCine(); setTimeout(() => { if (S.cine) { S.cine.gi++; S.cine.gfb = ''; drawCine(); } }, ok ? 1000 : 1600); }
 function qAns(ans) { const c = S.cine; const q = MAD.quizBank[c.qi]; const ok = (ans === 1) === q.hasMad; if (ok) c.qscore++; c.qfb = (ok ? '<span class="ok">أحسنت! ✔️ </span>' : '<span class="bad">لا بأس 🌱 </span>') + esc(q.reason); document.querySelectorAll('.luc-qopt').forEach((b) => { b.disabled = true; }); drawCine(); setTimeout(() => { if (S.cine) { S.cine.qi++; S.cine.qfb = ''; drawCine(); } }, 2000); }

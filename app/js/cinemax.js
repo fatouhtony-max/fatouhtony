@@ -27,6 +27,11 @@ function markChapter(id, idx) {
 function prefMode() { return load().mode || null; }
 function setPrefMode(m) { const p = load(); p.mode = m; save(p); }
 
+// وضع القراءة المريح (نصٌّ أكبر وتباعدٌ أوسع وهدوءٌ بصري)
+function comfortOn() { return !!load().comfort; }
+function toggleComfort() { const p = load(); p.comfort = !p.comfort; save(p); applyComfort(); }
+function applyComfort() { document.documentElement.classList.toggle('cx-comfort', comfortOn()); }
+
 // ---------- القصص المخصّصة (استوديو المعلّم) ----------
 function getCustom() { const c = load().custom; return Array.isArray(c) ? c : []; }
 function setCustom(list) { const p = load(); p.custom = list; save(p); }
@@ -66,7 +71,7 @@ function badgeFor(pct) { return pct >= 100 ? '🏆 مكتمل' : pct >= 60 ? '�
 // ================================================================
 export function cinemaxPage(id) {
   document.documentElement.classList.add('dashmode', 'immersive');
-  applyTheme();
+  applyTheme(); applyComfort();
   if (!id) { CX = null; return renderGallery(); }
   const story = findStory(id);
   if (!story) { CX = null; return renderGallery(); }
@@ -213,9 +218,33 @@ function renderHub() {
         <div class="cx-panel"><h4>❓ اختبر معلوماتك</h4><p class="cx-qprev">${esc(s.question)}</p>
           <small class="cx-hintlabel">ستجيب عنه في نهاية الدرس.</small></div>
         <div class="cx-panel"><h4>📚 المفردات المكتسبة</h4><div class="cx-vwrap">${vocab}</div></div>
+        <div class="cx-panel"><h4>💬 مناقشات الدرس</h4>
+          <div class="cx-qa" id="cx-qa">${qaListHTML(s.id)}</div>
+          <div class="cx-qaform">
+            <input type="text" id="cx-qa-in" placeholder="اكتب سؤالك أو ملاحظتك…" maxlength="200">
+            <button class="cx-btn primary" data-cx="qa-add">إرسال</button>
+          </div>
+        </div>
       </aside>
     </div>
   </div>`;
+}
+
+// مناقشات الدرس (محلية في المتصفّح)
+function qaKey(id) { return 'cinemax_qa_' + id; }
+function getQA(id) { try { return JSON.parse(localStorage.getItem(qaKey(id)) || '[]'); } catch { return []; } }
+function qaListHTML(id) {
+  const list = getQA(id);
+  if (!list.length) return '<p class="cx-qa-empty">كن أول من يشارك سؤالًا حول الدرس ✍️</p>';
+  return list.slice().reverse().map((q) => `<div class="cx-qa-item"><span class="cx-qa-who">👦 ${esc(q.who || 'طالب')}</span><p>${esc(q.text)}</p></div>`).join('');
+}
+function addQA() {
+  const inp = document.getElementById('cx-qa-in'); if (!inp) return;
+  const text = inp.value.trim(); if (!text) return;
+  const list = getQA(CX.story.id); list.push({ who: 'طالب', text, ts: Date.now() });
+  try { localStorage.setItem(qaKey(CX.story.id), JSON.stringify(list.slice(-50))); } catch { /* تجاهل */ }
+  const box = document.getElementById('cx-qa'); if (box) box.innerHTML = qaListHTML(CX.story.id);
+  inp.value = '';
 }
 
 // ================================================================
@@ -229,6 +258,7 @@ function renderPlayer() {
       <button class="cx-ic" data-cx="exit" title="خروج (Esc)">✕</button>
       <div class="cx-ptitle">${mode.icon} ${esc(s.title)}</div>
       <div class="cx-pright">
+        <button class="cx-ic${comfortOn() ? ' on' : ''}" data-cx="comfort" title="وضع القراءة المريح">📖</button>
         <button class="cx-ic" data-cx="tashkeel" title="إظهار/إخفاء التشكيل">ً* </button>
         <button class="cx-ic" data-cx="toggle-mode" title="عادي/سينمائي">🔁</button>
       </div>
@@ -490,6 +520,8 @@ function act(a) {
   if (a === 'say-scene') { return speak(s.chapters[CX.chapter].scene); }
 
   if (a === 'soon') return flash('هذا الملحق قريبًا بإذن الله ✨');
+  if (a === 'qa-add') return addQA();
+  if (a === 'comfort') { toggleComfort(); return CX.view === 'player' ? renderPlayer() : renderHub(); }
   if (a.startsWith('enter:')) { CX.view = 'player'; CX.chapter = Math.min(+a.slice(6) || 0, s.chapters.length - 1); CX.quizShown = false; return renderPlayer(); }
   if (a === 'normal') { CX.view = 'player'; CX.mode = 'story'; CX.chapter = 0; return renderPlayer(); }
   if (a === 'listen') { return speak(s.chapters.map((c) => c.scene).join(' ')); }
@@ -530,6 +562,8 @@ let bound = false;
 export function _bindCinemax() {
   if (bound) return; bound = true;
   document.addEventListener('click', (e) => {
+    // النقر خارج صندوق الاستوديو (على الخلفية) يُغلقه
+    if (e.target.id === 'cx-studio') { closeStudio(); return; }
     if (!document.querySelector('.cx-screen,.cx-player')) return;
     const el = e.target.closest('[data-cx]'); if (!el) return;
     e.preventDefault(); act(el.dataset.cx);
@@ -547,6 +581,8 @@ export function _bindCinemax() {
     if (e.target.closest('[data-st-k]')) liveLook();
   });
   document.addEventListener('keydown', (e) => {
+    if (document.getElementById('cx-studio') && e.key === 'Escape') { closeStudio(); return; }
+    if (e.target && e.target.id === 'cx-qa-in' && e.key === 'Enter') { addQA(); return; }
     if (!CX || CX.view !== 'player' || !document.querySelector('.cx-player')) return;
     if (e.key === 'Escape') { act('exit'); }
     else if (e.key === 'ArrowLeft') { act('next'); }   // RTL: يسار = التالي

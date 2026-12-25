@@ -8,6 +8,7 @@
 // ================================================================
 import { guideHTML } from './characters.js';
 import { CC } from './cinema-controls.js';
+import { award as achAward } from './achievements.js';
 
 const QC = '#60a5fa', SC = '#f59e0b'; // لون القمرية (أزرق ثابت) · لون الشمسية (برتقالي)
 
@@ -189,7 +190,7 @@ function smoothCompare() {
 }
 function sceneNav(d) {
   const c = S.cine; if (!c) return; if (c.timer) { clearTimeout(c.timer); c.timer = null; c.auto = false; }
-  const n = c.scene + d; if (n >= SCENES.length) return closeCine(); if (n < 0) return;
+  const n = c.scene + d; if (n >= SCENES.length) { achAward('laam', 'cinema', 1, 'وحدة اللام الشمسية والقمرية'); return closeCine(); } if (n < 0) return;
   c.scene = n; c.phase = 'parts'; c.gfb = ''; c.qfb = ''; drawCine();
 }
 function stepSim() {

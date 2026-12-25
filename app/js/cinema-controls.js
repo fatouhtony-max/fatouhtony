@@ -58,7 +58,20 @@ export const CC = {
       <button class="cin-arrow next" data-cc="nav-next" title="التالي (←)" aria-label="التالي">﹤</button>`;
   },
   autoBtn() { const p = this.get(); return `<button class="luc-b hzc-b cin-automode" data-cc="automode" title="تبديل التقليب">${p.manual ? '🖐️ تقليب يدوي' : '⏱️ تشغيل تلقائي'}</button>`; },
+  // إغلاق لوحة التخصيص عند النقر خارجها
+  ensureOutside() {
+    if (this._out) return; this._out = true;
+    document.addEventListener('pointerdown', (e) => {
+      if (!this._open) return;
+      if (e.target.closest('.cin-panel')) return;      // نقرٌ داخل اللوحة
+      if (e.target.closest('[data-cc="gear"]')) return; // زرُّ الترس يتكفّل بالتبديل
+      this._open = false;
+      const panel = document.querySelector('.cin-panel.open');
+      if (panel) panel.classList.remove('open');
+    });
+  },
   panelHTML() {
+    this.ensureOutside();
     const p = this.get();
     const sw = (pre, cur, list) => list.map(([v, n]) => `<button class="cinp-sw${cur === v ? ' on' : ''}" style="background:${v}" data-cc="${pre}:${v}" title="${esc(n)}" aria-label="${esc(n)}"></button>`).join('')
       + `<button class="cinp-def${!cur ? ' on' : ''}" data-cc="${pre}:def">افتراضي</button>`;

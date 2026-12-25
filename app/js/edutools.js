@@ -7,6 +7,7 @@ import { esc, toAr } from './ui.js';
 import { SECTIONS, NAHW, BALAGHA, READING, WRITING } from './curriculum-data.js';
 import { EXTRA } from './curriculum-extra.js';
 import { EXTRA2 } from './curriculum-extra2.js';
+import { award as achAward } from './achievements.js';
 
 const app = document.getElementById('app');
 
@@ -167,7 +168,7 @@ function startTimer() {
     if (v.left <= 0) drawTool();
   }, 1000);
 }
-function finishDoctor() { const v = S.view; if (v.timer) clearInterval(v.timer); if (v.score > v.hi) { v.hi = v.score; saveHi('grammar-doctor', v.score); } }
+function finishDoctor() { const v = S.view; if (v.timer) clearInterval(v.timer); if (v.score > v.hi) { v.hi = v.score; saveHi('grammar-doctor', v.score); } if (v.score > 0) achAward('tools', 'grammar-doctor', v.score, 'طبيب القواعد'); }
 function grammarDoctor() {
   const t = S.t, v = S.view;
   if (v.qi >= t.items.length || v.phase === 'done') {
@@ -309,7 +310,7 @@ function speedReader() {
 // ====================== القراءة: قناص المعاني ======================
 function meaningSniper() {
   const t = S.t, v = S.view;
-  if (v.ri >= t.rounds.length) { if (v.score > v.hi) { v.hi = v.score; saveHi('meaning-sniper', v.score); } return shell(`<div class="et-result"><div class="et-big">🎯 درجتُك: ${toAr(v.score)}</div><div class="et-hi">النجوم: ${'⭐'.repeat(Math.max(1, Math.round(v.stars)))} · أعلى درجة: ${toAr(v.hi)}</div></div>`, `<button class="et-b" data-et="ms-restart">🔁 إعادة</button>`); }
+  if (v.ri >= t.rounds.length) { if (v.score > v.hi) { v.hi = v.score; saveHi('meaning-sniper', v.score); } if (v.score > 0) achAward('tools', 'meaning-sniper', v.score, 'قنص المعاني'); return shell(`<div class="et-result"><div class="et-big">🎯 درجتُك: ${toAr(v.score)}</div><div class="et-hi">النجوم: ${'⭐'.repeat(Math.max(1, Math.round(v.stars)))} · أعلى درجة: ${toAr(v.hi)}</div></div>`, `<button class="et-b" data-et="ms-restart">🔁 إعادة</button>`); }
   const r = t.rounds[v.ri];
   const opts = shuffle(r.options).map((o) => `<button class="et-opt big" data-et="ms-ans:${encodeURIComponent(o)}" ${v.answered ? 'disabled' : ''}>${esc(o)}</button>`).join('');
   const fb = v.answered ? (v.answered === r.answer ? '<b class="ok">إصابة! 🎯 +١٠</b>' : `<b class="bad">أخطأتَ — الصواب: ${esc(r.answer)}</b>`) : '';

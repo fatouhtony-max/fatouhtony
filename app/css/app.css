@@ -2887,3 +2887,18 @@ html.lightskin .lsa{background:var(--surf);color:var(--ink)}
 .cx-reward .cx-medalbox b{display:block}.cx-reward .cx-medalbox small{color:#8794b8;font-size:.76rem}
 .cx-hintlabel{color:#8794b8;font-size:.76rem;display:block;margin-top:6px}
 @media(max-width:1040px){.cx-hub3{grid-template-columns:1fr}.cx-stats{grid-template-columns:repeat(2,1fr)}}
+
+/* ===== مناقشات الدرس + وضع القراءة المريح (cinemax) ===== */
+.cx-qa{max-height:180px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.cx-qa-empty{color:#8794b8;font-size:.84rem;text-align:center;padding:8px}
+.cx-qa-item{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:8px 10px}
+.cx-qa-who{color:var(--cyan);font-size:.76rem;font-weight:700}
+.cx-qa-item p{font-size:.88rem;margin-top:3px}
+.cx-qaform{display:flex;gap:8px}
+.cx-qaform input{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:10px;color:#fff;padding:.55em .7em;font-family:inherit;font-size:.86rem}
+.cx-qaform .cx-btn{padding:.55em .9em}
+.cx-ic.on{background:var(--gold);color:#0A0E17}
+/* وضع القراءة المريح: نصٌّ أكبر وتباعدٌ أوسع وتهدئةٌ بصرية */
+.cx-comfort .cx-scenetext{font-size:clamp(1.3rem,3vw,1.9rem) !important;line-height:2.6 !important;letter-spacing:.01em}
+.cx-comfort .cx-16x9{background:radial-gradient(circle at 50% 30%,#15203a,#0c1322)}
+.cx-comfort .cx-word{font-size:1.15rem}

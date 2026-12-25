@@ -14,6 +14,7 @@ const SOURCES = {
   huruf: { name: 'الحروف الهجائية', icon: '🔤' },
   mad: { name: 'المدود', icon: '🅰️' },
   tanween: { name: 'التنوين', icon: '✦' },
+  laam: { name: 'اللام الشمسية والقمرية', icon: '🌙' },
   quran: { name: 'تحفيظ القرآن', icon: '📖' },
   flesson: { name: 'الدروس التفاعلية', icon: '🎓' },
   tools: { name: 'الأدوات التفاعلية', icon: '🧰' },
