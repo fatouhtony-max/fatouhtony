@@ -337,7 +337,7 @@ function genericStage(mode) {
 // ================================================================
 let STU = { tab: 'look', editId: null };
 
-function openStudio() { STU = { tab: 'look', editId: null }; renderStudio(); }
+export function openStudio() { STU = { tab: 'look', editId: null }; applyTheme(); renderStudio(); }
 function closeStudio() { const o = document.getElementById('cx-studio'); if (o) o.remove(); }
 
 function renderStudio() {
@@ -564,7 +564,7 @@ export function _bindCinemax() {
   document.addEventListener('click', (e) => {
     // النقر خارج صندوق الاستوديو (على الخلفية) يُغلقه
     if (e.target.id === 'cx-studio') { closeStudio(); return; }
-    if (!document.querySelector('.cx-screen,.cx-player')) return;
+    if (!document.querySelector('.cx-screen,.cx-player,#cx-studio')) return;
     const el = e.target.closest('[data-cx]'); if (!el) return;
     e.preventDefault(); act(el.dataset.cx);
   });

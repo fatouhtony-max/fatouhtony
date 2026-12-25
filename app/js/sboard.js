@@ -5,6 +5,10 @@
 // وحدة مستقلة تمامًا لا تمسُّ السبّورة المزدوجة القديمة (smartboard.js).
 // ================================================================
 import { esc } from './ui.js';
+import { LESSONS } from './lessons-data.js';
+import { STORIES } from './cinema-data.js';
+import { CINE_LESSONS } from './cinema-lessons.js';
+import { openStudio } from './cinemax.js';
 
 const app = document.getElementById('app');
 const TEACHER = { name: 'أ. السيد عبد الخالق أحمد بطخ', id: '00060007064425' };
@@ -26,6 +30,7 @@ export function sboardPage() {
     tool: 'pen', color: SWATCHES[6], width: 6, bg: 'ruled',
     strokes: [], redo: [], drawing: false, cur: null,
     hideTools: false, widget: true, muted: false, cheer: 0,
+    lesson: null, quran: null,
   };
   render();
   setTimeout(setupCanvas, 0);
@@ -46,6 +51,7 @@ function render() {
     + `<button class="sb2-ptool" data-sb="redo" title="إعادة">↷</button>`;
 
   const dock = [
+    ['lessons', '📚', 'الدروس'], ['quran', '📖', 'آيات'], ['teacher', '✏️', 'المعلّم'],
     ['text', '🔤', 'نص'], ['clear', '🧹', 'صفحة جديدة'], ['save', '💾', 'حفظ'],
     ['bg', '🎨', 'نمط السبّورة'], ['cheer', '🎉', 'تشجيع'], ['board', '📋', 'سبّورة'],
   ];
@@ -75,7 +81,9 @@ function render() {
     <!-- السبّورة -->
     <div class="sb2-stage" id="sb2-stage">
       <div class="sb2-bg sb2-bg-${S.bg}"></div>
+      ${overlayLayerHTML()}
       <canvas id="sb2-canvas"></canvas>
+      ${overlayBarHTML()}
       <div class="sb2-cross">✛</div>
       <div class="sb2-watermark">سبورتي الذكية</div>
 
@@ -120,6 +128,110 @@ function widgetHTML() {
     </div>
   </div>`;
 }
+
+// ------------------------- الدروس على السبّورة -------------------------
+// فهرسٌ موحّد لكل الدروس (شرائح: عنوان + نص)
+function allBoardLessons() {
+  const fl = Object.values(LESSONS).map((L) => ({ kind: 'flesson', id: L.id, title: L.title, icon: L.icon || '🎓', slides: (L.scenes || []).map((s) => ({ title: s.t, text: s.text })) }));
+  const st = STORIES.map((s) => ({ kind: 'cinemax', id: s.id, title: s.title, icon: '🎬', slides: s.chapters.map((c) => ({ title: c.title, text: c.scene })) }));
+  const cl = CINE_LESSONS.map((s) => ({ kind: 'cinemax', id: s.id, title: s.title, icon: '📚', slides: s.chapters.map((c) => ({ title: c.title, text: c.scene })) }));
+  return [...fl, ...st, ...cl];
+}
+
+// طبقةُ المحتوى خلفَ القلم (يُرسَمُ فوقها)
+function overlayLayerHTML() {
+  if (S.lesson) {
+    const sl = S.lesson.ref.slides[S.lesson.i] || { title: '', text: '' };
+    return `<div class="sb2-lesslayer"><h3>${esc(sl.title)}</h3><p>${esc(sl.text)}</p></div>`;
+  }
+  if (S.quran) {
+    const lines = S.quran.shown.map((a) => `<p class="sb2-aya">${esc(a.text)} <span class="sb2-ayan">﴿${toArEast(a.num)}﴾</span></p>`).join('');
+    return `<div class="sb2-lesslayer quran">${lines || '<p class="sb2-aya-empty">اختر السورةَ والآيةَ ثم «اعرض».</p>'}</div>`;
+  }
+  return '';
+}
+// شريطُ التحكّم فوقَ القلم
+function overlayBarHTML() {
+  if (S.lesson) {
+    const r = S.lesson.ref; const n = r.slides.length;
+    return `<div class="sb2-ovbar">
+      <button class="sb2-ovb" data-sb="less-prev" title="السابق">⟶</button>
+      <span class="sb2-ovtitle">📚 ${esc(r.title)} · ${toArEast(S.lesson.i + 1)}/${toArEast(n)}</span>
+      <button class="sb2-ovb" data-sb="less-next" title="التالي">⟵</button>
+      <button class="sb2-ovb go" data-sb="less-cinema">🎬 سينمائي</button>
+      <button class="sb2-ovb red" data-sb="ov-close" title="إغلاق">✕</button>
+    </div>`;
+  }
+  if (S.quran) {
+    return `<div class="sb2-ovbar">
+      <span class="sb2-ovtitle">📖 ${esc(S.quran.name || 'آيات')}</span>
+      <button class="sb2-ovb go" data-sb="quran-next" title="الآية التالية">➕ الآية التالية</button>
+      <button class="sb2-ovb red" data-sb="ov-close" title="إغلاق">✕</button>
+    </div>`;
+  }
+  return '';
+}
+function toArEast(n) { return String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]); }
+
+// منتقي الدروس
+function openLessonsPicker() {
+  const items = allBoardLessons();
+  const rows = items.map((it, i) => `<button class="sb2-pick" data-sb="less-pick:${i}"><span class="ic">${it.icon}</span><b>${esc(it.title)}</b><small>${toArEast(it.slides.length)} شريحة</small></button>`).join('');
+  openModal('📚 اختر درسًا لعرضِه على السبّورة', `<div class="sb2-picklist">${rows}</div>`);
+}
+function pickLesson(i) {
+  const it = allBoardLessons()[i]; if (!it) return;
+  S.lesson = { ref: it, i: 0 }; S.quran = null; closeModal(); render(); setupCanvas();
+}
+function lessonNav(d) {
+  if (!S.lesson) return; const n = S.lesson.ref.slides.length;
+  S.lesson.i = Math.max(0, Math.min(n - 1, S.lesson.i + d)); render(); setupCanvas();
+}
+function openCinematic() {
+  if (!S.lesson) return; const r = S.lesson.ref;
+  location.hash = (r.kind === 'cinemax' ? '#cinemax/' : '#flesson/') + r.id;
+}
+
+// آيات القرآن بالترتيب
+function openQuranPicker() {
+  openModal('📖 إدراجُ آياتٍ قرآنية', `<div class="sb2-qform">
+    <label>رقمُ السورة <input type="number" id="sb2-qsura" min="1" max="114" value="1"></label>
+    <label>من الآية <input type="number" id="sb2-qaya" min="1" value="1"></label>
+    <label>عددُ الآيات <input type="number" id="sb2-qn" min="1" max="10" value="1"></label>
+    <button class="cx-btn primary" data-sb="quran-go">اعرض على السبّورة</button>
+    <p class="sb2-hint">بعد العرض يمكنك إضافةُ الآيةِ التالية بالترتيب من زرِّ «➕ الآية التالية».</p>
+  </div>`);
+}
+async function quranFetchAndShow() {
+  const sura = +(document.getElementById('sb2-qsura') || {}).value || 1;
+  const from = +(document.getElementById('sb2-qaya') || {}).value || 1;
+  const count = +(document.getElementById('sb2-qn') || {}).value || 1;
+  try {
+    const res = await fetch(`https://api.alquran.cloud/v1/surah/${sura}/quran-uthmani`);
+    const j = await res.json();
+    const ayat = (j.data.ayahs || []).map((a) => ({ num: a.numberInSurah, text: a.text }));
+    const name = j.data.name || ('سورة ' + sura);
+    const start = ayat.findIndex((a) => a.num === from);
+    const s0 = start < 0 ? 0 : start;
+    const shown = ayat.slice(s0, s0 + count);
+    S.quran = { sura, name, ayat, next: s0 + count, shown };
+    S.lesson = null; closeModal(); render(); setupCanvas();
+  } catch { toast('تعذّر جلبُ الآيات — تأكّد من الاتصال'); }
+}
+function quranNext() {
+  if (!S.quran) return; const q = S.quran;
+  if (q.next >= q.ayat.length) { toast('انتهت آياتُ السورة'); return; }
+  q.shown.push(q.ayat[q.next]); q.next++; render(); setupCanvas();
+}
+function closeOverlay() { S.lesson = null; S.quran = null; render(); setupCanvas(); }
+
+// نافذةٌ منبثقة عامة
+function openModal(title, html) {
+  let m = document.getElementById('sb2-modal');
+  if (!m) { m = document.createElement('div'); m.id = 'sb2-modal'; m.className = 'sb2-modal'; document.body.appendChild(m); }
+  m.innerHTML = `<div class="sb2-modalbox"><div class="sb2-modalhead"><b>${esc(title)}</b><button class="sb2-ovb red" data-sb="modal-close">✕</button></div><div class="sb2-modalbody">${html}</div></div>`;
+}
+function closeModal() { const m = document.getElementById('sb2-modal'); if (m) m.remove(); }
 
 // ------------------------- الكانفس والرسم -------------------------
 let cv, ctx, ro;
@@ -222,9 +334,21 @@ function act(a) {
   if (a === 'bg') { S.bg = S.bg === 'ruled' ? 'grid' : S.bg === 'grid' ? 'plain' : S.bg === 'plain' ? 'dark' : 'ruled'; const names = { ruled: 'مسطّرة', grid: 'مربّعات', plain: 'بيضاء', dark: 'خضراء داكنة' }; toast('🎨 نمط السبّورة: ' + names[S.bg]); return render(), setupCanvas(); }
   if (a === 'shapes') { S.tool = 'line'; toast('اختر أداة الخط المستقيم 📏'); return render(), setupCanvas(); }
   if (a.startsWith('dock:')) return dockAct(a.slice(5));
+  // الدروس والآيات والمعلّم
+  if (a === 'less-prev') return lessonNav(-1);
+  if (a === 'less-next') return lessonNav(1);
+  if (a === 'less-cinema') return openCinematic();
+  if (a === 'ov-close') return closeOverlay();
+  if (a.startsWith('less-pick:')) return pickLesson(+a.slice(10));
+  if (a === 'quran-go') return quranFetchAndShow();
+  if (a === 'quran-next') return quranNext();
+  if (a === 'modal-close') return closeModal();
   if (a === 'soon') return toast('هذه الميزة قريبًا بإذن الله ✨');
 }
 function dockAct(k) {
+  if (k === 'lessons') return openLessonsPicker();
+  if (k === 'quran') return openQuranPicker();
+  if (k === 'teacher') return openStudio();
   if (k === 'save') return saveImage();
   if (k === 'clear') { if (S.strokes.length && !confirm('مسح السبّورة والبدء بصفحة جديدة؟')) return; S.strokes = []; S.redo = []; repaint(); toast('📄 صفحة جديدة'); return; }
   if (k === 'bg') return act('bg');
