@@ -2902,3 +2902,35 @@ html.lightskin .lsa{background:var(--surf);color:var(--ink)}
 .cx-comfort .cx-scenetext{font-size:clamp(1.3rem,3vw,1.9rem) !important;line-height:2.6 !important;letter-spacing:.01em}
 .cx-comfort .cx-16x9{background:radial-gradient(circle at 50% 30%,#15203a,#0c1322)}
 .cx-comfort .cx-word{font-size:1.15rem}
+
+/* ===== الدروس والآيات على السبّورة (sboard) ===== */
+.sb2-lesslayer{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5% 8% 8%;pointer-events:none;overflow:auto}
+.sb2-lesslayer h3{color:#1f2a44;font-size:clamp(1.2rem,3vw,2rem);margin-bottom:.5em;opacity:.9}
+.sb2-lesslayer p{color:#1f2a44;font-size:clamp(1.1rem,2.8vw,1.7rem);line-height:2.2;max-width:900px;opacity:.85}
+.sb2-bg-dark~.sb2-lesslayer h3,.sb2-bg-dark~.sb2-lesslayer p{color:#eaf4ee}
+.sb2-lesslayer.quran p.sb2-aya{font-family:"Amiri","Scheherazade New","Cairo",serif;font-size:clamp(1.3rem,3.2vw,2rem);line-height:2.6;margin:.3em 0}
+.sb2-ayan{color:#c9971c;font-weight:700}
+.sb2-aya-empty,.sb2-lesslayer .sb2-aya-empty{color:#6b7794;font-size:1rem}
+.sb2-ovbar{position:absolute;top:.6em;inset-inline-start:50%;transform:translateX(50%);z-index:6;display:flex;align-items:center;gap:8px;background:rgba(15,32,71,.92);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:.4em .6em;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:94%;flex-wrap:wrap;justify-content:center}
+.sb2-ovtitle{color:#fff;font-weight:700;font-size:.85rem;padding:0 .4em}
+.sb2-ovb{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:9px;padding:.4em .7em;font-weight:700;cursor:pointer;font-family:"Cairo",sans-serif;font-size:.82rem}
+.sb2-ovb:hover{background:rgba(255,255,255,.2)}
+.sb2-ovb.go{background:linear-gradient(135deg,#6d4bd8,#3b82f6);border:none}
+.sb2-ovb.red{background:rgba(239,68,68,.25);border-color:rgba(239,68,68,.5)}
+/* نافذة منبثقة للسبّورة */
+.sb2-modal{position:fixed;inset:0;z-index:70;background:rgba(10,14,23,.6);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;font-family:"Cairo",sans-serif}
+.sb2-modalbox{width:min(560px,100%);max-height:85vh;display:flex;flex-direction:column;background:#0f1726;border:1px solid rgba(109,75,216,.3);border-radius:16px;overflow:hidden;color:#e8eefc;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.sb2-modalhead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)}
+.sb2-modalhead b{color:#c9a84a}
+.sb2-modalbody{padding:16px;overflow:auto}
+.sb2-picklist{display:flex;flex-direction:column;gap:8px}
+.sb2-pick{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:.6em .9em;cursor:pointer;color:inherit;text-align:right;font-family:inherit}
+.sb2-pick:hover{border-color:#6d4bd8;background:rgba(109,75,216,.12)}
+.sb2-pick .ic{font-size:1.4em}.sb2-pick b{flex:1}.sb2-pick small{color:#8794b8;font-size:.76rem}
+.sb2-qform{display:flex;flex-direction:column;gap:12px}
+.sb2-qform label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.9rem;color:#cdd8f2}
+.sb2-qform input{width:7em;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:8px;color:#fff;padding:.5em;font-family:inherit;text-align:center}
+.sb2-hint{color:#8794b8;font-size:.78rem;line-height:1.7}
+/* زر تعديلات المعلّم في الدروس التفاعلية */
+.lf-teacher{margin-inline-start:auto;background:rgba(212,175,55,.15);border:1px solid rgba(212,175,55,.4);color:#e0c060;border-radius:10px;padding:.5em .8em;font-weight:700;cursor:pointer;font-family:"Cairo",sans-serif;font-size:.82rem;white-space:nowrap}
+.lf-teacher:hover{background:rgba(212,175,55,.3)}

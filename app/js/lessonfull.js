@@ -6,6 +6,7 @@
 import { esc, toAr } from './ui.js';
 import { LESSONS } from './lessons-data.js';
 import { award as achAward } from './achievements.js';
+import { openStudio } from './cinemax.js';
 
 const app = document.getElementById('app');
 const STAGES = [['cinema', '🎬', 'العرض السينمائي'], ['tree', '🌳', 'شجرة العائلة'], ['games', '🎮', 'الألعاب'], ['cards', '📚', 'بنك الكلمات']];
@@ -26,7 +27,8 @@ function render() {
   const nav = STAGES.map(([k, e, n]) => `<button class="lf-tab${S.stage === k ? ' on' : ''}" data-lf="stage:${k}"><span>${e}</span>${esc(n)}</button>`).join('');
   app.innerHTML = `<div class="dashpage"><div class="dashin lf" style="--c:${L.color};--c2:${L.color2}">
     <div class="lf-top"><a class="lf-x" href="/#learn" data-link title="رجوع">✕</a>
-      <div class="lf-title"><span class="lf-ic">${L.icon}</span><div><h1>${esc(L.title)}</h1><p>${esc(L.subtitle)}</p></div></div></div>
+      <div class="lf-title"><span class="lf-ic">${L.icon}</span><div><h1>${esc(L.title)}</h1><p>${esc(L.subtitle)}</p></div></div>
+      <button class="lf-teacher" data-lf="studio" title="تعديلات المعلّم">✏️ تعديلات المعلّم</button></div>
     <div class="lf-tabs">${nav}</div>
     <div class="lf-stage" id="lf-stage">${stageHTML()}</div>
   </div></div>`;
@@ -143,6 +145,7 @@ function act(a) {
   }
   if (a.startsWith('g-tr:')) { const ans = decodeURIComponent(a.slice(5)); const part = g.items[v.i][v.step]; v.answered = ans; if (ans === part.answer) { v.score++; achAward('flesson', S.L.id + ':' + S.gi + ':tr:' + v.i + ':' + v.step, 1, S.L.title); } return draw(); }
   if (a === 'g-trnext') { if (v.step === 'present') { v.step = 'amr'; v.answered = null; } else { v.i++; v.step = 'present'; v.answered = null; } return draw(); }
+  if (a === 'studio') { openStudio(); return; }
   if (a.startsWith('flip:')) { const i = +a.slice(5); S.flip[i] = !S.flip[i]; return draw(); }
 }
 
