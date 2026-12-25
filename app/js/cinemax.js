@@ -7,6 +7,7 @@
 import { esc, toAr } from './ui.js';
 import { CINEMA_MODES, STORIES, storyById, modeForCategory } from './cinema-data.js';
 import { CINE_LESSONS, lessonById } from './cinema-lessons.js';
+import { award as achAward, summary as achSummary } from './achievements.js';
 
 const app = document.getElementById('app');
 const LS = 'cinemax_v1';
@@ -17,7 +18,12 @@ let CX = null;
 function load() { try { return JSON.parse(localStorage.getItem(LS) || '{}'); } catch { return {}; } }
 function save(p) { try { localStorage.setItem(LS, JSON.stringify(p)); } catch { /* تجاهل */ } }
 function getProgress(id) { const p = load(); return (p.progress && p.progress[id]) || { done: [] }; }
-function markChapter(id, idx) { const p = load(); p.progress = p.progress || {}; const g = p.progress[id] || { done: [] }; if (!g.done.includes(idx)) g.done.push(idx); p.progress[id] = g; save(p); }
+function markChapter(id, idx) {
+  const p = load(); p.progress = p.progress || {}; const g = p.progress[id] || { done: [] };
+  const isNew = !g.done.includes(idx);
+  if (isNew) g.done.push(idx); p.progress[id] = g; save(p);
+  if (isNew) { const st = findStory(id); achAward('cinemax', id + '#' + idx, 1, st ? st.title : ''); }
+}
 function prefMode() { return load().mode || null; }
 function setPrefMode(m) { const p = load(); p.mode = m; save(p); }
 
@@ -94,6 +100,7 @@ function renderGallery() {
       <a class="cx-back" href="/#learn" data-link>⟵ الرئيسية</a>
       <div class="cx-crumb">🎬 المكتبة السينمائية</div>
       <input class="cx-search" id="cx-search" type="search" placeholder="ابحث…" aria-label="بحث">
+      <a class="cx-studio-btn" href="/#achievements" data-link style="background:rgba(0,210,255,.14);border-color:rgba(0,210,255,.4);color:#bfe9ff">🎒 ⭐ ${toAr(achSummary().total)}</a>
       <button class="cx-studio-btn" data-cx="studio">⚙️ استوديو المعلّم</button>
     </div>
     <div id="cx-gallery">
@@ -162,6 +169,7 @@ function renderHub() {
         <div class="cx-panel"><h4>🏅 الإنجاز</h4>
           <div class="cx-prog"><span style="width:${pct}%"></span></div>
           <small>${toAr(g.done.length)} من ${toAr(s.chapters.length)} فصول · ${toAr(pct)}٪</small>
+          <a class="cx-bag" href="/#achievements" data-link>🎒 حقيبتي: ⭐ ${toAr(achSummary().total)} نجمة</a>
         </div>
         <div class="cx-panel"><h4>❓ سؤال الفهم</h4><p class="cx-qprev">${esc(s.question)}</p></div>
       </aside>
