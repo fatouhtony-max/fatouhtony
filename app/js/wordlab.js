@@ -18,6 +18,11 @@ const WORDS = [
   'الشَّمْسُ', 'النُّورُ', 'الرَّجُلُ', 'السَّمَاءُ', 'الدَّرْسُ', 'التِّلْمِيذُ',
 ];
 
+let EXTRA = [];          // كلماتُ المعلّم المضافة
+let LIST = [...WORDS];   // القائمةُ الفعلية (الأساسية + المضافة)
+function loadExtra() { try { const a = JSON.parse(localStorage.getItem('wordlab_custom') || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } }
+function saveExtra() { try { localStorage.setItem('wordlab_custom', JSON.stringify(EXTRA.slice(-60))); } catch { /* تجاهل */ } }
+
 let S = null;
 let redHL = null, blueHL = null;
 const hasHL = typeof Highlight !== 'undefined' && typeof CSS !== 'undefined' && CSS.highlights;
@@ -39,15 +44,16 @@ export function wordLabPage() {
     redHL = redHL || new Highlight(); blueHL = blueHL || new Highlight();
     CSS.highlights.set('wl-red', redHL); CSS.highlights.set('wl-blue', blueHL);
   }
+  EXTRA = loadExtra(); LIST = [...WORDS, ...EXTRA];
   S = { page: 0, on: {} }; // on[idx] = الإبراز مفعّل لهذا الكرت
-  WORDS.forEach((_, i) => { S.on[i] = true; });
+  LIST.forEach((_, i) => { S.on[i] = true; });
   render();
 }
 
 function render() {
   const start = S.page * PER;
-  const slice = WORDS.map((w, i) => ({ w, i })).slice(start, start + PER);
-  const pages = Math.ceil(WORDS.length / PER);
+  const slice = LIST.map((w, i) => ({ w, i })).slice(start, start + PER);
+  const pages = Math.ceil(LIST.length / PER);
   const cards = slice.map(({ w, i }) => {
     const f = feature(w);
     return `<div class="wl-card" data-wl-card="${i}">
@@ -63,6 +69,7 @@ function render() {
     <div class="wl-top">
       <a class="wl-back" href="/#learn" data-link>⟵ الرئيسية</a>
       <div class="wl-title">🎨 مسرحُ الكلمات — تلوينُ أل التعريف والتاء المربوطة</div>
+      <button class="wl-add" data-wl="add">➕ أضف كلماتي</button>
       <div class="wl-legend"><span class="lg red">اللام / التاء</span><span class="lg blue">الألف</span></div>
     </div>
     <button class="wl-arrow next" data-wl="prev" title="السابق" ${S.page === 0 ? 'disabled' : ''}>⟶</button>
@@ -83,7 +90,7 @@ function paintAll() {
 
 function paintWord(el) {
   const i = +el.id.replace('wl-w-', '');
-  const word = WORDS[i];
+  const word = LIST[i];
   const bare = stripMarks(word);
   const on = S.on[i];
 
@@ -133,10 +140,33 @@ export function _bindWordLab() {
     if (!document.querySelector('.wl-screen')) return;
     const el = e.target.closest('[data-wl]'); if (!el) return;
     const a = el.dataset.wl;
-    if (a === 'next') { const pages = Math.ceil(WORDS.length / PER); if (S.page < pages - 1) { S.page++; render(); } return; }
+    if (a === 'next') { const pages = Math.ceil(LIST.length / PER); if (S.page < pages - 1) { S.page++; render(); } return; }
     if (a === 'prev') { if (S.page > 0) { S.page--; render(); } return; }
-    if (a.startsWith('say:')) return speak(WORDS[+a.slice(4)]);
+    if (a.startsWith('say:')) return speak(LIST[+a.slice(4)]);
     if (a.startsWith('toggle:')) { const i = +a.slice(7); S.on[i] = !S.on[i]; render(); return; }
+    if (a === 'add') return openAdd();
+    if (a === 'add-save') return saveAdd();
+    if (a === 'add-close') return closeAdd();
   });
 }
 _bindWordLab();
+
+// ---------- إضافة كلمات المعلّم ----------
+function openAdd() {
+  let m = document.getElementById('wl-modal');
+  if (!m) { m = document.createElement('div'); m.id = 'wl-modal'; m.className = 'wl-modal'; document.body.appendChild(m); }
+  m.innerHTML = `<div class="wl-modalbox">
+    <div class="wl-modalhead"><b>➕ أضف كلماتك</b><button class="wl-b" data-wl="add-close">✕</button></div>
+    <div class="wl-modalbody">
+      <p class="wl-hint">اكتب كلمةً في كل سطر (مع التشكيل إن أمكن). سيُلوَّن فيها «أل» التعريف والتاء المربوطة تلقائيًا.</p>
+      <textarea id="wl-ta" rows="6" placeholder="مِظَلَّةٌ&#10;المِفْتَاحُ&#10;الشَّجَرَةُ">${EXTRA.join('\n')}</textarea>
+      <button class="wl-b feat on" data-wl="add-save">💾 حفظ وعرض</button>
+    </div>
+  </div>`;
+}
+function closeAdd() { const m = document.getElementById('wl-modal'); if (m) m.remove(); }
+function saveAdd() {
+  const ta = document.getElementById('wl-ta'); if (!ta) return;
+  EXTRA = ta.value.split('\n').map((s) => s.trim()).filter(Boolean).slice(0, 60);
+  saveExtra(); closeAdd(); wordLabPage();
+}
