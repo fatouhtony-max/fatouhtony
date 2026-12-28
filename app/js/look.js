@@ -4,7 +4,7 @@ import { $, toAr } from './ui.js';
 
 // ثيمات داكنة فاخرة (زجاجية) — الهوية الجديدة. [المفتاح، الاسم، لون داكن، لون متوسط، لون مميّز]
 export const SKINS3 = [
-  ['midnight', 'الليل الفيروزي', '#0b1222', '#0f2747', '#38bdf8'],
+  ['midnight', 'ألوان الواجهة الأصلية', '#0f1d38', '#0b9560', '#38bdf8'],
   ['amberdark', 'الكهرمان الذهبي', '#140f08', '#2a2112', '#f59e0b'],
   ['emab', 'الزمرد الليلي', '#07140f', '#0e2a22', '#10b981'],
   ['cviolet', 'السديم البنفسجي', '#0d0a18', '#201634', '#a855f7'],
@@ -34,11 +34,37 @@ export const SKINS3 = [
   ['silver', 'الفضي السماوي', '#f8fafc', '#334155', '#0ea5e9'],
   ['orchid', 'الأوركيد الفاتح', '#faf5ff', '#581c87', '#db2777'],
   ['coral', 'المرجان الفاتح', '#fff7f2', '#264653', '#e76f51'],
+  // ثيمات متباينة الألوان: داكنة ثم فاتحة
+  ['royalgold', 'الذهب الأسود', '#100d07', '#2b2412', '#e6b422'],
+  ['ruby', 'الياقوت الأحمر', '#180609', '#3d1119', '#f43f5e'],
+  ['neon', 'نيون المدينة', '#0a0714', '#231742', '#22e3e6'],
+  ['ocean', 'المحيط والمرجان', '#04181f', '#0c3a4a', '#ff8a70'],
+  ['wine', 'العنب والورد', '#150a18', '#3a1b43', '#f0a6ca'],
+  ['jungle', 'الغابة الاستوائية', '#07150b', '#17402a', '#facc15'],
+  ['volcano', 'البركان', '#120c0b', '#371d18', '#ff5722'],
+  ['polar', 'الشفق القطبي', '#071220', '#123a4a', '#5eead4'],
+  ['choco', 'الشوكولاتة والنعناع', '#17100d', '#3a2a23', '#8fe0bf'],
+  ['cosmic', 'الكون الأزرق', '#080b22', '#1c2561', '#ffb54d'],
+  ['steel', 'الفولاذ والليمون', '#0e1214', '#26323a', '#c5e648'],
+  ['peach', 'الخوخ', '#ffe9dc', '#f3c6ae', '#d9623f'],
+  ['candy', 'حلوى الأطفال', '#ffe3f1', '#f6b9da', '#e0398c'],
+  ['lemon', 'الليمون', '#fdf6c9', '#e6d886', '#8a7400'],
+  ['sky', 'السماء والشمس', '#dff3ff', '#a9d6ef', '#d97706'],
+  ['pistachio', 'الفستق', '#e9f3d8', '#c4d9a4', '#5f8f2f'],
+  ['desert', 'الصحراء', '#f3e2cd', '#d9bb93', '#b8632b'],
+  ['turquoise', 'الفيروز الفاتح', '#d5f5f1', '#9adad2', '#0d8c83'],
+  ['berry', 'التوت', '#ece3f8', '#cbb6e8', '#b0268f'],
 ];
 // الثيمات الفاتحة (تحتاج قلب ألوان الأسطح والنصوص)
-export const LIGHT_SKINS = new Set(['daylight', 'cream', 'mint', 'rosy', 'lavender', 'marble', 'olive', 'nordic', 'sakura', 'coffee', 'graphite', 'clay', 'silver', 'orchid', 'coral']);
+export const LIGHT_SKINS = new Set(['daylight', 'cream', 'mint', 'rosy', 'lavender', 'marble', 'olive', 'nordic', 'sakura', 'coffee', 'graphite', 'clay', 'silver', 'orchid', 'coral', 'peach', 'candy', 'lemon', 'sky', 'pistachio', 'desert', 'turquoise', 'berry']);
 // الخلفيات المتحركة (خفيفة: تحريك transform و opacity فقط، وتتوقف لمن يفضّل تقليل الحركة)
-const BGFX = [['none', 'بدون'], ['aurora', 'شفق'], ['waves', 'أمواج'], ['stars', 'نجوم'], ['pattern', 'زخرفة'], ['letters', 'حروف عربية'], ['bubbles', 'فقاعات'], ['grid', 'شبكة'], ['rain', 'مطر'], ['confetti', 'قصاصات'], ['glow', 'توهّج'], ['dots', 'نقاط']];
+const BGFX = [['none', 'بدون'], ['aurora', 'شفق'], ['waves', 'أمواج'], ['stars', 'نجوم'], ['pattern', 'زخرفة'], ['letters', 'حروف عربية'], ['bubbles', 'فقاعات'], ['grid', 'شبكة'], ['rain', 'مطر'], ['confetti', 'قصاصات'], ['glow', 'توهّج'], ['dots', 'نقاط'],
+  ['snow', 'ثلج'], ['fireflies', 'يراعات'], ['lanterns', 'فوانيس'], ['leaves', 'أوراق شجر'], ['school', 'أدوات مدرسية'], ['nums', 'أرقام'], ['meteors', 'شهب'], ['orbit', 'مدارات']];
+// خلفية الصفحة الثابتة: كلها مبنية من ألوان الثيم فتتغيّر معه (تنسيقاتها .pb-* في app.css)
+export const PBG = [['auto', 'سادة'], ['aurora', 'شفق'], ['mesh', 'ألوان متداخلة'], ['spot', 'إضاءة مسرح'], ['corners', 'أركان مضيئة'], ['sunset', 'غروب'], ['emerald', 'زمردي'], ['violet', 'بنفسجي'], ['space', 'فضاء'], ['geo', 'شبكة هندسية'], ['arabesque', 'زخرفة إسلامية'], ['hex', 'خلايا'], ['rings', 'دوائر'], ['diag', 'شرائح مائلة'], ['zigzag', 'زجزاج'], ['paper', 'كرّاسة'], ['dotsoft', 'منقّطة'], ['ribbon', 'أشرطة ملوّنة'], ['tri', 'مثلثات']];
+// أيقونات البطاقات: الشكل ولوحة الألوان
+const TSHAPES = [['round', 'مدوّر'], ['circle', 'دائرة'], ['square', 'مربع'], ['squircle', 'وسادة'], ['leaf', 'ورقة'], ['drop', 'قطرة'], ['hexa', 'سداسي'], ['octa', 'ثماني'], ['diamond', 'معيّن'], ['shield', 'درع'], ['flower', 'زهرة'], ['star8', 'نجمة ثمانية']];
+const TPALS = [['multi', 'متعددة'], ['theme', 'ألوان الثيم'], ['one', 'لون واحد'], ['pastel', 'باستيل'], ['neon', 'نيون'], ['gold', 'ذهبي'], ['glass', 'زجاجي'], ['line', 'إطار فقط'], ['duo', 'متدرّجة لونين'], ['bare', 'بلا خلفية']];
 const FONTS = [['Cairo', 'القاهرة'], ['Tajawal', 'تجوال'], ['Almarai', 'المراعي'], ['IBM Plex Sans Arabic', 'بلكس'], ['El Messiri', 'المسيري'],
   ['Changa', 'شانجا'], ['Noto Naskh Arabic', 'النسخ'], ['Amiri', 'أميري'], ['Scheherazade New', 'نسخ تقليدي'], ['Aref Ruqaa', 'الرقعة'],
   ['Marhey', 'مرهي'], ['Lemonada', 'ليموناضة'], ['Baloo Bhaijaan 2', 'بالو'],
@@ -46,7 +72,7 @@ const FONTS = [['Cairo', 'القاهرة'], ['Tajawal', 'تجوال'], ['Almarai
   ['Readex Pro', 'ريدكس'], ['Rakkas', 'ركّاس'], ['Mada', 'مدى'], ['Harmattan', 'هرمتّان'], ['Gulzar', 'كلزار']];
 // ألوان جاهزة لخيارات لون الخلفية/النص/الإطار
 const UCOLORS = ['#0b1222', '#10233f', '#1a132e', '#0f2a22', '#2a1012', '#13161d', '#ffffff', '#f5efe0', '#e8f0ff', '#fde9f1', '#eafaf1'];
-const LOOK0 = { skin: 'midnight', font: 'Cairo', z: 100, aura: true, lg: 130, bgfx: 'none', logoPos: 'tr', dockPos: 'br', dockSize: 'm', dockMode: 'reveal', bg: '', ink: '', line: '', ishape: 'circle', cardshape: 'round', cardstyle: 'slide', slideW: 0 };
+const LOOK0 = { skin: 'midnight', font: 'Cairo', z: 100, aura: true, lg: 130, bgfx: 'none', logoPos: 'tr', dockPos: 'br', dockSize: 'm', dockMode: 'reveal', bg: '', ink: '', line: '', ishape: 'circle', cardshape: 'round', cardstyle: 'slide', slideW: 0, pbg: 'auto', tshape: 'round', tpal: 'multi' };
 // مقاس شريحة الرئيسية: 0 = تلقائي (تناسب الشاشة)، وإلا نسبة من عرض الصفحة
 const SLIDE_MIN = 50, SLIDE_MAX = 100;
 const slideClamp = (v) => Math.max(SLIDE_MIN, Math.min(SLIDE_MAX, Math.round(+v / 5) * 5));
@@ -87,6 +113,7 @@ export function applyLook() {
   r.dataset.dock = L.dockPos || 'br';
   r.dataset.docksize = L.dockSize || 'm';
   r.dataset.dockmode = L.dockMode || 'reveal';
+  r.dataset.tshape = L.tshape; r.dataset.tpal = L.tpal;
   r.dataset.ishape = L.ishape || 'circle';
   r.dataset.cardshape = L.cardshape || 'round'; // شكل بطاقات العرض
   r.dataset.cardstyle = L.cardstyle || 'slide'; // نمط ألوان بطاقات العرض
@@ -96,15 +123,26 @@ export function applyLook() {
   applySlide(L.slideW);
   const coarse = matchMedia('(pointer:coarse)').matches, rm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   r.classList.toggle('aura', !!L.aura && !coarse && !rm);
+  setPbg(L.pbg);
   setBgfx(L.bgfx || 'none');
   dispatchEvent(new Event('lookchange'));
+}
+// طبقة الخلفية الثابتة خلف كل الصفحات
+function setPbg(k) {
+  let el = document.getElementById('pbg');
+  if (!el) { el = document.createElement('div'); el.id = 'pbg'; el.setAttribute('aria-hidden', 'true'); document.body.prepend(el); }
+  el.className = 'pb-' + (PBG.some((x) => x[0] === k) ? k : 'auto');
+}
+export function nextPbg() {
+  const i = PBG.findIndex((x) => x[0] === lookNow().pbg); const n = PBG[(i + 1) % PBG.length];
+  setLook({ pbg: n[0] }); return n[1];
 }
 // طبقة الخلفية المتحركة خلف المحتوى
 function setBgfx(kind) {
   let el = document.getElementById('abg');
   if (kind === 'none') { el?.remove(); return; }
   if (el && el.dataset.k === kind) return;
-  if (!el) { el = document.createElement('div'); el.id = 'abg'; el.setAttribute('aria-hidden', 'true'); document.body.prepend(el); }
+  if (!el) { el = document.createElement('div'); el.id = 'abg'; el.setAttribute('aria-hidden', 'true'); document.getElementById('pbg').after(el); }
   el.dataset.k = kind; el.className = 'abg abg-' + kind;
   const rnd = (a, b) => a + Math.random() * (b - a);
   if (kind === 'aurora') el.innerHTML = '<i></i><i></i><i></i>';
@@ -113,6 +151,11 @@ function setBgfx(kind) {
   else if (kind === 'pattern') el.innerHTML = '';
   else if (kind === 'letters') { const L = 'أبتثجحخدذرزسشصضطظعغفقكلمنهوي'; el.innerHTML = Array.from({ length: 22 }, () => `<i style="left:${rnd(0, 96)}%;font-size:${rnd(28, 72).toFixed(0)}px;animation-duration:${rnd(18, 34).toFixed(0)}s;animation-delay:${rnd(-34, 0).toFixed(0)}s">${L[Math.floor(Math.random() * L.length)]}</i>`).join(''); }
   else if (kind === 'bubbles') el.innerHTML = Array.from({ length: 18 }, () => { const d = rnd(14, 70); return `<i style="left:${rnd(0, 96)}%;width:${d}px;height:${d}px;animation-duration:${rnd(14, 28).toFixed(0)}s;animation-delay:${rnd(-28, 0).toFixed(0)}s"></i>`; }).join('');
+  else if (kind === 'snow') el.innerHTML = Array.from({ length: 46 }, () => `<i style="left:${rnd(0, 100)}%;--s:${rnd(3, 9).toFixed(1)}px;animation-duration:${rnd(9, 20).toFixed(1)}s;animation-delay:${rnd(-20, 0).toFixed(1)}s"></i>`).join('');
+  else if (kind === 'fireflies') el.innerHTML = Array.from({ length: 26 }, () => `<i style="left:${rnd(2, 97)}%;top:${rnd(4, 95)}%;animation-duration:${rnd(5, 12).toFixed(1)}s;animation-delay:${rnd(-12, 0).toFixed(1)}s"></i>`).join('');
+  else if (kind === 'meteors') el.innerHTML = Array.from({ length: 9 }, () => `<i style="left:${rnd(10, 115)}%;top:${rnd(-10, 45)}%;animation-duration:${rnd(5, 11).toFixed(1)}s;animation-delay:${rnd(-11, 0).toFixed(1)}s"></i>`).join('');
+  else if (kind === 'orbit') el.innerHTML = [38, 60, 84].map((d, i) => `<i style="--d:${d}vmin;animation-duration:${26 + i * 14}s"></i>`).join('');
+  else if (['lanterns', 'leaves', 'school', 'nums'].includes(kind)) { const set = { lanterns: ['🏮', '🌙', '⭐'], leaves: ['🍃', '🍂', '🌿'], school: ['✏️', '📖', '📐', '🎨', '🖍️'], nums: [...'٠١٢٣٤٥٦٧٨٩'] }[kind]; el.innerHTML = Array.from({ length: kind === 'nums' ? 22 : 14 }, (_, i) => `<i style="left:${rnd(0, 96)}%;font-size:${rnd(20, 46).toFixed(0)}px;animation-duration:${rnd(18, 34).toFixed(0)}s;animation-delay:${rnd(-34, 0).toFixed(0)}s">${set[i % set.length]}</i>`).join(''); }
   else if (kind === 'glow') el.innerHTML = '<i></i><i></i><i></i>';
   else if (kind === 'grid' || kind === 'dots') el.innerHTML = '';
   else if (kind === 'rain') el.innerHTML = Array.from({ length: 50 }, () => `<i style="left:${rnd(0, 100)}%;height:${rnd(40, 100).toFixed(0)}px;animation-duration:${rnd(0.6, 1.4).toFixed(2)}s;animation-delay:${rnd(-2, 0).toFixed(2)}s"></i>`).join('');
@@ -136,6 +179,9 @@ export function lookPanel(keep) {
   <div class="lrow ixsz"><button class="nc2 sm2" data-look="slide" data-id="-5" aria-label="تصغير الواجهة">−</button><input type="range" min="${SLIDE_MIN}" max="${SLIDE_MAX}" step="5" value="${slideShown()}" data-look="slider" aria-label="مقاس الواجهة الرئيسية"><button class="nc2 sm2" data-look="slide" data-id="5" aria-label="تكبير الواجهة">+</button><b id="ixszv">${toAr(slideShown())}٪</b></div>
   <div class="fws">${[[0, 'تلقائي (يناسب الشاشة)'], [60, 'صغير'], [75, 'متوسط'], [100, 'بعرض الصفحة']].map(([v, n]) => `<button class="fw ${L.slideW === v ? 'on' : ''}" data-look="slideset" data-id="${v}">${n}</button>`).join('')}</div>` : ''}
   <div class="lk">الثيمات</div><div class="sws">${SKINS3.map(sw(L)).join('')}</div>
+  <div class="lk">خلفية الصفحة</div><div class="pvs">${PBG.map(([k, n]) => `<button class="pv ${L.pbg === k ? 'on' : ''}" data-look="pbg" data-id="${k}"><i class="pb-${k}"></i><span>${n}</span></button>`).join('')}</div>
+  <div class="lk">شكل أيقونات البطاقات</div><div class="pvs pvi">${TSHAPES.map(([k, n], i) => `<button class="pv ${L.tshape === k ? 'on' : ''}" data-look="tshape" data-id="${k}"><i class="ts-${k}" style="--c:${['#12a869', '#dc4450', '#3a7bd5', '#8450cf'][i % 4]}"></i><span>${n}</span></button>`).join('')}</div>
+  <div class="lk">ألوان أيقونات البطاقات</div><div class="fws">${TPALS.map(([k, n]) => `<button class="fw ${L.tpal === k ? 'on' : ''}" data-look="tpal" data-id="${k}">${n}</button>`).join('')}</div>
   <div class="lk">خلفية متحركة</div><div class="fws">${BGFX.map(([k, n]) => `<button class="fw ${(L.bgfx || 'none') === k ? 'on' : ''}" data-look="bgfx" data-id="${k}">${n}</button>`).join('')}</div>
   <div class="lk">خط المنصة</div><select data-look="font" aria-label="خط المنصة" style="min-height:40px;font-family:'${L.font}'">${FONTS.map(([f, n]) => `<option value="${f}" ${L.font === f ? 'selected' : ''} style="font-family:'${f}'">${n}</option>`).join('')}</select>
   <div class="lrow"><span class="lk" style="margin:0">حجم الخط</span><button class="nc2 sm2" data-look="z" data-id="-5" aria-label="تصغير الخط">−</button><b>${toAr(L.z)}٪</b><button class="nc2 sm2" data-look="z" data-id="5" aria-label="تكبير الخط">+</button></div>
@@ -172,6 +218,7 @@ document.addEventListener('click', (e) => {
   const k = b.dataset.look, id = b.dataset.id;
   if (k === 'x') lookPanel();
   else if (k === 'skin') setLook({ skin: id });
+  else if (k === 'pbg' || k === 'tshape' || k === 'tpal') setLook({ [k]: id });
   else if (k === 'bgfx') setLook({ bgfx: id });
   else if (k === 'z') setLook({ z: Math.max(85, Math.min(140, lookNow().z + Number(id))) });
   else if (k === 'slide') setLook({ slideW: slideClamp(slideShown() + Number(id)) });

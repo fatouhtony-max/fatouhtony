@@ -4,12 +4,8 @@
 // والوحدة ‎--u‎ تكبر وتصغر مع الشاشة فتبقى النِّسَب ثابتة. الأيقونات SVG بلا إيموجي.
 // ================================================================
 import { esc, toAr } from './ui.js';
+import { nextPbg } from './look.js';
 import { summary, tier } from './achievements.js';
-
-// ---- الخلفيات: الأولى هي خلفية الصورة وهي الافتراضية ----
-const BK = 'imtiaz_home_bg';
-const BGS = [['ref', 'الأصلية'], ['night', 'ليلي كحلي'], ['aurora', 'الشفق'], ['emerald', 'زمردي'], ['violet', 'بنفسجي'], ['space', 'فضائي'], ['sunset', 'غروب'], ['geo', 'هندسي']];
-const bgI = () => { try { const i = +(localStorage.getItem(BK) || 0); return BGS[i] ? i : 0; } catch { return 0; } };
 
 // ---- الأيقونات ----
 const svg = (vb, body, cls = '') => `<svg class="${cls}" viewBox="${vb}" aria-hidden="true">${body}</svg>`;
@@ -26,7 +22,7 @@ const I = {
   mic: svg('0 0 24 24', '<rect x="8.500" y="2" width="7" height="13" rx="3.500" fill="#7fa6f5"/><path d="M5 11c0 4.500 3 7 7 7s7-2.500 7-7M12 18v3.500M8.500 21.500h7" fill="none" stroke="#4d6fc0" stroke-width="1.900" stroke-linecap="round"/>'),
   clip: svg('0 0 24 24', '<rect x="4" y="4" width="16" height="18" rx="2" fill="#3fb8a0"/><rect x="8.500" y="2" width="7" height="4" rx="1.300" fill="#8fe3d0"/><path d="M7.500 11l1.200 1.200 2-2.200M13 11.500h4M7.500 16l1.200 1.200 2-2.200M13 16.500h4" fill="none" stroke="#134e48" stroke-width="1.500" stroke-linecap="round"/>'),
   boy: svg('0 0 24 24', '<circle cx="12" cy="12" r="12" fill="#e6f1f8"/><path d="M4.500 21.400C5.500 17.500 8.500 16 12 16s6.500 1.500 7.500 5.400A12 12 0 0 1 12 24a12 12 0 0 1-7.500-2.600z" fill="#16a34a"/><rect x="10" y="13" width="4" height="4.500" fill="#e8a77c"/><circle cx="12" cy="10.500" r="4.600" fill="#f6bd94"/><path d="M7 10.500C6.500 6 9 4 12.300 4S17.500 6 17 10.500c-.6-1.800-1.500-2.700-2.500-3-2 .8-4.500.8-6 .3-.8.700-1.300 1.700-1.500 2.700z" fill="#3b2a22"/>'),
-  gear: svg('0 0 24 24', `<g fill="#8fe0b4" stroke="#4fae82" stroke-width=".5">${[0, 45, 90, 135, 180, 225, 270, 315].map((r) => `<rect x="10" y="1" width="4" height="5" rx="1" transform="rotate(${r} 12 12)"/>`).join('')}<circle cx="12" cy="12" r="8"/></g><circle cx="12" cy="12" r="5" fill="#2f9468"/><circle cx="12" cy="12" r="2.600" fill="#b6f0d0"/>`),
+  gear: svg('0 0 24 24', `<g style="fill:color-mix(in srgb,var(--hl) 60%,#fff);stroke:var(--h2)" stroke-width=".5">${[0, 45, 90, 135, 180, 225, 270, 315].map((r) => `<rect x="10" y="1" width="4" height="5" rx="1" transform="rotate(${r} 12 12)"/>`).join('')}<circle cx="12" cy="12" r="8"/></g><circle cx="12" cy="12" r="5" style="fill:var(--h1)"/><circle cx="12" cy="12" r="2.600" style="fill:color-mix(in srgb,var(--hl) 40%,#fff)"/>`),
   teach: svg('0 0 24 24', '<path d="M9 4h13v12h-8" fill="none" stroke="currentColor" stroke-width="1.700"/><circle cx="6.500" cy="10" r="3" fill="currentColor"/><path d="M1 20c0-4 2.200-6 5.500-6s5.500 2 5.500 6z" fill="currentColor"/>'),
   grad: svg('0 0 24 24', '<path d="M12 1.500L2.500 5.500 12 9.500l9.500-4z" fill="currentColor"/><path d="M20.500 6v5" stroke="currentColor" stroke-width="1.300"/><path d="M7.500 8.600v3.200a4.500 4.500 0 0 0 9 0V8.600L12 10.500z" fill="currentColor"/><path d="M3.500 22.500c0-4 3.500-5.800 8.500-5.800s8.500 1.800 8.500 5.800z" fill="currentColor"/>'),
   pad: svg('0 0 24 24', '<path d="M7 6h10c3 0 4.200 2.300 4.800 6 .6 3.600.2 6.500-1.900 6.500-1.800 0-2.900-2.500-4.300-3.500H8.400C7 16 5.900 18.500 4.100 18.500 2 18.500 1.600 15.600 2.200 12 2.800 8.300 4 6 7 6z" fill="currentColor"/><path d="M7.800 8.500v4M5.800 10.500h4" stroke="#c93043" stroke-width="1.600"/><g fill="#c93043"><circle cx="16.200" cy="8.700" r=".9"/><circle cx="16.200" cy="12.300" r=".9"/><circle cx="14.400" cy="10.500" r=".9"/><circle cx="18" cy="10.500" r=".9"/></g>'),
@@ -64,20 +60,20 @@ const ROBOT = `<svg viewBox="236 436 384 540" role="img" aria-label="زيكو ا
 
 // الشريط الأخضر المنحني والزخارف (إحداثيات داخل الإطار ٧١٥×٣٧٧)
 const DECO = `<svg class="ix-deco" viewBox="0 0 715 377" preserveAspectRatio="none" aria-hidden="true"><defs>
-  <linearGradient id="ixG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#077a55"/><stop offset=".55" stop-color="#0b9560"/><stop offset="1" stop-color="#12a869"/></linearGradient>
+  <linearGradient id="ixG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--h1)"/><stop offset="1" style="stop-color:var(--h2)"/></linearGradient>
   <linearGradient id="ixL" gradientUnits="userSpaceOnUse" x1="171" y1="0" x2="544" y2="0"><stop offset=".2" stop-color="#ffe98a" stop-opacity="0"/><stop offset=".5" stop-color="#ffe98a"/><stop offset=".8" stop-color="#ffe98a" stop-opacity="0"/></linearGradient>
-  <linearGradient id="ixF" gradientUnits="userSpaceOnUse" x1="0" y1="290" x2="0" y2="392"><stop offset="0" stop-color="#1f6a66" stop-opacity=".8"/><stop offset="1" stop-color="#1f6a66" stop-opacity="0"/></linearGradient>
-  <linearGradient id="ixD" gradientUnits="userSpaceOnUse" x1="0" y1="311" x2="0" y2="392"><stop offset="0" stop-color="#2b4470"/><stop offset="1" stop-color="#2b4470" stop-opacity="0"/></linearGradient>
+  <linearGradient id="ixF" gradientUnits="userSpaceOnUse" x1="0" y1="290" x2="0" y2="392"><stop offset="0" style="stop-color:var(--or)" stop-opacity=".8"/><stop offset="1" style="stop-color:var(--or)" stop-opacity="0"/></linearGradient>
+  <linearGradient id="ixD" gradientUnits="userSpaceOnUse" x1="0" y1="311" x2="0" y2="392"><stop offset="0" style="stop-color:var(--or)"/><stop offset="1" style="stop-color:var(--or)" stop-opacity="0"/></linearGradient>
   <linearGradient id="ixT" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffd86b" stop-opacity="0"/><stop offset="1" stop-color="#ffe08a"/></linearGradient></defs>
-  <g class="ix-orn" fill="none" stroke="#2b5a78" stroke-opacity=".55"><circle cx="722" cy="58" r="85"/><circle cx="722" cy="58" r="65" fill="#23406a" fill-opacity=".25"/><path d="M595 66v36h48M680 158h35" stroke-opacity=".4"/>
-    <path d="M612 80l9 5-9 5z" fill="#2b5a78" stroke="none" opacity=".7"/><path d="M606 114q6-3 11 0 5-3 11 0v15q-6-3-11 0-5-3-11 0zM617 114v15"/><circle cx="656" cy="119" r="6" fill="#1f5a63" stroke="none"/>
-    <g fill="#35557d" stroke="none">${[0, 1].map((x) => [0, 1, 2, 3, 4].map((y) => `<circle cx="${696 + x * 7}" cy="${164 + y * 6}" r="1.300"/>`).join('')).join('')}</g></g>
-  <g class="ix-orn"><path d="M75 325l48-26q22 34 19 78H92z" fill="url(#ixF)" opacity=".5"/><g fill="none" stroke="url(#ixF)"><circle cx="12" cy="363" r="80"/><circle cx="12" cy="363" r="63"/><path d="M80 302l22-21" stroke="#1f6a66"/><rect stroke="#1f6a66" x="60" y="268" width="21" height="16" rx="2"/><path stroke="#1f6a66" d="M64 273h12M64 277h8"/></g><circle cx="10" cy="368" r="57" fill="url(#ixD)"/><circle cx="59" cy="318" r="5.500" fill="#1f6a66"/>
-    <g fill="#2a7268"><circle cx="108" cy="325" r="4.500"/><path d="M100 339q0-8 8-8t8 8z"/><path d="M119 329h6v-3l5 4.500-5 4.500v-3h-6z"/></g></g>
+  <g class="ix-orn" fill="none" style="stroke:var(--or)" stroke-opacity=".55"><circle cx="722" cy="58" r="85"/><circle cx="722" cy="58" r="65" style="fill:var(--or)" fill-opacity=".25"/><path d="M595 66v36h48M680 158h35" stroke-opacity=".4"/>
+    <path d="M612 80l9 5-9 5z" style="fill:var(--or)" stroke="none" opacity=".7"/><path d="M606 114q6-3 11 0 5-3 11 0v15q-6-3-11 0-5-3-11 0zM617 114v15"/><circle cx="656" cy="119" r="6" style="fill:var(--or)" stroke="none"/>
+    <g style="fill:var(--or)" stroke="none">${[0, 1].map((x) => [0, 1, 2, 3, 4].map((y) => `<circle cx="${696 + x * 7}" cy="${164 + y * 6}" r="1.300"/>`).join('')).join('')}</g></g>
+  <g class="ix-orn"><path d="M75 325l48-26q22 34 19 78H92z" fill="url(#ixF)" opacity=".5"/><g fill="none" stroke="url(#ixF)"><circle cx="12" cy="363" r="80"/><circle cx="12" cy="363" r="63"/><path d="M80 302l22-21" style="stroke:var(--or)"/><rect style="stroke:var(--or)" x="60" y="268" width="21" height="16" rx="2"/><path style="stroke:var(--or)" d="M64 273h12M64 277h8"/></g><circle cx="10" cy="368" r="57" fill="url(#ixD)"/><circle cx="59" cy="318" r="5.500" style="fill:var(--or)"/>
+    <g style="fill:var(--or)"><circle cx="108" cy="325" r="4.500"/><path d="M100 339q0-8 8-8t8 8z"/><path d="M119 329h6v-3l5 4.500-5 4.500v-3h-6z"/></g></g>
   <path class="ix-band" d="M0 0H715V65H0z" fill="#0d5a45" fill-opacity=".78"/><path class="ix-edge" d="M0 65H715" stroke="#1d7f62" stroke-opacity=".6"/>
   <path d="M0 0H715V5H627C600 5 594 25 585 38 576 53 566 73 544 73H171C149 73 140 53 131 38 122 25 116 5 93 5H0z" fill="url(#ixG)"/>
-  <path d="M627 5C600 5 594 25 585 38 576 53 566 73 544 73H171C149 73 140 53 131 38 122 25 116 5 93 5" fill="none" stroke="#3fd39a" stroke-opacity=".55"/><path d="M171 73H544" stroke="url(#ixL)" stroke-width="1.600"/>
-  <g fill="#ffd34f"><path d="M539 12q1 4.500 5 5-4 .5-5 5-1-4.500-5-5 4-.5 5-5zM180 46q1.200 5.500 6 6-4.800.5-6 6-1.200-5.500-6-6 4.800-.5 6-6z"/><circle cx="544.500" cy="35" r="2.400" fill="#ffe08a"/></g><circle cx="172" cy="27" r="2.400" fill="#5fd09a"/>
+  <path d="M627 5C600 5 594 25 585 38 576 53 566 73 544 73H171C149 73 140 53 131 38 122 25 116 5 93 5" fill="none" style="stroke:var(--hl)" stroke-opacity=".55"/><path d="M171 73H544" stroke="url(#ixL)" stroke-width="1.600"/>
+  <g fill="#ffd34f"><path d="M539 12q1 4.500 5 5-4 .5-5 5-1-4.500-5-5 4-.5 5-5zM180 46q1.200 5.500 6 6-4.800.5-6 6-1.200-5.500-6-6 4.800-.5 6-6z"/><circle cx="544.500" cy="35" r="2.400" fill="#ffe08a"/></g><circle cx="172" cy="27" r="2.400" style="fill:var(--hl)"/>
   <path d="M516 57q22 0 28-22" fill="none" stroke="url(#ixT)" stroke-width="1.500"/></svg>`;
 
 const stat = (x, y, h, ic, txt) => `<div class="ix-stat" style="--x:${x};--y:${y};--h:${h}">${I[ic]}<span>${txt}</span></div>`;
@@ -117,9 +113,9 @@ function slides(name) {
 
 export function slideHomeHTML({ name = '' } = {}) {
   const sl = slides(name); const b = (a, ic, tip) => `<button type="button" data-ix="${a}" title="${tip}" aria-label="${tip}">${I[ic]}</button>`;
-  return `<div class="ix-bg stg-bg-${BGS[bgI()][0]}" id="ix-bg" aria-hidden="true"></div><section class="ix" id="ix" dir="rtl"><div class="ix-in">
+  return `<section class="ix" id="ix" dir="rtl"><div class="ix-in">
     <div class="ix-top"><span class="ix-tt"><i></i>منصة الامتياز لتعليم اللغة العربية</span><span class="ix-wb">${b('learn', 'min', 'انزل لكل الدروس')}${b('full', 'max', 'ملء الشاشة')}${b('close', 'x', 'إغلاق العرض والنزول للدروس')}</span></div>
-    <div class="ix-frame stg-bg-${BGS[bgI()][0]}" id="ix-frame"></div>
+    <div class="ix-frame" id="ix-frame"></div>
     <div class="ix-hd">${DECO}
       <div class="ix-brand"><i>${I.book}</i><span><b>منصة الامتياز</b><small>لتعليم اللغة العربية</small></span></div>
       <h1 class="ix-title"><i>${I.gear}</i><span>منصة الامتياز لتعليم اللغة العربية وتحفيظ القرآن <br>الكريم — الصفحة التعليمية التفاعلية</span><i>${I.gear}</i></h1>
@@ -190,10 +186,7 @@ document.addEventListener('click', (e) => {
   else if (a === 'learn' || a === 'close') toLessons();
   else if (a === 'full') { if (document.fullscreenElement) document.exitFullscreen(); else document.getElementById('ix').requestFullscreen?.().catch(() => {}); }
   else if (a === 'ach') { const l = document.createElement('a'); l.href = '/achievements'; l.dataset.link = ''; document.getElementById('ix').append(l); l.click(); }
-  else if (a === 'bg') {
-    const n = (bgI() + 1) % BGS.length; try { localStorage.setItem(BK, n); } catch { /* تجاهل */ }
-    for (const k of ['frame', 'bg']) document.getElementById('ix-' + k).className = `ix-${k} stg-bg-${BGS[n][0]}`; b.title = 'الخلفية: ' + BGS[n][1];
-  }
+  else if (a === 'bg') b.title = 'الخلفية: ' + nextPbg();
 });
 document.addEventListener('keydown', (e) => {
   if (document.fullscreenElement?.id !== 'ix') return;
