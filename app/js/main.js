@@ -25,7 +25,7 @@ import { sboardPage } from './sboard.js';
 import { wordLabPage } from './wordlab.js';
 import { cinemaxPage } from './cinemax.js';
 import { achievementsPage } from './achievements.js';
-import { stagePage } from './stage.js';
+import { stagePage, stageHeroHTML } from './stage.js';
 import { fileLibraryPage } from './fileimport.js';
 import { laamUnitPage } from './laamunit.js';
 import { hurufUnitPage } from './hurufunit.js';
@@ -473,14 +473,7 @@ async function publicHome() {
   const ecard = (c, emoji, title, desc, btn, href, badge) => `<a class="educard${badge === 'soon' ? ' ecsoon' : ''}" style="--c:${c}" href="${href}"${href[0] === '/' ? ' data-link' : ''} data-k="${esc(title + ' ' + desc)}"><div class="ecrow"><span class="ecico">${emoji}</span>${badge === 'live' ? '<span class="eclive">● بثّ مباشر</span>' : badge === 'soon' ? '<span class="eclive ecsoonb">قريبًا</span>' : ''}</div><h3 class="ectitle">${title}</h3><p class="ecdesc">${desc}</p><div class="ecfoot"><span class="ecava"><i>🧑</i><i>👩</i><i>🧒</i></span><span class="ecbtn">${btn} ‹</span></div></a>`;
   app.innerHTML = `<div class="dashpage"><div class="dashin">
 
-  <div class="eduhdr"><span class="eduhdr-orn">۞</span><div class="eduhdr-t">منصة الامتياز لتعليم اللغة العربية وتحفيظ القرآن الكريم — الصفحة التعليمية التفاعلية</div><span class="eduhdr-orn">۞</span></div>
-
-  <div class="guidehero">${guideHTML({ who: 'ziko', state: 'greet', mood: 'happy', size: 'l', text: `أهلاً${prof ? ' يا ' + esc(prof.split(' ')[0]) : ''}! 👋 أنا <b>زيكو</b>، هنتعلّم ونلعب سوا.<br>اضغط أي بطاقة تحت وابدأ المغامرة! ✨` })}</div>
-
-  <div class="edustat" title="بيانات تجريبية — تُربَط بتتبّع تقدّم الطالب الفعلي لاحقاً">
-    <div class="edustat-row"><span class="esi"><b>الطالب:</b> ${prof ? esc(prof) : 'أحمد محمد'}</span><span class="esi"><b>المستوى:</b> المتقدّم</span><span class="esi">🏅 <b>الحفظ:</b> ١٢ جزءًا</span><span class="esi es-xp">XP ١٬٤٥٠</span></div>
-    <div class="edustat-row sub"><span class="esi">📘 الدروس المنجزة: ٨٥٪</span><span class="esi">🔊 سورة مراجعة اليوم: الأنفال</span><span class="esi">⏱️ ساعات التفاعل المباشر: ٢٤ ساعة</span><span class="esi">🎤 مستوى النطق والتجويد: ٩٢٪</span></div>
-  </div>
+  ${stageHeroHTML({ name: prof })}
 
   ${fansHTML()}
 
