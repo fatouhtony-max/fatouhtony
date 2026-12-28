@@ -3356,3 +3356,10 @@ html,body{overflow-x:hidden}
 /* دعوة التمرير لأسفل */
 .stg-scrolldown{align-self:center;margin-top:auto;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#eaf0ff;border-radius:999px;padding:.6em 1.4em;font-weight:800;font-size:clamp(.78rem,1.4vw,1rem);text-decoration:none;transition:transform .15s,background .15s}
 .stg-scrolldown:hover{transform:translateY(3px);background:rgba(255,255,255,.18)}
+
+/* --- هيرو الرئيسية كعرض كامل (عنوان طويل يلتفّ + عنوان صف البطاقات) --- */
+.stg-hero-block .stg-hero-title{white-space:normal;line-height:1.35;font-size:clamp(1rem,2vw,1.55rem);max-width:min(62vw,760px)}
+.stg-acts-h{display:flex;align-items:baseline;gap:.5em;color:#e0c060;font-weight:800;font-size:clamp(.85rem,1.5vw,1.12rem)}
+.stg-acts-h small{color:#9fb0d8;font-weight:600;font-size:.72em}
+/* الشرائح داخل هيرو الرئيسية تُظهر فقط الفعّالة */
+.stg-hero-block .stg-body{flex:1;min-height:0}

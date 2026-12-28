@@ -108,15 +108,10 @@ function publicChrome(active = 'home') {
     </div>`;
   const nds = nav.querySelector('#ndsearch');
   if (nds) nds.addEventListener('click', (e) => { e.stopPropagation(); openSearch(); });
-  // أيقونتا الدخول السريع (معلّم/طالب) أعلى اليسار بشكل الأيقونات الجديد — للزائر فقط
+  // أُلغيت أيقونتا الدخول السريع العائمتان (معلّم/طالب) من أعلى اليسار بناءً على طلب المستخدم.
+  // الدخول يظل متاحًا من أيقونة الدخول في الرصيف السفلي ومن /login.
   document.documentElement.classList.remove('immersive'); // تُعاد في الصفحات الغامرة لإخفاء أيقونات الدخول
   document.getElementById('loginquick')?.remove();
-  if (!S.session) {
-    const lq = document.createElement('div'); lq.id = 'loginquick'; lq.className = 'loginquick';
-    lq.innerHTML = `<a class="lqk" style="--c:#2563eb" href="/login#teacher" data-link title="دخول المعلّم" aria-label="دخول المعلّم"><span class="lqk-ic">👨‍🏫</span><span class="lqk-t">دخول المعلّم</span></a>
-    <a class="lqk" style="--c:#0f9d58" href="/login#student" data-link title="دخول الطالب" aria-label="دخول الطالب"><span class="lqk-ic">🧑‍🎓</span><span class="lqk-t">دخول الطالب</span></a>`;
-    document.body.appendChild(lq);
-  }
   setupChromeReveal();
   startPresence({ scope: S.tenant?.id || 'central', name: S.profile?.full_name || 'زائر', staff: S.tenant ? isStaff() : !!S.session, tenantName: S.tenant?.name || 'منصة الامتياز' });
 }
