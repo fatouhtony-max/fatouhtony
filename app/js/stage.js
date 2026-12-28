@@ -186,7 +186,10 @@ export function stagePage() {
           <span class="stg-brand-tx"><b>منصة الامتياز</b><small>لتعليم اللغة العربية</small></span>
         </div>
         <h1 class="stg-hero-title" id="stg-title">${esc(TITLES[0])}</h1>
-        <div class="stg-hero-auth"></div>
+        <div class="stg-hero-auth">
+          <a class="stg-btn stg-btn-teacher" href="/login#teacher" data-link>👨‍🏫 دخول المعلم</a>
+          <a class="stg-btn stg-btn-student" href="/login#student" data-link>🧑‍🎓 دخول الطالب</a>
+        </div>
       </header>
 
       <!-- مسرح الشرائح -->

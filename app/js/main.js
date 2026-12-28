@@ -25,7 +25,8 @@ import { sboardPage } from './sboard.js';
 import { wordLabPage } from './wordlab.js';
 import { cinemaxPage } from './cinemax.js';
 import { achievementsPage } from './achievements.js';
-import { stagePage, stageHeroHTML } from './stage.js';
+import { stagePage } from './stage.js';
+import { slideHomeHTML, bindSlideHome, leaveSlideHome } from './slidehome.js';
 import { fileLibraryPage } from './fileimport.js';
 import { laamUnitPage } from './laamunit.js';
 import { hurufUnitPage } from './hurufunit.js';
@@ -336,7 +337,7 @@ const secOf = (id) => S.sections.find((s) => s.id === id) || { title: id, color:
 
 // ---------------------------------------------------------------- الموجّه
 async function route() {
-  closeModal();
+  closeModal(); leaveSlideHome();
   document.documentElement.classList.remove('boarding'); // تنظيف وضع السبورة الغامر عند أي تنقّل
   document.documentElement.classList.remove('dashmode'); // تنظيف وضع اللوحة الرئيسية الكاملة
   hideCallBtn(); // يُعاد إظهار زر الاتصال في صفحات المحتوى عبر startPresence
@@ -466,9 +467,7 @@ async function publicHome() {
   const secHref = (kw, fb) => { const s = findSec(kw); return s ? '/s/' + s.id : fb; };
   // بطاقة مسطّحة ملوّنة على طراز النموذج المرجعي (أيقونة إيموجي + صفّ متعلّمين + زر إجراء)
   const ecard = (c, emoji, title, desc, btn, href, badge) => `<a class="educard${badge === 'soon' ? ' ecsoon' : ''}" style="--c:${c}" href="${href}"${href[0] === '/' ? ' data-link' : ''} data-k="${esc(title + ' ' + desc)}"><div class="ecrow"><span class="ecico">${emoji}</span>${badge === 'live' ? '<span class="eclive">● بثّ مباشر</span>' : badge === 'soon' ? '<span class="eclive ecsoonb">قريبًا</span>' : ''}</div><h3 class="ectitle">${title}</h3><p class="ecdesc">${desc}</p><div class="ecfoot"><span class="ecava"><i>🧑</i><i>👩</i><i>🧒</i></span><span class="ecbtn">${btn} ‹</span></div></a>`;
-  app.innerHTML = `<div class="dashpage"><div class="dashin">
-
-  ${stageHeroHTML({ name: prof })}
+  app.innerHTML = `${slideHomeHTML({ name: prof })}<div class="dashpage"><div class="dashin">
 
   ${fansHTML()}
 
@@ -500,6 +499,7 @@ async function publicHome() {
 
   </div>
   </div>`;
+  bindSlideHome();
   if (scrollTo) document.getElementById(scrollTo)?.scrollIntoView();
   // بحث حيّ يفلتر بطاقات الأقسام
   const dq = document.getElementById('dq');
