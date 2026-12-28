@@ -9,6 +9,7 @@ import { LESSONS } from './lessons-data.js';
 import { STORIES } from './cinema-data.js';
 import { CINE_LESSONS } from './cinema-lessons.js';
 import { openStudio } from './cinemax.js';
+import { openArabicMode } from './boardarabic.js';
 
 const app = document.getElementById('app');
 const TEACHER = { name: 'أ. السيد عبد الخالق أحمد بطخ', id: '00060007064425' };
@@ -51,7 +52,7 @@ function render() {
     + `<button class="sb2-ptool" data-sb="redo" title="إعادة">↷</button>`;
 
   const dock = [
-    ['lessons', '📚', 'الدروس'], ['quran', '📖', 'آيات'], ['teacher', '✏️', 'المعلّم'],
+    ['arabic', '🅰️', 'وضع العربية'], ['lessons', '📚', 'الدروس'], ['quran', '📖', 'آيات'], ['teacher', '✏️', 'المعلّم'],
     ['text', '🔤', 'نص'], ['clear', '🧹', 'صفحة جديدة'], ['save', '💾', 'حفظ'],
     ['bg', '🎨', 'نمط السبّورة'], ['cheer', '🎉', 'تشجيع'], ['board', '📋', 'سبّورة'],
   ];
@@ -346,6 +347,7 @@ function act(a) {
   if (a === 'soon') return toast('هذه الميزة قريبًا بإذن الله ✨');
 }
 function dockAct(k) {
+  if (k === 'arabic') return openArabicMode();
   if (k === 'lessons') return openLessonsPicker();
   if (k === 'quran') return openQuranPicker();
   if (k === 'teacher') return openStudio();
