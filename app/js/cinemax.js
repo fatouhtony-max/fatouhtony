@@ -53,7 +53,9 @@ function applyTheme() {
     document.head.appendChild(l);
   }
   let st = document.getElementById('cx-theme'); if (!st) { st = document.createElement('style'); st.id = 'cx-theme'; document.head.appendChild(st); }
-  st.textContent = `.cx-screen,.cx-player{background:${t.bg} !important;font-family:"${t.font}","Cairo","Tahoma",sans-serif !important;--gold:${t.accent};--cyan:${t.cyan};--acc:${t.accent}}
+  // لم يخصّص المعلّم ألوانًا من الاستوديو: نتبع ثيم المنصة
+  const own = !!load().theme;
+  st.textContent = `.cx-screen,.cx-player{${own ? `background:${t.bg} !important;` : ''}font-family:"${t.font}","Cairo","Tahoma",sans-serif !important;${own ? `--gold:${t.accent};--cyan:${t.cyan};--acc:${t.accent}` : ''}}
     .cx-scenetext{font-size:calc(${t.size}% * 1.2) !important;line-height:${t.line} !important}
     .cx-stage::before{content:'';position:absolute;inset:0;background:#000;opacity:${(+t.dim) / 100};pointer-events:none;z-index:0}
     .cx-stage{position:relative}.cx-16x9,.cx-split,.cx-lexicon{position:relative;z-index:1}`;
