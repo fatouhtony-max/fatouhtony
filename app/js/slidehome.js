@@ -44,6 +44,7 @@ const I = {
   mark: line('<path d="M6.500 3.500h11v17l-5.500-4-5.500 4z"/>'),
   play: line('<circle cx="12" cy="12" r="9"/><path d="M10 8.500l5.500 3.500-5.500 3.500z" fill="currentColor"/>'),
   pause: line('<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>'),
+  set: line('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
   lt: line('<path d="M15 5l-7 7 7 7"/>'), gt: line('<path d="M9 5l7 7-7 7"/>'),
   min: line('<path d="M5 12h14"/>'), max: line('<rect x="6" y="6" width="12" height="12"/>'), x: line('<path d="M6 6l12 12M18 6L6 18"/>'),
 };
@@ -124,7 +125,7 @@ export function slideHomeHTML({ name = '' } = {}) {
     </div>
     ${sl.map((h, i) => `<div class="ix-slide ix-s${i + 1}${i ? '' : ' on'}"${i ? ' hidden' : ''}>${h}</div>`).join('')}
     <footer class="ix-ft"><span class="ix-fr"><span>الشريحة <b id="ix-n">١</b> من ${toAr(sl.length)}</span><button type="button" data-ix="prev">${I.gt}<span>السابق</span></button><button type="button" data-ix="next"><span>التالي</span>${I.lt}</button></span>
-      <span class="ix-fl">${b('prev', 'gt', 'الشريحة السابقة')}${b('play', 'play', 'تشغيل تلقائي')}${b('next', 'lt', 'الشريحة التالية')}${b('ach', 'mark', 'حقيبة إنجازاتي')}${b('bg', 'win', 'تغيير الخلفية')}${b('learn', 'grid', 'كل الدروس')}${b('full', 'show', 'ملء الشاشة')}</span></footer>
+      <span class="ix-fl">${b('prev', 'gt', 'الشريحة السابقة')}${b('play', 'play', 'تشغيل تلقائي')}${b('next', 'lt', 'الشريحة التالية')}${b('ach', 'mark', 'حقيبة إنجازاتي')}${b('bg', 'win', 'تغيير الخلفية')}<button type="button" data-look="x" title="الإعدادات والمقاس" aria-label="الإعدادات والمقاس">${I.set}</button>${b('learn', 'grid', 'كل الدروس')}${b('full', 'show', 'ملء الشاشة')}</span></footer>
   </div></section>`;
 }
 
@@ -157,6 +158,8 @@ export function leaveSlideHome() { play(false); io?.disconnect(); document.docum
 document.addEventListener('click', (e) => {
   // داخل ملء الشاشة: نخرج منه قبل الانتقال لصفحة أخرى
   if (e.target.closest('#ix a[data-link]') && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  // لوحة الإعدادات خارج الشريحة، فلا تظهر في ملء الشاشة
+  if (e.target.closest('#ix [data-look]') && document.fullscreenElement) document.exitFullscreen().catch(() => {});
   const b = e.target.closest('#ix [data-ix]'); if (!b) return;
   const a = b.dataset.ix;
   if (a === 'next') show(cur() + 1);
