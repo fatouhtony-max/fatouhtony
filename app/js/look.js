@@ -46,7 +46,7 @@ const FONTS = [['Cairo', 'القاهرة'], ['Tajawal', 'تجوال'], ['Almarai
   ['Readex Pro', 'ريدكس'], ['Rakkas', 'ركّاس'], ['Mada', 'مدى'], ['Harmattan', 'هرمتّان'], ['Gulzar', 'كلزار']];
 // ألوان جاهزة لخيارات لون الخلفية/النص/الإطار
 const UCOLORS = ['#0b1222', '#10233f', '#1a132e', '#0f2a22', '#2a1012', '#13161d', '#ffffff', '#f5efe0', '#e8f0ff', '#fde9f1', '#eafaf1'];
-const LOOK0 = { skin: 'midnight', font: 'Cairo', z: 100, aura: true, lg: 130, bgfx: 'none', logoPos: 'tr', dockPos: 'br', dockSize: 'm', dockMode: 'reveal', bg: '', ink: '', line: '', ishape: 'circle', cardshape: 'round', cardstyle: 'filled', slideW: 0 };
+const LOOK0 = { skin: 'midnight', font: 'Cairo', z: 100, aura: true, lg: 130, bgfx: 'none', logoPos: 'tr', dockPos: 'br', dockSize: 'm', dockMode: 'reveal', bg: '', ink: '', line: '', ishape: 'circle', cardshape: 'round', cardstyle: 'slide', slideW: 0 };
 // مقاس شريحة الرئيسية: 0 = تلقائي (تناسب الشاشة)، وإلا نسبة من عرض الصفحة
 const SLIDE_MIN = 50, SLIDE_MAX = 100;
 const slideClamp = (v) => Math.max(SLIDE_MIN, Math.min(SLIDE_MAX, Math.round(+v / 5) * 5));
@@ -67,6 +67,8 @@ export let auraColor = '#38bdf8'; // لون طيف الماوس يتبع الث�
 export function lookNow() {
   let L = {};
   try { L = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { /* المتصفح يمنع التخزين */ }
+  // «ممتلئ» كان الافتراضي القديم ويُحفظ تلقائيًا مع أي إعداد؛ يتحوّل مرة واحدة لنمط الواجهة، ومن يختاره بعدها يبقى له (cs: 1)
+  if (L.cardstyle === 'filled' && !L.cs) delete L.cardstyle;
   L = { ...LOOK0, ...L };
   // الهوية الجديدة فقط: أي ثيم قديم محفوظ يتحوّل تلقائياً للثيم الداكن الافتراضي
   if (!SKINS3.some((s) => s[0] === L.skin)) L.skin = LOOK0.skin;
@@ -87,7 +89,7 @@ export function applyLook() {
   r.dataset.dockmode = L.dockMode || 'reveal';
   r.dataset.ishape = L.ishape || 'circle';
   r.dataset.cardshape = L.cardshape || 'round'; // شكل بطاقات العرض
-  r.dataset.cardstyle = L.cardstyle || 'filled'; // نمط ألوان بطاقات العرض
+  r.dataset.cardstyle = L.cardstyle || 'slide'; // نمط ألوان بطاقات العرض
   // تجاوزات ألوان المستخدم: الخلفية والنص والإطارات (فارغ = حسب الثيم)
   const ov = (name, cls, val) => { if (val) { r.style.setProperty(name, val); r.classList.add(cls); } else { r.style.removeProperty(name); r.classList.remove(cls); } };
   ov('--ubg', 'ubg', L.bg); ov('--uink', 'uink', L.ink); ov('--uline', 'uline', L.line);
@@ -95,6 +97,7 @@ export function applyLook() {
   const coarse = matchMedia('(pointer:coarse)').matches, rm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   r.classList.toggle('aura', !!L.aura && !coarse && !rm);
   setBgfx(L.bgfx || 'none');
+  dispatchEvent(new Event('lookchange'));
 }
 // طبقة الخلفية المتحركة خلف المحتوى
 function setBgfx(kind) {
@@ -143,7 +146,7 @@ export function lookPanel(keep) {
   <div class="lk">طريقة عرض الأيقونات</div><div class="fws">${[['reveal', 'عند قرب الماوس'], ['always', 'ثابتة دائمًا'], ['hidden', 'بالمقبض فقط']].map(([k, n]) => `<button class="fw ${(L.dockMode || 'reveal') === k ? 'on' : ''}" data-look="dockmode" data-id="${k}">${n}</button>`).join('')}</div>
   <div class="lk">شكل الأيقونات</div><div class="fws">${[['circle', 'دائرة'], ['round', 'مربع مدوّر'], ['square', 'مربع']].map(([k, n]) => `<button class="fw ${(L.ishape || 'circle') === k ? 'on' : ''}" data-look="ishape" data-id="${k}">${n}</button>`).join('')}</div>
   <div class="lk">شكل البطاقات</div><div class="fws">${[['round', 'مربع مدوّر'], ['sharp', 'مربع حاد'], ['pill', 'منحنى كبير']].map(([k, n]) => `<button class="fw ${(L.cardshape || 'round') === k ? 'on' : ''}" data-look="cardshape" data-id="${k}">${n}</button>`).join('')}</div>
-  <div class="lk">نمط ألوان البطاقات</div><div class="fws">${[['filled', 'ممتلئ'], ['soft', 'ناعم'], ['outline', 'محدّد']].map(([k, n]) => `<button class="fw ${(L.cardstyle || 'filled') === k ? 'on' : ''}" data-look="cardstyle" data-id="${k}">${n}</button>`).join('')}</div>
+  <div class="lk">نمط ألوان البطاقات</div><div class="fws">${[['slide', 'مثل الواجهة'], ['filled', 'ممتلئ'], ['soft', 'ناعم'], ['outline', 'محدّد']].map(([k, n]) => `<button class="fw ${L.cardstyle === k ? 'on' : ''}" data-look="cardstyle" data-id="${k}">${n}</button>`).join('')}</div>
   <div class="lk">لون الخلفية</div><div class="lcol"><input type="color" class="lci" data-look="bgc" value="${L.bg || '#0b1222'}" aria-label="لون الخلفية"><button class="fw ${!L.bg ? 'on' : ''}" data-look="bgreset">تلقائي</button></div>
   <div class="lk">لون النص في الصفحة كلها</div><div class="lcol"><input type="color" class="lci" data-look="inkc" value="${L.ink || '#eaf0ff'}" aria-label="لون النص"><button class="fw ${!L.ink ? 'on' : ''}" data-look="inkreset">تلقائي</button></div>
   <div class="lk">لون الإطارات</div><div class="lcol"><input type="color" class="lci" data-look="linec" value="${L.line || '#2a3a6a'}" aria-label="لون الإطارات"><button class="fw ${!L.line ? 'on' : ''}" data-look="linereset">تلقائي</button></div>
@@ -180,7 +183,7 @@ document.addEventListener('click', (e) => {
   else if (k === 'dockmode') setLook({ dockMode: id });
   else if (k === 'ishape') setLook({ ishape: id });
   else if (k === 'cardshape') setLook({ cardshape: id });
-  else if (k === 'cardstyle') setLook({ cardstyle: id });
+  else if (k === 'cardstyle') setLook({ cardstyle: id, cs: 1 });
   else if (k === 'bgreset') setLook({ bg: '' });
   else if (k === 'inkreset') setLook({ ink: '' });
   else if (k === 'linereset') setLook({ line: '' });
