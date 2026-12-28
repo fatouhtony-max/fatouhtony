@@ -25,6 +25,7 @@ import { sboardPage } from './sboard.js';
 import { wordLabPage } from './wordlab.js';
 import { cinemaxPage } from './cinemax.js';
 import { achievementsPage } from './achievements.js';
+import { stagePage } from './stage.js';
 import { fileLibraryPage } from './fileimport.js';
 import { laamUnitPage } from './laamunit.js';
 import { hurufUnitPage } from './hurufunit.js';
@@ -48,7 +49,7 @@ import { quizView, bindQuiz } from './quiz.js';
 const S = { session: null, profile: null, mems: [], sections: [], tenant: null, roles: [], cache: {} };
 const app = $('#app');
 const ROLE_AR = { tenant_admin: 'مدير الجهة', supervisor: 'مشرف', teacher: 'معلم', student: 'طالب', guardian: 'ولي أمر' };
-const RESERVED = new Set(['admin', 'k', 'login', 'lesson', 'quiz', 'board', 'quran', 'laam', 'memory', 'connect', 'kids', 'smart', 'sboard', 'cinemax', 'achievements', 'wordlab', 'files', 'laam-unit', 'huruf-unit', 'mad-unit', 'tanween-unit', 'tools', 'flesson', 'css', 'js']);
+const RESERVED = new Set(['admin', 'k', 'login', 'lesson', 'quiz', 'board', 'quran', 'laam', 'memory', 'connect', 'kids', 'smart', 'sboard', 'cinemax', 'achievements', 'stage', 'wordlab', 'files', 'laam-unit', 'huruf-unit', 'mad-unit', 'tanween-unit', 'tools', 'flesson', 'css', 'js']);
 const WA = 'https://wa.me/966566633920';
 
 // ---------------------------------------------------------------- التنقل
@@ -376,6 +377,7 @@ async function route() {
   if (parts[0] === 'wordlab') { publicChrome('learn'); return wordLabPage(); }
   if (parts[0] === 'cinemax') { publicChrome('learn'); return cinemaxPage(parts[1]); }
   if (parts[0] === 'achievements') { publicChrome('learn'); return achievementsPage(); }
+  if (parts[0] === 'stage') { publicChrome('learn'); return stagePage(); }
   if (parts[0] === 'files') { publicChrome('learn'); return fileLibraryPage(); }
   if (parts[0] === 'laam-unit') { publicChrome('learn'); return laamUnitPage(); }
   if (parts[0] === 'huruf-unit') { publicChrome('learn'); return hurufUnitPage(); }
@@ -484,6 +486,7 @@ async function publicHome() {
 
   <div class="eduwrap" id="learn"><h2 class="edsh">🎒 دروسك وألعابك التفاعلية</h2>
     <div class="edugrid">
+      ${ecard('#10b981', '🖥️', 'عرض الشريحة الرئيسي (16:9)', 'واجهة عرضٍ تقديميٍّ أنيقة: لوحة الطالب وزيكو وبطاقات الإجراء بأربع شرائح — مثالية للعرض على السبورة.', 'افتح العرض التقديمي', '/stage', 'live')}
       ${ecard('#e0a30a', '☀️', 'السبّورة الذكية المزدوجة', 'مقارنة الدروس ببطاقات وشخصيات ونطق ونجوم.', 'افتح السبّورة الذكية', '/smart/lam', 'live')}
       ${ecard('#6d4bd8', '🖍️', 'سبورتي الذكية (رسم تفاعلي)', 'سبّورة رسمٍ حر بتصميم محدّث: قلم وألوان وسمك وممحاة وتراجع وحفظ وودجت تشجيع.', 'افتح سبورتي الذكية', '/sboard', 'live')}
       ${ecard('#ff5a4d', '🎨', 'مسرح الكلمات (تلوين الحروف)', 'كروت كلماتٍ تُلوَّن فيها أل التعريف (اللام الشمسية والقمرية) والتاء المربوطة، مع نطقٍ وتنقّل.', 'افتح مسرح الكلمات', '/wordlab', 'live')}
