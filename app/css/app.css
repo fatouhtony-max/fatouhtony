@@ -3473,8 +3473,8 @@ html.ixsized .ix:not(:fullscreen) .ix-in{--w:calc(100cqw*var(--ixp,1));--p:var(-
 html.lightskin .ix{--gd:#b45309;--pn:var(--surf);--bb:var(--surf);--bl:var(--pl)}
 .ix-brand>i{color:#f2fbf7}.ix-xp{color:#fff}
 /* الثيم الافتراضي وملء الشاشة: ألوان الصورة نفسها */
-html[data-skin=midnight] .ix,.ix:fullscreen{--ps:#14213f;--pn:#1a2947;--pl:#30456b;--pt:var(--uink,#f2f6fd);--pm:#a9b8d0;--bb:#22385a;--bl:#46618a;--gd:#ffc04d}
-.ix:fullscreen{--pt:#f2f6fd;background:#0b1526}
+html[data-skin=midnight] .ix,html[data-skin] .ix:fullscreen{--ps:#14213f;--pn:#1a2947;--pl:#30456b;--pt:var(--uink,#f2f6fd);--pm:#a9b8d0;--bb:#22385a;--bl:#46618a;--gd:#ffc04d}
+html[data-skin] .ix:fullscreen{--pt:#f2f6fd;background:#0b1526}
 /* الثيم الافتراضي: لون الشريحة يمتد على الصفحة كلها، والبطاقات على نفس السطح */
 html[data-skin=midnight].dashmode.ixhome:not(.ubg) body{background:linear-gradient(105deg,#0b1a2b,#0f1d38 45%,#182644)!important}
 html[data-skin=midnight].ixhome .dashpage{--surf:#14213f}
