@@ -3207,3 +3207,93 @@ html, body { overflow-x: hidden; }
   .stg-count{font-size:.7rem}
 }
 html,body{overflow-x:hidden}
+
+/* ============================================================ */
+/* ترقية سبورتي الذكية: أشرطة رفيعة + إعدادات + عرض تقديمي        */
+/* ============================================================ */
+/* --- شريط علوي رفيع جدًا (~40px) --- */
+.sb2-screen.slim .sb2-toolbar{gap:.3em;padding:.14em .5em;min-height:0}
+.sb2-screen.slim .sb2-btn{padding:.26em .5em;font-size:.75rem;border-radius:9px;box-shadow:none}
+.sb2-screen.slim .sb2-btn.sq{padding:.26em .4em}
+.sb2-screen.slim .sb2-zoom{padding:.2em .4em}
+.sb2-screen.slim .sb2-zoom button{width:1.6em;height:1.6em;font-size:1em}
+.sb2-screen.slim .sb2-zoom b{min-width:3em;font-size:.76rem}
+/* لوجو المنصة المدمج */
+.sb2-brand{display:inline-flex;align-items:center;gap:.3em;background:linear-gradient(135deg,#047857,#10b981);color:#fff;border-radius:9px;padding:.28em .6em;font-weight:800;white-space:nowrap;flex:none}
+.sb2-logo{font-size:1.05em;color:#fdf6d8}
+.sb2-brand-t{font-size:.76rem}
+/* بطاقة المعلم المدمجة */
+.sb2-screen.slim .sb2-avatar{padding:.2em .6em .2em .25em;gap:.4em}
+.sb2-screen.slim .sb2-avatar .av{width:1.7em;height:1.7em;font-size:.82em}
+.sb2-screen.slim .sb2-avatar b{font-size:.74rem;max-width:11em}
+.sb2-badge{display:inline-block;background:#10b981;color:#fff;border-radius:6px;padding:0 .45em;font-size:.6rem;font-weight:800}
+/* مؤشّر العرض التقديمي في الشريط العلوي */
+.sb2-ppnav{display:inline-flex;align-items:center;gap:.35em;background:rgba(15,32,71,.06);border:1px solid var(--sb-line);border-radius:10px;padding:.2em .4em;white-space:nowrap;overflow:hidden}
+.sb2-pp-t{color:var(--sb-ink);font-weight:800;font-size:.74rem;max-width:9em;overflow:hidden;text-overflow:ellipsis}
+.sb2-pp-n{color:var(--sb-mut);font-size:.72rem;font-weight:700}
+.sb2-pp-b{background:#fff;border:1px solid var(--sb-line);color:#51607e;border-radius:8px;padding:.26em .5em;font-size:.72rem;font-weight:700;cursor:pointer;font-family:"Cairo",sans-serif;white-space:nowrap}
+.sb2-pp-b.go{background:linear-gradient(135deg,var(--sb-accent),var(--sb-accent2));color:#fff;border:none}
+/* مؤقّت الحصة */
+.sb2-timer{background:#0f2747;color:#7dd3fc;border-radius:9px;padding:.28em .6em;font-weight:800;font-size:.78rem;white-space:nowrap}
+/* زر الدروس العائم */
+.sb2-floatlessons{position:absolute;top:.55em;inset-inline-start:.7em;z-index:7;background:rgba(15,32,71,.9);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:.34em .7em;font-size:.74rem;font-weight:800;cursor:pointer;font-family:"Cairo",sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.sb2-floatlessons:hover{background:rgba(15,32,71,1)}
+
+/* --- دوك سفلي عائم رفيع مضغوط --- */
+.sb2-screen.slim .sb2-dock{position:absolute;inset-inline:auto;left:50%;transform:translateX(-50%);bottom:.6em;width:auto;max-width:96%;border:1px solid var(--sb-line);border-radius:16px;padding:.35em .7em;gap:.5em;box-shadow:0 10px 30px rgba(20,35,80,.18);z-index:9}
+.sb2-screen.slim .sb2-thick{font-size:.72rem;gap:.35em}
+.sb2-screen.slim .sb2-slider{width:5.5em}
+.sb2-screen.slim .sb2-sw{width:1.3em;height:1.3em}
+.sb2-screen.slim .sb2-swatches{gap:.3em}
+.sb2-screen.slim .sb2-dsep{height:1.6em}
+.sb2-screen.slim .sb2-tools{gap:.3em}
+.sb2-screen.slim .sb2-tool{min-width:2.7em}
+.sb2-screen.slim .sb2-tool .ic{width:2em;height:2em;font-size:1.05em;border-radius:10px}
+.sb2-screen.slim .sb2-tool span{font-size:.64rem}
+
+/* --- ودجت الإيموجي المصغّر (الزاوية السفلية) --- */
+.sb2-widget.mini{top:auto;bottom:.7em;inset-inline-start:.7em;width:9.2em;gap:.35em}
+.sb2-widget.mini .sb2-bubble{font-size:.72rem;padding:.5em .7em;border-radius:12px}
+.sb2-widget.mini .sb2-mascot{width:3.5em;height:3.5em;font-size:1.7em;border-width:3px}
+.sb2-widget.mini .sb2-control{padding:.4em;display:flex;gap:.3em;justify-content:center;border-radius:12px}
+.sb2-widget.mini .sb2-chip{padding:.35em .5em;font-size:.82rem}
+.sb2-screen.slim .sb2-widget-show{top:auto;bottom:.7em;inset-inline-start:.7em;padding:.45em .8em;font-size:.78rem}
+
+/* --- إعدادات شاملة (تبويبات) --- */
+.sb2-stabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.sb2-stab{flex:1;min-width:72px;background:rgba(255,255,255,.06);border:1px solid #ffffff1a;color:#cdd8f2;border-radius:10px;padding:.5em .4em;font-weight:700;cursor:pointer;font-family:"Cairo",sans-serif;font-size:.8rem}
+.sb2-stab.on{background:linear-gradient(135deg,#047857,#10b981);color:#fff;border:none}
+.sb2-sbody{display:flex;flex-direction:column;gap:12px}
+.sb2-srow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sb2-srow>label{color:#9fb0d8;font-size:.84rem;font-weight:700;min-width:7em;flex:none}
+.sb2-srow>label b{color:#34d399}
+.sb2-srow .sb2-slider{flex:1;min-width:8em;accent-color:#10b981}
+.sb2-schips,.sb2-sinline{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sb2-schip{background:rgba(255,255,255,.06);border:1px solid #ffffff1a;color:#e8eefc;border-radius:999px;padding:.4em .85em;font-weight:700;cursor:pointer;font-family:"Cairo",sans-serif;font-size:.8rem}
+.sb2-schip.on{background:linear-gradient(135deg,#047857,#10b981);color:#fff;border:none}
+.sb2-sbtn{background:rgba(255,255,255,.08);border:1px solid #ffffff1f;color:#e8eefc;border-radius:10px;padding:.5em .9em;font-weight:700;cursor:pointer;font-family:"Cairo",sans-serif;font-size:.82rem}
+.sb2-sbtn.act{background:linear-gradient(135deg,#047857,#10b981);color:#fff;border:none}
+.sb2-sbtn.red{background:rgba(239,68,68,.22);border-color:rgba(239,68,68,.45);color:#ffb4b4}
+
+/* --- وضع عرض الشرائح بملء الشاشة --- */
+.sb2-screen.slideshow .sb2-toolbar,
+.sb2-screen.slideshow .sb2-dock,
+.sb2-screen.slideshow .sb2-palette,
+.sb2-screen.slideshow .sb2-widget,
+.sb2-screen.slideshow .sb2-widget-show,
+.sb2-screen.slideshow .sb2-floatlessons,
+.sb2-screen.slideshow .sb2-ovbar,
+.sb2-screen.slideshow .sb2-restore,
+.sb2-screen.slideshow .sb2-cross{display:none!important}
+.sb2-screen.slideshow .sb2-lesslayer{padding:4% 8%}
+.sb2-screen.slideshow .sb2-lesslayer h3{font-size:clamp(1.8rem,4.5vw,3.2rem)}
+.sb2-screen.slideshow .sb2-lesslayer p{font-size:clamp(1.4rem,3.4vw,2.4rem)}
+.sb2-ssbar{position:absolute;bottom:1.2em;inset-inline-start:50%;transform:translateX(50%);z-index:9;display:flex;gap:8px;align-items:center;background:rgba(15,32,71,.92);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:.4em .7em;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+
+/* منع التمرير الأفقي للصفحة في وضع السبّورة */
+.sb2-screen{overflow:hidden}
+@media(max-width:720px){
+  .sb2-screen.slim .sb2-toolbar{flex-wrap:wrap}
+  .sb2-brand-t{display:none}
+  .sb2-ppnav{order:5}
+}
