@@ -46,13 +46,29 @@ const FONTS = [['Cairo', 'القاهرة'], ['Tajawal', 'تجوال'], ['Almarai
   ['Readex Pro', 'ريدكس'], ['Rakkas', 'ركّاس'], ['Mada', 'مدى'], ['Harmattan', 'هرمتّان'], ['Gulzar', 'كلزار']];
 // ألوان جاهزة لخيارات لون الخلفية/النص/الإطار
 const UCOLORS = ['#0b1222', '#10233f', '#1a132e', '#0f2a22', '#2a1012', '#13161d', '#ffffff', '#f5efe0', '#e8f0ff', '#fde9f1', '#eafaf1'];
-const LOOK0 = { skin: 'midnight', font: 'Cairo', z: 100, aura: true, lg: 130, bgfx: 'none', logoPos: 'tr', dockPos: 'br', dockSize: 'm', dockMode: 'reveal', bg: '', ink: '', line: '', ishape: 'circle', cardshape: 'round', cardstyle: 'filled' };
+const LOOK0 = { skin: 'midnight', font: 'Cairo', z: 100, aura: true, lg: 130, bgfx: 'none', logoPos: 'tr', dockPos: 'br', dockSize: 'm', dockMode: 'reveal', bg: '', ink: '', line: '', ishape: 'circle', cardshape: 'round', cardstyle: 'slide', slideW: 0 };
+// مقاس شريحة الرئيسية: 0 = تلقائي (تناسب الشاشة)، وإلا نسبة من عرض الصفحة
+const SLIDE_MIN = 50, SLIDE_MAX = 100;
+const slideClamp = (v) => Math.max(SLIDE_MIN, Math.min(SLIDE_MAX, Math.round(+v / 5) * 5));
+// النسبة الظاهرة فعلاً الآن، ليبدأ التكبير والتصغير منها في الوضع التلقائي
+function slideShown() {
+  const v = lookNow().slideW; if (v) return v;
+  const a = document.querySelector('#ix'), b = document.querySelector('#ix .ix-in');
+  return a && b ? slideClamp((b.getBoundingClientRect().width / a.getBoundingClientRect().width) * 100) : 100;
+}
+function applySlide(v) {
+  const r = document.documentElement;
+  r.classList.toggle('ixsized', !!v);
+  if (v) r.style.setProperty('--ixp', String(v / 100)); else r.style.removeProperty('--ixp');
+}
 const KEY = 'imt_look';
 export let auraColor = '#38bdf8'; // لون طيف الماوس يتبع الثيم النشط
 
 export function lookNow() {
   let L = {};
   try { L = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { /* المتصفح يمنع التخزين */ }
+  // «ممتلئ» كان الافتراضي القديم ويُحفظ تلقائيًا مع أي إعداد؛ يتحوّل مرة واحدة لنمط الواجهة، ومن يختاره بعدها يبقى له (cs: 1)
+  if (L.cardstyle === 'filled' && !L.cs) delete L.cardstyle;
   L = { ...LOOK0, ...L };
   // الهوية الجديدة فقط: أي ثيم قديم محفوظ يتحوّل تلقائياً للثيم الداكن الافتراضي
   if (!SKINS3.some((s) => s[0] === L.skin)) L.skin = LOOK0.skin;
@@ -73,13 +89,15 @@ export function applyLook() {
   r.dataset.dockmode = L.dockMode || 'reveal';
   r.dataset.ishape = L.ishape || 'circle';
   r.dataset.cardshape = L.cardshape || 'round'; // شكل بطاقات العرض
-  r.dataset.cardstyle = L.cardstyle || 'filled'; // نمط ألوان بطاقات العرض
+  r.dataset.cardstyle = L.cardstyle || 'slide'; // نمط ألوان بطاقات العرض
   // تجاوزات ألوان المستخدم: الخلفية والنص والإطارات (فارغ = حسب الثيم)
   const ov = (name, cls, val) => { if (val) { r.style.setProperty(name, val); r.classList.add(cls); } else { r.style.removeProperty(name); r.classList.remove(cls); } };
   ov('--ubg', 'ubg', L.bg); ov('--uink', 'uink', L.ink); ov('--uline', 'uline', L.line);
+  applySlide(L.slideW);
   const coarse = matchMedia('(pointer:coarse)').matches, rm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   r.classList.toggle('aura', !!L.aura && !coarse && !rm);
   setBgfx(L.bgfx || 'none');
+  dispatchEvent(new Event('lookchange'));
 }
 // طبقة الخلفية المتحركة خلف المحتوى
 function setBgfx(kind) {
@@ -114,6 +132,9 @@ export function lookPanel(keep) {
   const host = el || document.createElement('div');
   host.id = 'lookp'; host.className = 'lookp'; host.setAttribute('role', 'dialog'); host.setAttribute('aria-label', 'الخط والمظهر');
   host.innerHTML = `<div class="row" style="gap:8px"><b style="font-size:16px">الخط والمظهر</b><button class="btn sm ghost sp" data-look="x" style="min-height:32px;padding:0 12px">إخفاء ×</button></div>
+  ${document.getElementById('ix') ? `<div class="lk">مقاس الواجهة الرئيسية</div>
+  <div class="lrow ixsz"><button class="nc2 sm2" data-look="slide" data-id="-5" aria-label="تصغير الواجهة">−</button><input type="range" min="${SLIDE_MIN}" max="${SLIDE_MAX}" step="5" value="${slideShown()}" data-look="slider" aria-label="مقاس الواجهة الرئيسية"><button class="nc2 sm2" data-look="slide" data-id="5" aria-label="تكبير الواجهة">+</button><b id="ixszv">${toAr(slideShown())}٪</b></div>
+  <div class="fws">${[[0, 'تلقائي (يناسب الشاشة)'], [60, 'صغير'], [75, 'متوسط'], [100, 'بعرض الصفحة']].map(([v, n]) => `<button class="fw ${L.slideW === v ? 'on' : ''}" data-look="slideset" data-id="${v}">${n}</button>`).join('')}</div>` : ''}
   <div class="lk">الثيمات</div><div class="sws">${SKINS3.map(sw(L)).join('')}</div>
   <div class="lk">خلفية متحركة</div><div class="fws">${BGFX.map(([k, n]) => `<button class="fw ${(L.bgfx || 'none') === k ? 'on' : ''}" data-look="bgfx" data-id="${k}">${n}</button>`).join('')}</div>
   <div class="lk">خط المنصة</div><select data-look="font" aria-label="خط المنصة" style="min-height:40px;font-family:'${L.font}'">${FONTS.map(([f, n]) => `<option value="${f}" ${L.font === f ? 'selected' : ''} style="font-family:'${f}'">${n}</option>`).join('')}</select>
@@ -125,7 +146,7 @@ export function lookPanel(keep) {
   <div class="lk">طريقة عرض الأيقونات</div><div class="fws">${[['reveal', 'عند قرب الماوس'], ['always', 'ثابتة دائمًا'], ['hidden', 'بالمقبض فقط']].map(([k, n]) => `<button class="fw ${(L.dockMode || 'reveal') === k ? 'on' : ''}" data-look="dockmode" data-id="${k}">${n}</button>`).join('')}</div>
   <div class="lk">شكل الأيقونات</div><div class="fws">${[['circle', 'دائرة'], ['round', 'مربع مدوّر'], ['square', 'مربع']].map(([k, n]) => `<button class="fw ${(L.ishape || 'circle') === k ? 'on' : ''}" data-look="ishape" data-id="${k}">${n}</button>`).join('')}</div>
   <div class="lk">شكل البطاقات</div><div class="fws">${[['round', 'مربع مدوّر'], ['sharp', 'مربع حاد'], ['pill', 'منحنى كبير']].map(([k, n]) => `<button class="fw ${(L.cardshape || 'round') === k ? 'on' : ''}" data-look="cardshape" data-id="${k}">${n}</button>`).join('')}</div>
-  <div class="lk">نمط ألوان البطاقات</div><div class="fws">${[['filled', 'ممتلئ'], ['soft', 'ناعم'], ['outline', 'محدّد']].map(([k, n]) => `<button class="fw ${(L.cardstyle || 'filled') === k ? 'on' : ''}" data-look="cardstyle" data-id="${k}">${n}</button>`).join('')}</div>
+  <div class="lk">نمط ألوان البطاقات</div><div class="fws">${[['slide', 'مثل الواجهة'], ['filled', 'ممتلئ'], ['soft', 'ناعم'], ['outline', 'محدّد']].map(([k, n]) => `<button class="fw ${L.cardstyle === k ? 'on' : ''}" data-look="cardstyle" data-id="${k}">${n}</button>`).join('')}</div>
   <div class="lk">لون الخلفية</div><div class="lcol"><input type="color" class="lci" data-look="bgc" value="${L.bg || '#0b1222'}" aria-label="لون الخلفية"><button class="fw ${!L.bg ? 'on' : ''}" data-look="bgreset">تلقائي</button></div>
   <div class="lk">لون النص في الصفحة كلها</div><div class="lcol"><input type="color" class="lci" data-look="inkc" value="${L.ink || '#eaf0ff'}" aria-label="لون النص"><button class="fw ${!L.ink ? 'on' : ''}" data-look="inkreset">تلقائي</button></div>
   <div class="lk">لون الإطارات</div><div class="lcol"><input type="color" class="lci" data-look="linec" value="${L.line || '#2a3a6a'}" aria-label="لون الإطارات"><button class="fw ${!L.line ? 'on' : ''}" data-look="linereset">تلقائي</button></div>
@@ -153,6 +174,8 @@ document.addEventListener('click', (e) => {
   else if (k === 'skin') setLook({ skin: id });
   else if (k === 'bgfx') setLook({ bgfx: id });
   else if (k === 'z') setLook({ z: Math.max(85, Math.min(140, lookNow().z + Number(id))) });
+  else if (k === 'slide') setLook({ slideW: slideClamp(slideShown() + Number(id)) });
+  else if (k === 'slideset') setLook({ slideW: Number(id) });
   else if (k === 'lg') setLook({ lg: Math.max(80, Math.min(220, (lookNow().lg || 130) + Number(id))) });
   else if (k === 'logopos') setLook({ logoPos: id });
   else if (k === 'dockpos') setLook({ dockPos: id });
@@ -160,14 +183,21 @@ document.addEventListener('click', (e) => {
   else if (k === 'dockmode') setLook({ dockMode: id });
   else if (k === 'ishape') setLook({ ishape: id });
   else if (k === 'cardshape') setLook({ cardshape: id });
-  else if (k === 'cardstyle') setLook({ cardstyle: id });
+  else if (k === 'cardstyle') setLook({ cardstyle: id, cs: 1 });
   else if (k === 'bgreset') setLook({ bg: '' });
   else if (k === 'inkreset') setLook({ ink: '' });
   else if (k === 'linereset') setLook({ line: '' });
   else if (k === 'reset') { try { localStorage.removeItem(KEY); } catch { /* لا شيء */ } applyLook(); lookPanel(true); }
 });
+// أثناء السحب: معاينة فورية دون إعادة رسم اللوحة، والحفظ عند الإفلات
+document.addEventListener('input', (e) => {
+  if (e.target.dataset?.look !== 'slider') return;
+  applySlide(+e.target.value);
+  const o = document.getElementById('ixszv'); if (o) o.textContent = toAr(e.target.value) + '٪';
+});
 document.addEventListener('change', (e) => {
   const t = e.target;
+  if (t.dataset.look === 'slider') { setLook({ slideW: slideClamp(t.value) }); document.querySelector('#lookp [data-look=slider]')?.focus(); }
   if (t.dataset.look === 'font') setLook({ font: t.value });
   if (t.dataset.look === 'aura') setLook({ aura: t.checked });
   if (t.dataset.look === 'bgc') setLook({ bg: t.value });

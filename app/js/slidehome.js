@@ -44,6 +44,7 @@ const I = {
   mark: line('<path d="M6.500 3.500h11v17l-5.500-4-5.500 4z"/>'),
   play: line('<circle cx="12" cy="12" r="9"/><path d="M10 8.500l5.500 3.500-5.500 3.500z" fill="currentColor"/>'),
   pause: line('<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>'),
+  set: line('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
   lt: line('<path d="M15 5l-7 7 7 7"/>'), gt: line('<path d="M9 5l7 7-7 7"/>'),
   min: line('<path d="M5 12h14"/>'), max: line('<rect x="6" y="6" width="12" height="12"/>'), x: line('<path d="M6 6l12 12M18 6L6 18"/>'),
 };
@@ -65,13 +66,15 @@ const ROBOT = `<svg viewBox="236 436 384 540" role="img" aria-label="زيكو ا
 const DECO = `<svg class="ix-deco" viewBox="0 0 715 377" preserveAspectRatio="none" aria-hidden="true"><defs>
   <linearGradient id="ixG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#077a55"/><stop offset=".55" stop-color="#0b9560"/><stop offset="1" stop-color="#12a869"/></linearGradient>
   <linearGradient id="ixL" gradientUnits="userSpaceOnUse" x1="171" y1="0" x2="544" y2="0"><stop offset=".2" stop-color="#ffe98a" stop-opacity="0"/><stop offset=".5" stop-color="#ffe98a"/><stop offset=".8" stop-color="#ffe98a" stop-opacity="0"/></linearGradient>
+  <linearGradient id="ixF" gradientUnits="userSpaceOnUse" x1="0" y1="290" x2="0" y2="392"><stop offset="0" stop-color="#1f6a66" stop-opacity=".8"/><stop offset="1" stop-color="#1f6a66" stop-opacity="0"/></linearGradient>
+  <linearGradient id="ixD" gradientUnits="userSpaceOnUse" x1="0" y1="311" x2="0" y2="392"><stop offset="0" stop-color="#2b4470"/><stop offset="1" stop-color="#2b4470" stop-opacity="0"/></linearGradient>
   <linearGradient id="ixT" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffd86b" stop-opacity="0"/><stop offset="1" stop-color="#ffe08a"/></linearGradient></defs>
   <g class="ix-orn" fill="none" stroke="#2b5a78" stroke-opacity=".55"><circle cx="722" cy="58" r="85"/><circle cx="722" cy="58" r="65" fill="#23406a" fill-opacity=".25"/><path d="M595 66v36h48M680 158h35" stroke-opacity=".4"/>
     <path d="M612 80l9 5-9 5z" fill="#2b5a78" stroke="none" opacity=".7"/><path d="M606 114q6-3 11 0 5-3 11 0v15q-6-3-11 0-5-3-11 0zM617 114v15"/><circle cx="656" cy="119" r="6" fill="#1f5a63" stroke="none"/>
     <g fill="#35557d" stroke="none">${[0, 1].map((x) => [0, 1, 2, 3, 4].map((y) => `<circle cx="${696 + x * 7}" cy="${164 + y * 6}" r="1.300"/>`).join('')).join('')}</g></g>
-  <g class="ix-orn"><path d="M75 325l48-26q22 34 19 78H92z" fill="#14493f" opacity=".5"/><g fill="none" stroke="#1f6a66" stroke-opacity=".7"><circle cx="12" cy="363" r="80"/><circle cx="12" cy="363" r="63"/><path d="M80 302l22-21"/><rect x="60" y="268" width="21" height="16" rx="2"/><path d="M64 273h12M64 277h8"/></g><circle cx="10" cy="368" r="57" fill="#223458"/><circle cx="59" cy="318" r="5.500" fill="#1f6a66"/>
+  <g class="ix-orn"><path d="M75 325l48-26q22 34 19 78H92z" fill="url(#ixF)" opacity=".5"/><g fill="none" stroke="url(#ixF)"><circle cx="12" cy="363" r="80"/><circle cx="12" cy="363" r="63"/><path d="M80 302l22-21" stroke="#1f6a66"/><rect stroke="#1f6a66" x="60" y="268" width="21" height="16" rx="2"/><path stroke="#1f6a66" d="M64 273h12M64 277h8"/></g><circle cx="10" cy="368" r="57" fill="url(#ixD)"/><circle cx="59" cy="318" r="5.500" fill="#1f6a66"/>
     <g fill="#2a7268"><circle cx="108" cy="325" r="4.500"/><path d="M100 339q0-8 8-8t8 8z"/><path d="M119 329h6v-3l5 4.500-5 4.500v-3h-6z"/></g></g>
-  <path d="M0 0H715V65H0z" fill="#0d5a45" fill-opacity=".78"/><path d="M0 65H715" stroke="#1d7f62" stroke-opacity=".6"/>
+  <path class="ix-band" d="M0 0H715V65H0z" fill="#0d5a45" fill-opacity=".78"/><path class="ix-edge" d="M0 65H715" stroke="#1d7f62" stroke-opacity=".6"/>
   <path d="M0 0H715V5H627C600 5 594 25 585 38 576 53 566 73 544 73H171C149 73 140 53 131 38 122 25 116 5 93 5H0z" fill="url(#ixG)"/>
   <path d="M627 5C600 5 594 25 585 38 576 53 566 73 544 73H171C149 73 140 53 131 38 122 25 116 5 93 5" fill="none" stroke="#3fd39a" stroke-opacity=".55"/><path d="M171 73H544" stroke="url(#ixL)" stroke-width="1.600"/>
   <g fill="#ffd34f"><path d="M539 12q1 4.500 5 5-4 .5-5 5-1-4.500-5-5 4-.5 5-5zM180 46q1.200 5.500 6 6-4.800.5-6 6-1.200-5.500-6-6 4.800-.5 6-6z"/><circle cx="544.500" cy="35" r="2.400" fill="#ffe08a"/></g><circle cx="172" cy="27" r="2.400" fill="#5fd09a"/>
@@ -114,7 +117,7 @@ function slides(name) {
 
 export function slideHomeHTML({ name = '' } = {}) {
   const sl = slides(name); const b = (a, ic, tip) => `<button type="button" data-ix="${a}" title="${tip}" aria-label="${tip}">${I[ic]}</button>`;
-  return `<section class="ix" id="ix" dir="rtl"><div class="ix-in">
+  return `<div class="ix-bg stg-bg-${BGS[bgI()][0]}" id="ix-bg" aria-hidden="true"></div><section class="ix" id="ix" dir="rtl"><div class="ix-in">
     <div class="ix-top"><span class="ix-tt"><i></i>منصة الامتياز لتعليم اللغة العربية</span><span class="ix-wb">${b('learn', 'min', 'انزل لكل الدروس')}${b('full', 'max', 'ملء الشاشة')}${b('close', 'x', 'إغلاق العرض والنزول للدروس')}</span></div>
     <div class="ix-frame stg-bg-${BGS[bgI()][0]}" id="ix-frame"></div>
     <div class="ix-hd">${DECO}
@@ -124,17 +127,32 @@ export function slideHomeHTML({ name = '' } = {}) {
     </div>
     ${sl.map((h, i) => `<div class="ix-slide ix-s${i + 1}${i ? '' : ' on'}"${i ? ' hidden' : ''}>${h}</div>`).join('')}
     <footer class="ix-ft"><span class="ix-fr"><span>الشريحة <b id="ix-n">١</b> من ${toAr(sl.length)}</span><button type="button" data-ix="prev">${I.gt}<span>السابق</span></button><button type="button" data-ix="next"><span>التالي</span>${I.lt}</button></span>
-      <span class="ix-fl">${b('prev', 'gt', 'الشريحة السابقة')}${b('play', 'play', 'تشغيل تلقائي')}${b('next', 'lt', 'الشريحة التالية')}${b('ach', 'mark', 'حقيبة إنجازاتي')}${b('bg', 'win', 'تغيير الخلفية')}${b('learn', 'grid', 'كل الدروس')}${b('full', 'show', 'ملء الشاشة')}</span></footer>
+      <span class="ix-fl">${b('prev', 'gt', 'الشريحة السابقة')}${b('play', 'play', 'تشغيل تلقائي')}${b('next', 'lt', 'الشريحة التالية')}${b('ach', 'mark', 'حقيبة إنجازاتي')}${b('bg', 'win', 'تغيير الخلفية')}<button type="button" data-look="x" title="الإعدادات والمقاس" aria-label="الإعدادات والمقاس">${I.set}</button>${b('learn', 'grid', 'كل الدروس')}${b('full', 'show', 'ملء الشاشة')}</span></footer>
   </div></section>`;
 }
 
 // ---- التحكّم ----
-let iv = null; let io = null;
+let iv = null; let io = null; let ro = null;
 const list = () => [...document.querySelectorAll('#ix .ix-slide')];
 function show(n) {
   const l = list(); const k = Math.max(0, Math.min(l.length - 1, n));
   l.forEach((e, i) => { e.hidden = i !== k; e.classList.toggle('on', i === k); });
+  fit();
   const c = document.getElementById('ix-n'); if (c) c.textContent = toAr(k + 1);
+}
+// خط المنصة قابل للتغيير من الإعدادات، والخطوط العريضة قد تتجاوز أماكنها: نصغّر النص بقدر الزيادة فقط
+function fit() {
+  const inn = document.querySelector('#ix .ix-in'); if (!inn) return;
+  const u = inn.clientWidth / 739; const tall = matchMedia('(max-width:760px) and (orientation:portrait)').matches; const rg = document.createRange();
+  // العرض المتاح لكل نوع بوحدات الشريحة (صفر = عرض العنصر نفسه)
+  const rooms = [['.ix-title span', tall ? -1 : 306], ['.ix-brand span', tall ? -1 : 70], ['.ix-auth span', 59], ['.ix-xp span', tall ? -1 : 45], ['.ix-stat span', 0], ['.ix-card b', 0], ['.ix-bub', 0]];
+  for (const [q, r] of rooms) document.querySelectorAll('#ix ' + q).forEach((e) => {
+    e.style.fontSize = ''; if (r < 0 || !e.offsetParent) return;
+    const c = getComputedStyle(e); rg.selectNodeContents(e); const need = rg.getBoundingClientRect().width;
+    const room = r ? r * (tall ? inn.clientWidth / 300 : u) : e.matches('.ix-stat span') ? (() => { const p = getComputedStyle(e.parentElement); return e.parentElement.clientWidth - parseFloat(p.paddingLeft) - parseFloat(p.paddingRight) - parseFloat(p.columnGap) - e.previousElementSibling.getBoundingClientRect().width; })()
+      : e.matches('.ix-card b') ? e.parentElement.clientWidth * 0.94 : e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight);
+    if (need > room + 1) e.style.fontSize = `${(parseFloat(c.fontSize) * room / need * 0.98).toFixed(2)}px`;
+  });
 }
 const cur = () => list().findIndex((e) => !e.hidden);
 function play(on) {
@@ -150,13 +168,20 @@ export function bindSlideHome() {
   const el = document.getElementById('ix'); if (!el) return;
   io = new IntersectionObserver(([e]) => document.documentElement.classList.toggle('ixview', e.isIntersecting && e.intersectionRatio > 0.35), { threshold: [0, 0.35, 0.6] });
   io.observe(el);
-  document.documentElement.classList.add('ixview');
+  document.documentElement.classList.add('ixview', 'ixhome');
+  // محاذاة أقسام الدروس مع حافتي محتوى الشريحة (٦٢٥ من ٧٣٩ وحدة) مهما كان مقاسها
+  ro?.disconnect(); const inn = el.querySelector('.ix-in');
+  ro = new ResizeObserver(() => { document.documentElement.style.setProperty('--ixc', `${Math.round((inn.offsetWidth * 625) / 739)}px`); fit(); }); ro.observe(inn);
+  fit(); document.fonts?.ready.then(fit);
 }
-export function leaveSlideHome() { play(false); io?.disconnect(); document.documentElement.classList.remove('ixview'); }
+addEventListener('lookchange', () => { fit(); document.fonts?.ready.then(fit); });
+export function leaveSlideHome() { play(false); io?.disconnect(); ro?.disconnect(); document.documentElement.classList.remove('ixview', 'ixhome'); }
 
 document.addEventListener('click', (e) => {
   // داخل ملء الشاشة: نخرج منه قبل الانتقال لصفحة أخرى
   if (e.target.closest('#ix a[data-link]') && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  // لوحة الإعدادات خارج الشريحة، فلا تظهر في ملء الشاشة
+  if (e.target.closest('#ix [data-look]') && document.fullscreenElement) document.exitFullscreen().catch(() => {});
   const b = e.target.closest('#ix [data-ix]'); if (!b) return;
   const a = b.dataset.ix;
   if (a === 'next') show(cur() + 1);
@@ -167,7 +192,7 @@ document.addEventListener('click', (e) => {
   else if (a === 'ach') { const l = document.createElement('a'); l.href = '/achievements'; l.dataset.link = ''; document.getElementById('ix').append(l); l.click(); }
   else if (a === 'bg') {
     const n = (bgI() + 1) % BGS.length; try { localStorage.setItem(BK, n); } catch { /* تجاهل */ }
-    document.getElementById('ix-frame').className = 'ix-frame stg-bg-' + BGS[n][0]; b.title = 'الخلفية: ' + BGS[n][1];
+    for (const k of ['frame', 'bg']) document.getElementById('ix-' + k).className = `ix-${k} stg-bg-${BGS[n][0]}`; b.title = 'الخلفية: ' + BGS[n][1];
   }
 });
 document.addEventListener('keydown', (e) => {
