@@ -186,10 +186,7 @@ export function stagePage() {
           <span class="stg-brand-tx"><b>منصة الامتياز</b><small>لتعليم اللغة العربية</small></span>
         </div>
         <h1 class="stg-hero-title" id="stg-title">${esc(TITLES[0])}</h1>
-        <div class="stg-hero-auth">
-          <a class="stg-btn stg-btn-teacher" href="/login#teacher" data-link>👨‍🏫 دخول المعلم</a>
-          <a class="stg-btn stg-btn-student" href="/login#student" data-link>🧑‍🎓 دخول الطالب</a>
-        </div>
+        <div class="stg-hero-auth"></div>
       </header>
 
       <!-- مسرح الشرائح -->
@@ -268,24 +265,11 @@ export function stagePage() {
 // هيرو مضمّن للصفحة الرئيسية: تفتح الواجهة بنفس شكل العرض التقديمي
 // (في تدفّق الصفحة، غير ثابت) مع نفس الخلفيات الأنيقة القابلة للتبديل.
 // ================================================================
-export function stageHeroHTML(opts = {}) {
-  const d = derive();
-  const prof = opts.name || '';
+// الشريحة الأولى لهيرو الرئيسية (لوحة + شخصية + صف بطاقات بعنوان)
+function heroSlide1(d, prof) {
   const nm = prof ? prof.split(' ')[0] : d.name.split(' ')[0];
   const bubble = `أهلاً يا <b>${esc(nm)}</b>! 👋 أنا <b>زيكو</b>.<br>لوحتُك جاهزة — اختَر بطاقةً وابدأ! ✨`;
-  return `<section class="stg-hero-block stg-bg-${bgKey()}" id="stg-hero-block" dir="rtl">
-    <button class="stg-herobg" data-stg="herobg" title="تغيير الخلفية: ${esc(BGS[bgIndex()].name)}">🎨 الخلفية</button>
-    <header class="stg-hero">
-      <div class="stg-hero-brand">
-        <span class="stg-logo">۞</span>
-        <span class="stg-brand-tx"><b>منصة الامتياز</b><small>لتعليم اللغة العربية وتحفيظ القرآن</small></span>
-      </div>
-      <h1 class="stg-hero-title">المنصّة التعليمية التفاعلية</h1>
-      <div class="stg-hero-auth">
-        <a class="stg-btn stg-btn-teacher" href="/login#teacher" data-link>👨‍🏫 دخول المعلم</a>
-        <a class="stg-btn stg-btn-student" href="/login#student" data-link>🧑‍🎓 دخول الطالب</a>
-      </div>
-    </header>
+  return `<section class="stg-slide on" data-s="1">
     <div class="stg-stage">
       <div class="stg-caps">
         <div class="stg-caps-h">📊 لوحة الطالب</div>
@@ -304,24 +288,74 @@ export function stageHeroHTML(opts = {}) {
         ${guideHTML({ who: 'ziko', state: 'greet', mood: 'happy', size: 'l', text: bubble })}
       </div>
     </div>
+    <div class="stg-acts-h">🎯 الرئيسية التفاعلية <small>اضغط البطاقة وابدأ</small></div>
     <div class="stg-acts">
       ${actCard('#10b981', '🏠', 'الرئيسية التفاعلية', 'كل دروسك وألعابك في مكان واحد', '/#learn')}
       ${actCard('#f59e0b', '🎮', 'ألعاب تعليمية', 'الذاكرة والتوصيل ومسرح الكلمات', '/memory')}
       ${actCard('#38bdf8', '🕌', 'مراجعة وحفظ', 'تحفيظ القرآن والمراجعة اليومية', '/quran')}
-      ${actCard('#a855f7', '🖥️', 'العرض التقديمي', 'واجهة العرض ٤ شرائح بملء الشاشة', '/stage')}
+      ${actCard('#a855f7', '🎬', 'قصص تفاعلية', 'المكتبة السينمائية بأربعة أنماط', '/cinemax')}
     </div>
-    <a class="stg-scrolldown" href="/#learn" data-link>↓ كل الدروس والأنشطة التفاعلية</a>
   </section>`;
 }
 
-// تبديل خلفية الهيرو في الرئيسية (مستقل عن تهيئة الراوتر)
-if (!window.__stageHeroBG) {
-  window.__stageHeroBG = true;
+export function stageHeroHTML(opts = {}) {
+  const d = derive();
+  const prof = opts.name || '';
+  const slides = [heroSlide1(d, prof), slide2(), slide3(d), slide4(d)];
+  return `<section class="stg-hero-block stg-bg-${bgKey()}" id="stg-hero-block" dir="rtl">
+    <header class="stg-hero">
+      <div class="stg-hero-brand">
+        <span class="stg-logo">۞</span>
+        <span class="stg-brand-tx"><b>منصة الامتياز</b><small>لتعليم اللغة العربية</small></span>
+      </div>
+      <h1 class="stg-hero-title">منصة الامتياز لتعليم اللغة العربية وتحفيظ القرآن الكريم — الصفحة التعليمية التفاعلية</h1>
+      <div class="stg-hero-auth"></div>
+    </header>
+    <div class="stg-body" id="stg-hbody">
+      ${slides.join('')}
+    </div>
+    <footer class="stg-foot">
+      <button class="stg-nav" data-stg="hprev" aria-label="السابق">⟶ السابق</button>
+      <div class="stg-foot-mid">
+        <span class="stg-count">الشريحة <b id="stg-hcur">١</b> من ${toAr(slides.length)}</span>
+        <div class="stg-dots">
+          ${slides.map((_, i) => `<button class="stg-dot${i === 0 ? ' on' : ''}" data-stg="hdot" data-i="${i}" aria-label="الشريحة ${toAr(i + 1)}"></button>`).join('')}
+        </div>
+      </div>
+      <div class="stg-foot-end">
+        <button class="stg-ic" data-stg="herobg" aria-label="تغيير الخلفية" title="تغيير الخلفية: ${esc(BGS[bgIndex()].name)}">🎨</button>
+        <a class="stg-ic" href="/#learn" data-link aria-label="كل الدروس" title="كل الدروس والأنشطة">📚</a>
+        <button class="stg-nav stg-nav-next" data-stg="hnext" aria-label="التالي">التالي ⟵</button>
+      </div>
+    </footer>
+  </section>`;
+}
+
+// تحكّم هيرو الرئيسية: التنقّل بين الشرائح + تبديل الخلفية (مفوّض، مرة واحدة)
+if (!window.__stageHeroCtl) {
+  window.__stageHeroCtl = true;
   document.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-stg="herobg"]'); if (!b) return;
-    const ni = (bgIndex() + 1) % BGS.length; setBg(ni);
-    const el = document.getElementById('stg-hero-block');
-    if (el) { el.className = 'stg-hero-block stg-bg-' + BGS[ni].key; }
-    b.title = 'تغيير الخلفية: ' + BGS[ni].name;
+    const b = e.target.closest('#stg-hero-block [data-stg]'); if (!b) return;
+    const a = b.dataset.stg;
+    if (a === 'herobg') {
+      const ni = (bgIndex() + 1) % BGS.length; setBg(ni);
+      const el = document.getElementById('stg-hero-block');
+      if (el) el.className = 'stg-hero-block stg-bg-' + BGS[ni].key;
+      b.title = 'تغيير الخلفية: ' + BGS[ni].name;
+      return;
+    }
+    if (a !== 'hnext' && a !== 'hprev' && a !== 'hdot') return;
+    e.preventDefault();
+    const body = document.getElementById('stg-hbody'); if (!body) return;
+    const sl = Array.from(body.querySelectorAll('.stg-slide'));
+    const dots = Array.from(document.querySelectorAll('#stg-hero-block .stg-dot'));
+    let cur = sl.findIndex((s) => s.classList.contains('on')); if (cur < 0) cur = 0;
+    let ni = cur;
+    if (a === 'hnext') ni = Math.min(sl.length - 1, cur + 1);
+    else if (a === 'hprev') ni = Math.max(0, cur - 1);
+    else ni = +b.dataset.i;
+    sl.forEach((s, i) => s.classList.toggle('on', i === ni));
+    dots.forEach((s, i) => s.classList.toggle('on', i === ni));
+    const c = document.getElementById('stg-hcur'); if (c) c.textContent = toAr(ni + 1);
   });
 }
