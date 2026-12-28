@@ -12,7 +12,9 @@ import { openStudio } from './cinemax.js';
 import { openArabicMode } from './boardarabic.js';
 
 const app = document.getElementById('app');
-const TEACHER = { name: 'أ. السيد عبد الخالق أحمد بطخ', id: '00060007064425' };
+// الاسم المعروض في شريط السبّورة (قابل للتعديل من مكان واحد)
+const TEACHER = { name: 'أ. أبو الفتوح خفاجة', badge: 'المعلم', av: 'أ' };
+const BG_NAMES = { ruled: 'مسطّرة', grid: 'مربّعات', plain: 'بيضاء', dark: 'خضراء داكنة' };
 const CHEERS = [
   'حيّوا معي البطل المبدع! صفقة قوية! 👏',
   'أحسنتَ يا بطل! إجابةٌ رائعة ✨',
@@ -32,10 +34,18 @@ export function sboardPage() {
     strokes: [], redo: [], drawing: false, cur: null,
     hideTools: false, widget: true, muted: false, cheer: 0,
     lesson: null, quran: null,
+    // إعدادات العرض التقديمي والمؤقّت
+    slideshow: false, autoPlay: false, transSpeed: 6,
+    timer: { on: false, base: 0, start: 0 },
   };
   render();
   setTimeout(setupCanvas, 0);
 }
+
+// ترقيم مصفّر لرقم الشريحة (٠٣ / ١٢)
+function pad2(n) { return toArEast(String(n).padStart(2, '0')); }
+// عدد شرائح الدرس الحالي
+function slideCount() { return S.lesson ? S.lesson.ref.slides.length : 0; }
 
 function toolbarBtn(i, label, act, cls = 'ghost') {
   return `<button class="sb2-btn ${cls}" data-sb="${act}">${i ? `<span class="sb2-i">${i}</span>` : ''}${label ? esc(label) : ''}</button>`;
@@ -52,31 +62,42 @@ function render() {
     + `<button class="sb2-ptool" data-sb="redo" title="إعادة">↷</button>`;
 
   const dock = [
-    ['arabic', '🅰️', 'وضع العربية'], ['lessons', '📚', 'الدروس'], ['quran', '📖', 'آيات'], ['teacher', '✏️', 'المعلّم'],
+    ['arabic', '🅰️', 'وضع العربية'], ['lessons', '📚', 'جلب الدروس'], ['quran', '📖', 'آيات'], ['teacher', '✏️', 'المعلّم'],
     ['text', '🔤', 'نص'], ['clear', '🧹', 'صفحة جديدة'], ['save', '💾', 'حفظ'],
-    ['bg', '🎨', 'نمط السبّورة'], ['cheer', '🎉', 'تشجيع'], ['board', '📋', 'سبّورة'],
+    ['bg', '🎨', 'نمط السبّورة'], ['cheer', '🎉', 'تشجيع'], ['settings', '⚙️', 'الإعدادات'],
   ];
   const dockHTML = dock.map(([k, e, t], i) => `<button class="sb2-tool${i === dock.length - 1 ? ' accent' : ''}" data-sb="dock:${k}"><span class="ic">${e}</span><span>${esc(t)}</span></button>`).join('');
 
   const sw = SWATCHES.map((c) => `<button class="sb2-sw${S.color === c ? ' on' : ''}" data-sb="color:${c}" style="background:${c}"></button>`).join('');
 
-  app.innerHTML = `<div class="sb2-screen${S.hideTools ? ' hidetools' : ''}" style="--sb-color:${S.color}">
-    <!-- شريط الأدوات العلوي -->
+  // مؤشّر العرض التقديمي (يظهر عند تحميل درس)
+  const ppNav = S.lesson ? `<div class="sb2-ppnav">
+      <span class="sb2-pp-t">📚 ${esc(S.lesson.ref.title)}</span>
+      <span class="sb2-pp-n">الشريحة ${pad2(S.lesson.i + 1)} / ${pad2(slideCount())}</span>
+      <button class="sb2-pp-b" data-sb="less-prev" title="السابق">◀ السابق</button>
+      <button class="sb2-pp-b" data-sb="less-next" title="التالي">التالي ▶</button>
+      <button class="sb2-pp-b go" data-sb="slideshow" title="عرض بملء الشاشة">⛶ عرض</button>
+      <button class="sb2-pp-b" data-sb="less-cinema" title="عرض سينمائي">🎬</button>
+      <button class="sb2-pp-b red" data-sb="ov-close" title="إغلاق الدرس">✕</button>
+    </div>` : '';
+
+  // مؤقّت الحصة (يظهر عند تشغيله)
+  const timerHTML = S.timer.on ? `<div class="sb2-timer" id="sb2-timer">⏱️ ${fmtTimer()}</div>` : '';
+
+  app.innerHTML = `<div class="sb2-screen slim${S.hideTools ? ' hidetools' : ''}${S.slideshow ? ' slideshow' : ''}" style="--sb-color:${S.color}">
+    <!-- شريط الأدوات العلوي الرفيع -->
     <div class="sb2-toolbar">
-      ${toolbarBtn('⚙️', '', 'soon', 'ghost sq')}
-      ${toolbarBtn('🖥️', '', 'present', 'ghost sq')}
-      ${toolbarBtn('▶', 'وضع العرض', 'present', 'primary')}
-      ${toolbarBtn('⤢', 'إخفاء الأدوات', 'hide', 'ghost')}
-      ${toolbarBtn('ⓘ', '', 'soon', 'ghost sq')}
-      ${toolbarBtn('🗂️', 'وسائل المواد (الدروس)', 'dock:lessons', 'ghost')}
-      ${toolbarBtn('🔍', 'بحث', 'soon', 'ghost')}
-      ${toolbarBtn('🎨', 'ألوان وأنماط السبّورة', 'bg', 'ghost')}
-      ${toolbarBtn('🔄', 'تحويل', 'bg', 'ghost')}
-      ${toolbarBtn('💾', 'حفظ', 'save', 'ghost')}
+      <div class="sb2-brand" title="منصة الامتياز لتعليم اللغة العربية"><span class="sb2-logo">۞</span><span class="sb2-brand-t">الامتياز</span></div>
+      <div class="sb2-avatar"><span class="av">${esc(TEACHER.av)}</span><div><b>${esc(TEACHER.name)}</b><small class="sb2-badge">${esc(TEACHER.badge)}</small></div></div>
+      ${toolbarBtn('⚙️', 'الإعدادات الشاملة', 'settings', 'ghost')}
+      ${toolbarBtn('📚', 'جلب الدروس ▾', 'dock:lessons', 'ghost')}
+      ${ppNav}
       <div class="sb2-spring"></div>
+      ${timerHTML}
       <div class="sb2-zoom"><button data-sb="thin">−</button><b>${S.width}px</b><button data-sb="thick">+</button></div>
-      <div class="sb2-avatar"><span class="av">س</span><div><b>${esc(TEACHER.name)}</b><small>${esc(TEACHER.id)}</small></div></div>
-      <a class="sb2-btn ghost" href="/#learn" data-link><span class="sb2-i">🏠</span>الرئيسية</a>
+      ${toolbarBtn('▶', 'وضع العرض', 'present', 'primary')}
+      ${toolbarBtn('⤢', '', 'hide', 'ghost sq')}
+      <a class="sb2-btn ghost sq" href="/#learn" data-link title="الرئيسية"><span class="sb2-i">🏠</span></a>
     </div>
 
     <!-- السبّورة -->
@@ -88,18 +109,29 @@ function render() {
       <div class="sb2-cross">✛</div>
       <div class="sb2-watermark">سبورتي الذكية</div>
 
+      <!-- زر عائم للوصول السريع للدروس -->
+      <button class="sb2-floatlessons" data-sb="dock:lessons" title="دروس المنصة">📂 دروس المنصة</button>
+
       <!-- لوحة الأدوات الجانبية (يمين) -->
       <div class="sb2-palette">${palHTML}</div>
 
-      <!-- ودجت الطالب (يمين) -->
-      ${S.widget ? widgetHTML() : `<button class="sb2-widget-show" data-sb="widget-show">👋 إظهار البطل</button>`}
+      <!-- ودجت الطالب (الزاوية السفلية) -->
+      ${S.widget ? widgetHTML() : `<button class="sb2-widget-show" data-sb="widget-show">👋 البطل</button>`}
+
+      <!-- شريط تنقّل مصغّر في وضع العرض بملء الشاشة -->
+      ${S.slideshow && S.lesson ? `<div class="sb2-ssbar">
+        <button class="sb2-ovb" data-sb="less-prev">◀</button>
+        <span class="sb2-ovtitle">${esc(S.lesson.ref.title)} · ${pad2(S.lesson.i + 1)}/${pad2(slideCount())}</span>
+        <button class="sb2-ovb" data-sb="less-next">▶</button>
+        <button class="sb2-ovb red" data-sb="slideshow-exit">✕ خروج</button>
+      </div>` : ''}
 
       <button class="sb2-restore" data-sb="hide">⤡ إظهار الأدوات</button>
     </div>
 
-    <!-- الشريط السفلي -->
+    <!-- الشريط السفلي العائم الرفيع -->
     <div class="sb2-dock">
-      <div class="sb2-thick"><span>سمك القلم</span>
+      <div class="sb2-thick"><span>السمك</span>
         <input type="range" min="1" max="40" value="${S.width}" class="sb2-slider" data-sb="slider" aria-label="سمك القلم">
       </div>
       <div class="sb2-swatches">${sw}</div>
@@ -110,22 +142,15 @@ function render() {
 }
 
 function widgetHTML() {
-  const stars = Array.from({ length: 7 }, () => `<i style="top:${Math.random() * 80}%;inset-inline-start:${Math.random() * 90}%">✦</i>`).join('');
-  return `<div class="sb2-widget">
+  const stars = Array.from({ length: 5 }, () => `<i style="top:${Math.random() * 80}%;inset-inline-start:${Math.random() * 90}%">✦</i>`).join('');
+  return `<div class="sb2-widget mini">
     <div class="sb2-bubble"><div class="sb2-stars">${stars}</div>${esc(CHEERS[S.cheer])}</div>
     <div class="sb2-mascot">${S.muted ? '😐' : '🙂'}</div>
     <div class="sb2-control">
-      <div class="row">
-        <button class="sb2-chip" data-sb="soon">🤸 بهلوان</button>
-        <button class="sb2-chip go" data-sb="dock:cheer">👏 تشجيع</button>
-        <button class="sb2-chip" data-sb="soon">📌 تثبيت</button>
-      </div>
-      <div class="row">
-        <button class="sb2-chip" data-sb="shapes">⬠ الشكل</button>
-        <button class="sb2-chip" data-sb="mute">${S.muted ? '🔈 صوت' : '🔇 كتم'}</button>
-        <button class="sb2-chip red" data-sb="widget-hide">✕</button>
-      </div>
-      <div class="row"><button class="sb2-chip" data-sb="soon">⚡ تفاعلي</button></div>
+      <button class="sb2-chip go" data-sb="dock:cheer" title="تشجيع">👏</button>
+      <button class="sb2-chip" data-sb="shapes" title="الشكل">⬠</button>
+      <button class="sb2-chip" data-sb="mute" title="${S.muted ? 'تشغيل الصوت' : 'كتم'}">${S.muted ? '🔈' : '🔇'}</button>
+      <button class="sb2-chip red" data-sb="widget-hide" title="إخفاء">✕</button>
     </div>
   </div>`;
 }
@@ -151,18 +176,8 @@ function overlayLayerHTML() {
   }
   return '';
 }
-// شريطُ التحكّم فوقَ القلم
+// شريطُ التحكّم فوقَ القلم (تنقّلُ الدرس انتقل إلى مؤشّر الشريط العلوي؛ هنا للآيات فقط)
 function overlayBarHTML() {
-  if (S.lesson) {
-    const r = S.lesson.ref; const n = r.slides.length;
-    return `<div class="sb2-ovbar">
-      <button class="sb2-ovb" data-sb="less-prev" title="السابق">⟶</button>
-      <span class="sb2-ovtitle">📚 ${esc(r.title)} · ${toArEast(S.lesson.i + 1)}/${toArEast(n)}</span>
-      <button class="sb2-ovb" data-sb="less-next" title="التالي">⟵</button>
-      <button class="sb2-ovb go" data-sb="less-cinema">🎬 سينمائي</button>
-      <button class="sb2-ovb red" data-sb="ov-close" title="إغلاق">✕</button>
-    </div>`;
-  }
   if (S.quran) {
     return `<div class="sb2-ovbar">
       <span class="sb2-ovtitle">📖 ${esc(S.quran.name || 'آيات')}</span>
@@ -182,7 +197,7 @@ function openLessonsPicker() {
 }
 function pickLesson(i) {
   const it = allBoardLessons()[i]; if (!it) return;
-  S.lesson = { ref: it, i: 0 }; S.quran = null; closeModal(); render(); setupCanvas();
+  S.lesson = { ref: it, i: 0 }; S.quran = null; closeModal(); render(); setupCanvas(); applyAuto();
 }
 function lessonNav(d) {
   if (!S.lesson) return; const n = S.lesson.ref.slides.length;
@@ -224,7 +239,7 @@ function quranNext() {
   if (q.next >= q.ayat.length) { toast('انتهت آياتُ السورة'); return; }
   q.shown.push(q.ayat[q.next]); q.next++; render(); setupCanvas();
 }
-function closeOverlay() { S.lesson = null; S.quran = null; render(); setupCanvas(); }
+function closeOverlay() { S.lesson = null; S.quran = null; S.slideshow = false; clearInterval(autoIv); render(); setupCanvas(); }
 
 // نافذةٌ منبثقة عامة
 function openModal(title, html) {
@@ -334,6 +349,10 @@ function act(a) {
   if (a === 'widget-show') { S.widget = true; return render(), setupCanvas(); }
   if (a === 'bg') { S.bg = S.bg === 'ruled' ? 'grid' : S.bg === 'grid' ? 'plain' : S.bg === 'plain' ? 'dark' : 'ruled'; const names = { ruled: 'مسطّرة', grid: 'مربّعات', plain: 'بيضاء', dark: 'خضراء داكنة' }; toast('🎨 نمط السبّورة: ' + names[S.bg]); return render(), setupCanvas(); }
   if (a === 'shapes') { S.tool = 'line'; toast('اختر أداة الخط المستقيم 📏'); return render(), setupCanvas(); }
+  if (a === 'settings') return openSettings();
+  if (a === 'slideshow') return enterSlideshow();
+  if (a === 'slideshow-exit') return exitSlideshow();
+  if (a.startsWith('set:') || a.startsWith('set-tab:')) return settingsAct(a);
   if (a.startsWith('dock:')) return dockAct(a.slice(5));
   // الدروس والآيات والمعلّم
   if (a === 'less-prev') return lessonNav(-1);
@@ -351,6 +370,7 @@ function dockAct(k) {
   if (k === 'lessons') return openLessonsPicker();
   if (k === 'quran') return openQuranPicker();
   if (k === 'teacher') return openStudio();
+  if (k === 'settings') return openSettings();
   if (k === 'save') return saveImage();
   if (k === 'clear') { if (S.strokes.length && !confirm('مسح السبّورة والبدء بصفحة جديدة؟')) return; S.strokes = []; S.redo = []; repaint(); toast('📄 صفحة جديدة'); return; }
   if (k === 'bg') return act('bg');
@@ -382,10 +402,124 @@ function confetti() {
   st.appendChild(box); setTimeout(() => box.remove(), 2200);
 }
 
+// ------------------------- مؤقّت الحصة -------------------------
+let tickIv = null, autoIv = null;
+function timerMs() { return S.timer.base + (S.timer.on && S.timer.running ? Date.now() - S.timer.start : 0); }
+function fmtTimer() { const s = Math.floor(timerMs() / 1000); const m = Math.floor(s / 60); return toArEast(String(m).padStart(2, '0')) + ':' + toArEast(String(s % 60).padStart(2, '0')); }
+function startTick() {
+  clearInterval(tickIv);
+  tickIv = setInterval(() => {
+    const el = document.getElementById('sb2-timer');
+    if (!el || !S || !document.querySelector('.sb2-screen')) { clearInterval(tickIv); return; }
+    el.textContent = '⏱️ ' + fmtTimer();
+  }, 1000);
+}
+function timerToggle() {
+  if (!S.timer.on || !S.timer.running) { S.timer.on = true; S.timer.running = true; S.timer.start = Date.now(); startTick(); }
+  else { S.timer.base += Date.now() - S.timer.start; S.timer.running = false; }
+  render(); setupCanvas();
+}
+function timerReset() { S.timer = { on: false, base: 0, start: 0, running: false }; clearInterval(tickIv); render(); setupCanvas(); }
+
+// ------------------------- الانتقال التلقائي -------------------------
+function applyAuto() {
+  clearInterval(autoIv);
+  if (S.autoPlay && S.lesson) {
+    autoIv = setInterval(() => {
+      if (!S || !S.lesson || !document.querySelector('.sb2-screen')) { clearInterval(autoIv); return; }
+      if (S.lesson.i >= slideCount() - 1) { clearInterval(autoIv); S.autoPlay = false; return; }
+      lessonNav(1);
+    }, Math.max(2, S.transSpeed) * 1000);
+  }
+}
+
+// ------------------------- وضع عرض الشرائح بملء الشاشة -------------------------
+function enterSlideshow() {
+  if (!S.lesson) { toast('اجلب درسًا أولًا لعرضه 📚'); return; }
+  S.slideshow = true; S.hideTools = true; render(); setupCanvas();
+  const el = document.querySelector('.sb2-screen'); if (!document.fullscreenElement) el?.requestFullscreen?.().catch(() => {});
+}
+function exitSlideshow() {
+  S.slideshow = false; S.hideTools = false; render(); setupCanvas();
+  if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+}
+
+// ------------------------- تصدير الدرس -------------------------
+function exportLesson() {
+  if (!S.lesson) { saveImage(); return; }
+  const r = S.lesson.ref;
+  const txt = r.title + '\n' + '='.repeat(r.title.length) + '\n\n'
+    + r.slides.map((s, i) => `(${i + 1}) ${s.title || ''}\n${s.text || ''}`).join('\n\n');
+  try {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' }));
+    a.download = (r.title || 'الدرس') + '.txt'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('📤 تم تصدير الدرس');
+  } catch { toast('تعذّر التصدير'); }
+}
+
+// ------------------------- مركز الإعدادات الشاملة -------------------------
+const SET_TABS = [
+  ['board', '🧰 السبّورة'], ['arabic', '🅰️ العربية'], ['present', '🖥️ العرض'], ['backup', '💾 النسخ'],
+];
+function settingsBody() {
+  const tab = S.setTab || 'board';
+  const tabs = SET_TABS.map(([k, t]) => `<button class="sb2-stab${tab === k ? ' on' : ''}" data-sb="set-tab:${k}">${t}</button>`).join('');
+  let body = '';
+  if (tab === 'board') {
+    const styles = Object.entries(BG_NAMES).map(([k, n]) => `<button class="sb2-schip${S.bg === k ? ' on' : ''}" data-sb="set:bg:${k}">${esc(n)}</button>`).join('');
+    body = `<div class="sb2-srow"><label>نمط السبّورة</label><div class="sb2-schips">${styles}</div></div>
+      <div class="sb2-srow"><label>الأشرطة</label><button class="sb2-sbtn" data-sb="set:hide">${S.hideTools ? '👁️ إظهار الأشرطة' : '🙈 إخفاء الأشرطة'}</button></div>
+      <div class="sb2-srow"><label>ملء الشاشة</label><button class="sb2-sbtn" data-sb="set:present">⛶ تبديل ملء الشاشة</button></div>`;
+  } else if (tab === 'arabic') {
+    body = `<div class="sb2-srow"><label>شرح العربية</label><button class="sb2-sbtn" data-sb="set:arabic">🅰️ افتح وضع شرح العربية</button></div>
+      <div class="sb2-srow"><label>تلوين الحروف والمدود</label><button class="sb2-sbtn" data-sb="set:wordlab">🎨 افتح مسرح الكلمات</button></div>
+      <div class="sb2-srow"><label>الصوت التلقائي</label><button class="sb2-sbtn${!S.muted ? ' act' : ''}" data-sb="set:mute">${S.muted ? '🔇 مكتوم (شغّل)' : '🔊 مُفعّل'}</button></div>
+      <div class="sb2-srow"><label>نطق نص الشريحة</label><button class="sb2-sbtn" data-sb="set:speak">🗣️ انطق الشريحة الحالية</button></div>`;
+  } else if (tab === 'present') {
+    body = `<div class="sb2-srow"><label>سرعة الانتقال <b>${toArEast(S.transSpeed)} ث</b></label><input type="range" min="2" max="15" value="${S.transSpeed}" class="sb2-slider" data-sb="speed"></div>
+      <div class="sb2-srow"><label>التبديل</label><button class="sb2-sbtn${S.autoPlay ? ' act' : ''}" data-sb="set:auto">${S.autoPlay ? '🔁 تلقائي (مُفعّل)' : '✋ يدوي'}</button></div>
+      <div class="sb2-srow"><label>مؤقّت الحصة <b>${fmtTimer()}</b></label><div class="sb2-sinline"><button class="sb2-sbtn" data-sb="set:timer">${S.timer.running ? '⏸️ إيقاف' : '▶️ تشغيل'}</button><button class="sb2-sbtn" data-sb="set:timer-reset">↺ تصفير</button></div></div>
+      <div class="sb2-srow"><label>عرض الشرائح</label><button class="sb2-sbtn" data-sb="set:slideshow">⛶ ابدأ عرض الشرائح</button></div>`;
+  } else {
+    body = `<div class="sb2-srow"><label>لقطة شريحة</label><button class="sb2-sbtn" data-sb="set:save">📸 حفظ صورة السبّورة</button></div>
+      <div class="sb2-srow"><label>تصدير الدرس</label><button class="sb2-sbtn" data-sb="set:export">📤 تصدير نص الدرس</button></div>
+      <div class="sb2-srow"><label>مسح السبّورة</label><button class="sb2-sbtn red" data-sb="set:clear">🧹 مسح وبدء صفحة جديدة</button></div>`;
+  }
+  return `<div class="sb2-stabs">${tabs}</div><div class="sb2-sbody">${body}</div>`;
+}
+function openSettings() { S.setTab = S.setTab || 'board'; openModal('⚙️ الإعدادات الشاملة', settingsBody()); }
+function refreshSettings() { const b = document.querySelector('#sb2-modal .sb2-modalbody'); if (b) b.innerHTML = settingsBody(); }
+function settingsAct(a) {
+  if (a.startsWith('set-tab:')) { S.setTab = a.slice(8); return refreshSettings(); }
+  const k = a.slice(4); // بعد "set:"
+  if (k.startsWith('bg:')) { S.bg = k.slice(3); toast('🎨 نمط السبّورة: ' + BG_NAMES[S.bg]); render(); setupCanvas(); return refreshSettings(); }
+  if (k === 'hide') { S.hideTools = !S.hideTools; render(); setupCanvas(); return refreshSettings(); }
+  if (k === 'present') return act('present');
+  if (k === 'arabic') { closeModal(); return openArabicMode(); }
+  if (k === 'wordlab') { closeModal(); location.hash = '#wordlab'; return; }
+  if (k === 'mute') { S.muted = !S.muted; render(); setupCanvas(); return refreshSettings(); }
+  if (k === 'speak') { if (S.lesson) speak((S.lesson.ref.slides[S.lesson.i] || {}).text || ''); else toast('اجلب درسًا أولًا 📚'); return; }
+  if (k === 'auto') { S.autoPlay = !S.autoPlay; applyAuto(); return refreshSettings(); }
+  if (k === 'timer') { timerToggle(); return refreshSettings(); }
+  if (k === 'timer-reset') { timerReset(); return refreshSettings(); }
+  if (k === 'slideshow') { closeModal(); return enterSlideshow(); }
+  if (k === 'save') return saveImage();
+  if (k === 'export') return exportLesson();
+  if (k === 'clear') { if (S.strokes.length && !confirm('مسح السبّورة والبدء بصفحة جديدة؟')) return; S.strokes = []; S.redo = []; repaint(); toast('📄 صفحة جديدة'); closeModal(); return; }
+}
+
 let bound = false;
 export function _bindSboard() {
   if (bound) return; bound = true;
-  document.addEventListener('click', (e) => { if (!S || !document.querySelector('.sb2-screen')) return; const el = e.target.closest('[data-sb]'); if (!el) return; const a = el.dataset.sb; if (a && a !== 'slider') act(a); });
-  document.addEventListener('input', (e) => { if (!S) return; const el = e.target.closest('[data-sb="slider"]'); if (!el) return; S.width = +el.value; const b = document.querySelector('.sb2-zoom b'); if (b) b.textContent = S.width + 'px'; });
+  document.addEventListener('click', (e) => { if (!S || !document.querySelector('.sb2-screen,#sb2-modal')) return; const el = e.target.closest('[data-sb]'); if (!el) return; const a = el.dataset.sb; if (a && a !== 'slider' && a !== 'speed') act(a); });
+  document.addEventListener('input', (e) => {
+    if (!S) return;
+    const sl = e.target.closest('[data-sb="slider"]');
+    if (sl) { S.width = +sl.value; const b = document.querySelector('.sb2-zoom b'); if (b) b.textContent = S.width + 'px'; return; }
+    const sp = e.target.closest('[data-sb="speed"]');
+    if (sp) { S.transSpeed = +sp.value; const lab = sp.previousElementSibling?.querySelector('b'); if (lab) lab.textContent = toArEast(S.transSpeed) + ' ث'; applyAuto(); }
+  });
 }
 _bindSboard();
