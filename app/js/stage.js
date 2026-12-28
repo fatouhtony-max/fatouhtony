@@ -12,6 +12,21 @@ import { summary, tier } from './achievements.js';
 
 const app = document.getElementById('app');
 const SK = 'imtiaz_stage_v1'; // مخزن بيانات الطالب التكميلية (تُحرَّر وتبقى محليًّا)
+const BK = 'imtiaz_stage_bg'; // الخلفية المختارة (تبقى محليًّا)
+
+// خلفياتٌ أنيقةٌ وعصرية (تُطبَّق على إطار العرض وهيرو الرئيسية)
+const BGS = [
+  { key: 'night', name: 'ليلي كحلي' },
+  { key: 'aurora', name: 'الشفق' },
+  { key: 'emerald', name: 'زمردي' },
+  { key: 'violet', name: 'بنفسجي عصري' },
+  { key: 'space', name: 'فضائي' },
+  { key: 'sunset', name: 'غروب' },
+  { key: 'geo', name: 'هندسي' },
+];
+function bgIndex() { const i = +(localStorage.getItem(BK) || 0); return (i >= 0 && i < BGS.length) ? i : 0; }
+function bgKey() { return BGS[bgIndex()].key; }
+function setBg(i) { try { localStorage.setItem(BK, String(((i % BGS.length) + BGS.length) % BGS.length)); } catch { /* تجاهل */ } }
 
 // بياناتٌ تكميليةٌ تُحفَظ محليًّا (الحفظ/الساعات/التجويد/سورة اليوم/اسم الطالب)
 function loadExtra() {
@@ -163,7 +178,7 @@ export function stagePage() {
   const slides = [slide1(d), slide2(), slide3(d), slide4(d)];
 
   app.innerHTML = `<div class="stg-screen" dir="rtl">
-    <div class="stg-frame">
+    <div class="stg-frame stg-bg-${bgKey()}" id="stg-frame">
       <!-- الهيدر المدمج -->
       <header class="stg-hero">
         <div class="stg-hero-brand">
@@ -192,6 +207,7 @@ export function stagePage() {
           </div>
         </div>
         <div class="stg-foot-end">
+          <button class="stg-ic" data-stg="bg" aria-label="تغيير الخلفية" title="تغيير الخلفية: ${esc(BGS[bgIndex()].name)}">🎨</button>
           <button class="stg-ic" data-stg="full" aria-label="ملء الشاشة" title="ملء الشاشة">⛶</button>
           <a class="stg-ic" href="/" data-link aria-label="خروج" title="خروج">✕</a>
           <button class="stg-nav stg-nav-next" data-stg="next" aria-label="التالي">التالي ⟵</button>
@@ -230,6 +246,13 @@ export function stagePage() {
       const el = document.querySelector('.stg-frame');
       if (!document.fullscreenElement) el.requestFullscreen?.(); else document.exitFullscreen?.();
     }
+    else if (a === 'bg') {
+      e.preventDefault();
+      const ni = (bgIndex() + 1) % BGS.length; setBg(ni);
+      const fr = document.getElementById('stg-frame');
+      if (fr) { fr.className = 'stg-frame stg-bg-' + BGS[ni].key; }
+      b.title = 'تغيير الخلفية: ' + BGS[ni].name;
+    }
   });
 
   // تنقّل بلوحة المفاتيح (RTL: السهم الأيسر = التالي)
@@ -239,4 +262,66 @@ export function stagePage() {
     else if (e.key === 'ArrowRight' || e.key === 'PageUp') show(idx - 1);
   };
   document.addEventListener('keydown', onKey);
+}
+
+// ================================================================
+// هيرو مضمّن للصفحة الرئيسية: تفتح الواجهة بنفس شكل العرض التقديمي
+// (في تدفّق الصفحة، غير ثابت) مع نفس الخلفيات الأنيقة القابلة للتبديل.
+// ================================================================
+export function stageHeroHTML(opts = {}) {
+  const d = derive();
+  const prof = opts.name || '';
+  const nm = prof ? prof.split(' ')[0] : d.name.split(' ')[0];
+  const bubble = `أهلاً يا <b>${esc(nm)}</b>! 👋 أنا <b>زيكو</b>.<br>لوحتُك جاهزة — اختَر بطاقةً وابدأ! ✨`;
+  return `<section class="stg-hero-block stg-bg-${bgKey()}" id="stg-hero-block" dir="rtl">
+    <button class="stg-herobg" data-stg="herobg" title="تغيير الخلفية: ${esc(BGS[bgIndex()].name)}">🎨 الخلفية</button>
+    <header class="stg-hero">
+      <div class="stg-hero-brand">
+        <span class="stg-logo">۞</span>
+        <span class="stg-brand-tx"><b>منصة الامتياز</b><small>لتعليم اللغة العربية وتحفيظ القرآن</small></span>
+      </div>
+      <h1 class="stg-hero-title">المنصّة التعليمية التفاعلية</h1>
+      <div class="stg-hero-auth">
+        <a class="stg-btn stg-btn-teacher" href="/login#teacher" data-link>👨‍🏫 دخول المعلم</a>
+        <a class="stg-btn stg-btn-student" href="/login#student" data-link>🧑‍🎓 دخول الطالب</a>
+      </div>
+    </header>
+    <div class="stg-stage">
+      <div class="stg-caps">
+        <div class="stg-caps-h">📊 لوحة الطالب</div>
+        <div class="stg-caps-grid">
+          ${capsule('🏅', 'المستوى', esc(d.levelName), '#10b981')}
+          ${capsule('⭐', 'نقاط الخبرة XP', toAr(d.xp), '#f59e0b')}
+          ${capsule('📖', 'درس/سورة اليوم', esc(d.surah), '#38bdf8')}
+          ${capsule('🧠', 'الحفظ', esc(d.hifz), '#a855f7')}
+          ${capsule('⏱️', 'ساعات التفاعل', toAr(d.hours) + ' ساعة', '#22d3ee')}
+          ${capsule('🎤', 'النطق والتجويد', toAr(d.tajweed) + '٪', '#ef4444')}
+          ${capsule('🧑‍🎓', 'اسم الطالب', esc(prof || d.name), '#34d399')}
+          ${capsule('✅', 'الدروس المنجزة', toAr(d.donePct) + '٪', '#84cc16')}
+        </div>
+      </div>
+      <div class="stg-mascot">
+        ${guideHTML({ who: 'ziko', state: 'greet', mood: 'happy', size: 'l', text: bubble })}
+      </div>
+    </div>
+    <div class="stg-acts">
+      ${actCard('#10b981', '🏠', 'الرئيسية التفاعلية', 'كل دروسك وألعابك في مكان واحد', '/#learn')}
+      ${actCard('#f59e0b', '🎮', 'ألعاب تعليمية', 'الذاكرة والتوصيل ومسرح الكلمات', '/memory')}
+      ${actCard('#38bdf8', '🕌', 'مراجعة وحفظ', 'تحفيظ القرآن والمراجعة اليومية', '/quran')}
+      ${actCard('#a855f7', '🖥️', 'العرض التقديمي', 'واجهة العرض ٤ شرائح بملء الشاشة', '/stage')}
+    </div>
+    <a class="stg-scrolldown" href="/#learn" data-link>↓ كل الدروس والأنشطة التفاعلية</a>
+  </section>`;
+}
+
+// تبديل خلفية الهيرو في الرئيسية (مستقل عن تهيئة الراوتر)
+if (!window.__stageHeroBG) {
+  window.__stageHeroBG = true;
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-stg="herobg"]'); if (!b) return;
+    const ni = (bgIndex() + 1) % BGS.length; setBg(ni);
+    const el = document.getElementById('stg-hero-block');
+    if (el) { el.className = 'stg-hero-block stg-bg-' + BGS[ni].key; }
+    b.title = 'تغيير الخلفية: ' + BGS[ni].name;
+  });
 }
