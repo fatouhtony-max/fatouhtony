@@ -2960,3 +2960,61 @@ html.lightskin .lsa{background:var(--surf);color:var(--ink)}
 ::highlight(wl-red){color:#ff5a4d}
 ::highlight(wl-blue){color:#5cc8ff}
 @media(max-width:720px){.wl-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));padding:12px 52px}}
+
+/* ======================= إعادة تصميم مسرح الكلمات: شريحة 16:9 + مربعات مستقلة ======================= */
+html, body { overflow-x: hidden; }
+/* الشريحة: حاوية 16:9 متمركزة بهوامش آمنة بعيدًا عن الشريطين */
+.luc.thc .thc-grid{
+  position:relative; inset:auto; margin:auto;
+  width:min(94vw, calc((100vh - 150px) * 16 / 9));
+  max-width:1440px;
+  aspect-ratio:16 / 9; height:auto; max-height:calc(100vh - 150px);
+  background:radial-gradient(130% 130% at 50% 18%, #17264f, #0b1430 70%);
+  border:1px solid rgba(255,255,255,.12); border-radius:26px;
+  box-shadow:0 30px 90px rgba(0,0,0,.55);
+  display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); grid-template-rows:1fr;
+  align-items:center; justify-items:stretch;
+  gap:clamp(10px, 1.6vw, 22px); padding:clamp(14px, 2.4vw, 30px);
+  overflow:hidden;
+  animation:thc-slide .45s cubic-bezier(.22,.8,.3,1) both;
+}
+.luc.thc .thc-grid.g1,.luc.thc .thc-grid.g4,.luc.thc .thc-grid.g6{grid-template-columns:none;grid-template-rows:1fr}
+/* البطاقة = مربع مستقل ظاهرٌ كاملًا في الصف */
+.luc.thc .thc-card{
+  container-type:size;
+  aspect-ratio:1 / 1; width:auto; height:auto; max-width:100%; max-height:100%; min-width:0; min-height:0; justify-self:stretch; align-self:center; margin:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3cqmin;
+  background:linear-gradient(165deg, rgba(42,58,110,.55), rgba(16,26,56,.6));
+  border:1.5px solid rgba(124,150,220,.3); border-radius:clamp(14px, 3cqmin, 26px);
+  box-shadow:0 10px 30px rgba(0,0,0,.35); padding:4cqmin;
+  transition:border-color .25s, box-shadow .25s, transform .25s; cursor:default;
+  animation:thc-card-in .5s ease both;
+}
+.luc.thc .thc-card:hover,.luc.thc .thc-card:focus-within{border-color:rgba(124,192,255,.8);box-shadow:0 14px 42px rgba(60,130,246,.35);transform:translateY(-4px)}
+.luc.thc .thc-card.playing{border-color:#ffd166;box-shadow:0 0 0 2px rgba(255,209,102,.5),0 16px 48px rgba(255,209,102,.3)}
+/* الكلمة والتقطيع: حجمٌ متجاوب داخل المربع دون تكسّر */
+.luc.thc .thc-card .mad-bigword{font-size:min(16cqmin, 86px)!important;line-height:1.8;margin:0;max-width:100%;overflow-wrap:anywhere}
+.luc.thc .thc-grid.g1 .mad-bigword{font-size:min(20cqmin, 170px)!important}
+.luc.thc .thc-card .thc-meta{flex-direction:row;gap:2cqmin;flex-wrap:wrap;justify-content:center}
+.luc.thc .thc-card .thc-tag{font-size:clamp(10px, 3.4cqmin, 16px)}
+.luc.thc .thc-card .mad-say,.luc.thc .thc-card .tw-say{font-size:clamp(13px, 4cqmin, 20px);padding:2cqmin 4cqmin}
+/* التابلت: شبكة عمودين */
+@media(max-width:1024px){
+  .luc.thc .thc-grid{display:grid;aspect-ratio:auto;height:auto;max-height:calc(100vh - 140px);width:min(94vw,720px);
+    grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:1fr 1fr!important;grid-auto-rows:1fr;gap:14px;overflow-y:auto;overflow-x:hidden;justify-items:stretch}
+  .luc.thc .thc-grid.g1{grid-template-columns:1fr!important}
+  .luc.thc .thc-card{height:auto;width:100%;aspect-ratio:1/1;max-height:none;place-self:stretch}
+}
+/* الموبايل: عمود واحد بعرض كامل */
+@media(max-width:560px){
+  .luc.thc .thc-grid{grid-template-columns:1fr!important;width:94vw;gap:12px}
+  .luc.thc .thc-card{aspect-ratio:auto;min-height:36vh}
+}
+/* الشريط السفلي في حاوية مستقلة بمسافة واضحة (لا يختفي) */
+.luc.thc .luc-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;right:auto;border-radius:16px;
+  background:rgba(10,16,32,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.14);padding:9px 12px;max-width:94vw;overflow-x:auto;scrollbar-width:none}
+.luc.thc.cin-bottom-show .luc-bar{transform:translateX(-50%)}
+.luc.thc .luc-bar::-webkit-scrollbar{display:none}
+@keyframes thc-slide{from{opacity:0;transform:translateX(24px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes thc-card-in{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}

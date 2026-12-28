@@ -177,6 +177,7 @@ function drawTheater() {
       <span class="luc-scenen">صفحة ${toArNum(t.page + 1)}/${toArNum(pages)} · ${toArNum(words.length)} كلمة</span>
       ${CC.autoBtn()}
       <button class="luc-b" data-th="light">💡 ${t.light === 'night' ? 'ليلي' : t.light === 'gold' ? 'ذهبي' : 'شفق'}</button>
+      <button class="luc-b" data-th="full">⛶ ملء الشاشة</button>
       <button class="luc-b" data-th="next">التالي ⟵</button>
     </div>`;
   CC.applyVars(t.ov); CC.immersiveBars(t.ov);
@@ -184,6 +185,12 @@ function drawTheater() {
 function thNav(d) { const t = S.th; if (!t) return; const words = theaterWords(); const pages = Math.max(1, Math.ceil(words.length / t.count)); t.page = (t.page + d + pages) % pages; drawTheater(); }
 const THCTX = () => ({ overlay: S.th.ov, onNav: thNav, redraw: drawTheater, interval: 6000 });
 function closeTheater() { if (S.th) { CC.stopAuto(); S.th.ov.remove(); S.th = null; } }
+function markPlaying(btn) {
+  const card = btn.closest('.thc-card'); if (!card) return;
+  document.querySelectorAll('.thc-card.playing').forEach((c) => c.classList.remove('playing'));
+  card.classList.add('playing'); clearTimeout(markPlaying._t);
+  markPlaying._t = setTimeout(() => card.classList.remove('playing'), 1800);
+}
 function thCtl(a) {
   const t = S.th; if (!t) return;
   if (a === 'close') return closeTheater();
@@ -193,6 +200,7 @@ function thCtl(a) {
   if (a === 'next') return thNav(1);
   if (a === 'color') { S.color = !S.color; return drawTheater(); }
   if (a === 'light') { const ks = ['night', 'gold', 'twilight']; t.light = ks[(ks.indexOf(t.light) + 1) % 3]; return drawTheater(); }
+  if (a === 'full') { try { if (!document.fullscreenElement) t.ov.requestFullscreen(); else document.exitFullscreen(); } catch { /* تجاهل */ } return; }
   if (a.startsWith('mad:')) { t.madId = a.slice(4); t.page = 0; return drawTheater(); }
   if (a.startsWith('cat:')) { t.cat = a.slice(4); t.page = 0; return drawTheater(); }
   if (a.startsWith('count:')) { t.count = +a.slice(6); t.page = 0; return drawTheater(); }
@@ -222,7 +230,7 @@ function bindOnce() {
     if (!S) return;
     if (e.target.closest('#mad-play')) { openCine(); return; }
     if (e.target.closest('#mad-theater')) { openTheater(); return; }
-    const say = e.target.closest('.luc [data-say]'); if (say) { speak(say.dataset.say); return; }
+    const say = e.target.closest('.luc [data-say]'); if (say) { speak(say.dataset.say); markPlaying(say); return; }
     const cc = e.target.closest('[data-cc]'); if (cc && (S.cine || S.th)) { CC.handle(cc.dataset.cc, S.th ? THCTX() : CCTX()); return; }
     const th = e.target.closest('[data-th]'); if (th) { thCtl(th.dataset.th); return; }
     const mc = e.target.closest('[data-mc]'); if (mc) { madCtl(mc.dataset.mc); return; }
