@@ -102,7 +102,7 @@ function publicChrome(active = 'home') {
   nav.innerHTML = `<button class="ndock-grip" id="ndgrip" aria-label="إظهار المهام">⋯</button>
     <div class="ndock-row">
       <button class="ndk ndk-act" id="ndsearch" title="بحث" aria-label="بحث"><span class="ni">🔍</span></button>
-      ${ib('home', '/', '🏠', 'الرئيسية', true)}${ib('learn', '/#learn', '📚', 'الدروس', false)}${ib('board', '/board', '🖊️', 'السبورة', true)}${ib('acct', '/login', S.session ? '👤' : '🔑', S.session ? 'حسابي' : 'دخول', true)}
+      ${ib('home', '/', '🏠', 'الرئيسية', true)}${ib('learn', '/#learn', '📚', 'الدروس', false)}${ib('board', '/sboard', '🖊️', 'السبورة الذكية', true)}${ib('acct', '/login', S.session ? '👤' : '🔑', S.session ? 'حسابي' : 'دخول', true)}
       <a href="${WA}" target="_blank" rel="noopener" class="ndk" title="واتساب" aria-label="واتساب"><span class="ni">💬</span></a>
       <button class="ndk ndk-act" id="ndset" data-look="x" title="الإعدادات والمظهر" aria-label="الإعدادات"><span class="ni">⚙️</span></button>
     </div>`;
@@ -425,7 +425,7 @@ function publicDock(cur = '') {
     { href: '/', tip: 'الرئيسية', ic: 'home', on: cur === 'home' },
     { href: '/#sections', anchor: 1, tip: 'الأقسام التعليمية', ic: 'grid', on: cur === 'sections' },
     { href: '/#learn', anchor: 1, tip: 'الدروس والاختبارات', ic: 'book' },
-    { href: '/board', tip: 'السبورة التفاعلية', ic: 'pen', on: cur === 'board' },
+    { href: '/sboard', tip: 'سبورتي الذكية', ic: 'pen', on: cur === 'board' },
     { href: '/#contact', anchor: 1, tip: 'تواصل معنا', ic: 'chat' },
     me,
   ]);
@@ -487,7 +487,6 @@ async function publicHome() {
   <div class="eduwrap" id="learn"><h2 class="edsh">🎒 دروسك وألعابك التفاعلية</h2>
     <div class="edugrid">
       ${ecard('#10b981', '🖥️', 'عرض الشريحة الرئيسي (16:9)', 'واجهة عرضٍ تقديميٍّ أنيقة: لوحة الطالب وزيكو وبطاقات الإجراء بأربع شرائح — مثالية للعرض على السبورة.', 'افتح العرض التقديمي', '/stage', 'live')}
-      ${ecard('#e0a30a', '☀️', 'السبّورة الذكية المزدوجة', 'مقارنة الدروس ببطاقات وشخصيات ونطق ونجوم.', 'افتح السبّورة الذكية', '/smart/lam', 'live')}
       ${ecard('#6d4bd8', '🖍️', 'سبورتي الذكية (رسم تفاعلي)', 'سبّورة رسمٍ حر بتصميم محدّث: قلم وألوان وسمك وممحاة وتراجع وحفظ وودجت تشجيع.', 'افتح سبورتي الذكية', '/sboard', 'live')}
       ${ecard('#ff5a4d', '🎨', 'مسرح الكلمات (تلوين الحروف)', 'كروت كلماتٍ تُلوَّن فيها أل التعريف (اللام الشمسية والقمرية) والتاء المربوطة، مع نطقٍ وتنقّل.', 'افتح مسرح الكلمات', '/wordlab', 'live')}
       ${ecard('#D4AF37', '🎬', 'المكتبة السينمائية (٤ أنماط عرض)', 'قصص تفاعلية + دروس نحو وبلاغة ومفردات بأربعة أنماط سينمائية + استوديو المعلّم.', 'افتح المكتبة السينمائية', '/cinemax', 'live')}
@@ -508,7 +507,6 @@ async function publicHome() {
       ${ecard('#a855f7', '🌙', 'اللام القمرية والشمسية (وحدة متكاملة)', 'قصة وقاعدة وأمثلة وألعاب واختبار وشهادة.', 'ابدأ الوحدة', '/laam-unit', 'live')}
       ${ecard('#2ecc71', '🧠', 'لعبة الذاكرة: المرادفات والأضداد', 'طابِق الكلمة بمرادفها أو بعكسها.', 'العب الآن', '/memory', '')}
       ${ecard('#f6c343', '🔗', 'لعبة التوصيل: الكلمة وصورتها', 'وصّل الكلمة بمرادفها أو عكسها بالصور.', 'العب الآن', '/connect', '')}
-      ${ecard('#8b5cf6', '🖊️', 'السبّورة الرقمية الحرّة', 'شرح وكتابة ورسم حرّ مع أدوات المعلّم.', 'افتح السبّورة', '/board', '')}
     </div>
   </div>
 
