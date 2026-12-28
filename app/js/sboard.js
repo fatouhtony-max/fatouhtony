@@ -67,7 +67,7 @@ function render() {
       ${toolbarBtn('▶', 'وضع العرض', 'present', 'primary')}
       ${toolbarBtn('⤢', 'إخفاء الأدوات', 'hide', 'ghost')}
       ${toolbarBtn('ⓘ', '', 'soon', 'ghost sq')}
-      ${toolbarBtn('🗂️', 'وسائل المواد', 'soon', 'ghost')}
+      ${toolbarBtn('🗂️', 'وسائل المواد (الدروس)', 'dock:lessons', 'ghost')}
       ${toolbarBtn('🔍', 'بحث', 'soon', 'ghost')}
       ${toolbarBtn('🎨', 'ألوان وأنماط السبّورة', 'bg', 'ghost')}
       ${toolbarBtn('🔄', 'تحويل', 'bg', 'ghost')}
